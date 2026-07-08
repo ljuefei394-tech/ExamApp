@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_practice"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="首页" />
+    <item
+        android:id="@+id/nav_mistake"
+        android:icon="@android:drawable/ic_menu_delete"
+        android:title="错题集" />
+    <item
+        android:id="@+id/nav_library"
+        android:icon="@android:drawable/ic_menu_gallery"
+        android:title="题库" />
+</menu>

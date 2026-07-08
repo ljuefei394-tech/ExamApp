@@ -1,0 +1,258 @@
+package com.example.examapp.activity;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.examapp.R;
+import com.example.examapp.adapter.QuestionAdapter;
+import com.example.examapp.database.DatabaseHelper;
+import com.example.examapp.model.Question;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.content.Intent;
+import java.util.ArrayList;
+import java.util.List;
+
+public class TagQuestionsActivity extends AppCompatActivity {
+
+    private TextView tagNameText, titleText;
+    private RecyclerView questionRecyclerView;
+    private EditText searchInput;
+    private ImageView searchButton, backButton;
+    private LinearLayout typeFilterContainer;
+
+    private DatabaseHelper dbHelper;
+    private List<Question> questionList;
+    private QuestionAdapter questionAdapter;
+    private long tagId;
+    private String tagName;
+    private int currentTypeFilter = -1; // -1:全部 0:单选 1:多选 2:判断
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_tag_questions);
+
+        tagId = getIntent().getLongExtra("tag_id", -1);
+        tagName = getIntent().getStringExtra("tag_name");
+
+        initViews();
+        initData();
+        loadQuestions();
+    }
+
+    private void initViews() {
+        tagNameText = findViewById(R.id.tag_name_text);
+        titleText = findViewById(R.id.title_text);
+        questionRecyclerView = findViewById(R.id.question_recycler_view);
+        searchInput = findViewById(R.id.search_input);
+        searchButton = findViewById(R.id.search_button);
+        backButton = findViewById(R.id.back_button);
+        typeFilterContainer = findViewById(R.id.type_filter_container);
+
+        tagNameText.setText(tagName);
+        titleText.setText(tagName + " - 题目列表");
+
+        backButton.setOnClickListener(v -> finish());
+        searchButton.setOnClickListener(v -> searchQuestions());
+    }
+
+    private void initData() {
+        dbHelper = new DatabaseHelper(this);
+        questionList = new ArrayList<>();
+        questionAdapter = new QuestionAdapter(this, questionList, question -> {
+            Intent intent = new Intent(this, QuestionDetailActivity.class);
+            intent.putExtra("question_id", question.getId());
+            intent.putExtra("tag_id", tagId);
+            startActivityForResult(intent, 100);
+        });
+
+        questionRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        questionRecyclerView.setAdapter(questionAdapter);
+
+        // 添加题型筛选按钮
+        addTypeFilterButtons();
+    }
+
+    private void addTypeFilterButtons() {
+        String[] types = {"全部", "单选题", "多选题", "判断题", "填空题", "问答题"};
+        int[] typeValues = {-1, 0, 1, 2, 3, 4};
+
+        for (int i = 0; i < types.length; i++) {
+            Button typeButton = new Button(this);
+            typeButton.setText(types[i]);
+            typeButton.setTag(typeValues[i]);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(16);
+            typeButton.setLayoutParams(params);
+            typeButton.setBackgroundResource(R.drawable.tag_normal_bg);
+            typeButton.setPadding(32, 12, 32, 12);
+            typeButton.setTextSize(12);
+
+            final int typeValue = typeValues[i];
+            typeButton.setOnClickListener(v -> {
+                currentTypeFilter = typeValue;
+                loadQuestions();
+                updateTypeButtonStyle(typeButton, typeValue);
+            });
+
+            typeFilterContainer.addView(typeButton);
+        }
+    }
+
+    private void updateTypeButtonStyle(Button selectedButton, int typeValue) {
+        for (int i = 0; i < typeFilterContainer.getChildCount(); i++) {
+            Button btn = (Button) typeFilterContainer.getChildAt(i);
+            if ((int) btn.getTag() == typeValue && typeValue == currentTypeFilter) {
+                btn.setBackgroundResource(R.drawable.tag_selected_bg);
+                btn.setTextColor(ContextCompat.getColor(this, android.R.color.white));
+            } else {
+                btn.setBackgroundResource(R.drawable.tag_normal_bg);
+                btn.setTextColor(ContextCompat.getColor(this, android.R.color.black));
+            }
+        }
+    }
+
+    private void loadQuestions() {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        String query;
+        String[] args;
+
+        if ("全部".equals(tagName)) {
+            // "全部"标签：查询所有题目
+            query = "SELECT q._id, q.question_text, q.question_type, q.options, q.answer, " +
+                    "q.explanation, q.knowledge_point, q.image_path " +
+                    "FROM " + DatabaseHelper.TABLE_QUESTIONS + " q ";
+
+            if (currentTypeFilter != -1) {
+                query += "WHERE q.question_type = ?";
+                args = new String[]{String.valueOf(currentTypeFilter)};
+            } else {
+                args = null;
+            }
+        } else {
+            // 其他标签：通过关联表查询
+            query = "SELECT q._id, q.question_text, q.question_type, q.options, q.answer, " +
+                    "q.explanation, q.knowledge_point, q.image_path " +
+                    "FROM " + DatabaseHelper.TABLE_QUESTIONS + " q " +
+                    "INNER JOIN " + DatabaseHelper.TABLE_QUESTION_TAG + " qt " +
+                    "ON q._id = qt.question_id " +
+                    "WHERE qt.tag_id = ?";
+
+            if (currentTypeFilter != -1) {
+                query += " AND q.question_type = ?";
+                args = new String[]{String.valueOf(tagId), String.valueOf(currentTypeFilter)};
+            } else {
+                args = new String[]{String.valueOf(tagId)};
+            }
+        }
+
+        query += " ORDER BY q._id DESC";
+
+        Cursor cursor = db.rawQuery(query, args);
+        questionList.clear();
+
+        while (cursor.moveToNext()) {
+            Question q = new Question();
+            q.setId(cursor.getLong(0));
+            q.setQuestionText(cursor.getString(1));
+            q.setQuestionType(cursor.getInt(2));
+            q.setAnswer(cursor.getString(4));
+            q.setExplanation(cursor.getString(5));
+            q.setKnowledgePoint(cursor.getString(6));
+
+
+            // 解析选项
+            String optionsStr = cursor.getString(3);
+            if (optionsStr != null && !optionsStr.isEmpty()) {
+                optionsStr = optionsStr.replace("[", "").replace("]", "").replace("\"", "");
+                String[] opts = optionsStr.split(",");
+                List<String> options = new ArrayList<>();
+                for (String opt : opts) {
+                    options.add(opt.trim());
+                }
+                q.setOptions(options);
+            }
+
+            questionList.add(q);
+        }
+        cursor.close();
+        db.close();
+
+        questionAdapter.notifyDataSetChanged();
+
+        if (questionList.isEmpty()) {
+            Toast.makeText(this, "该分类下暂无题目", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void searchQuestions() {
+        String keyword = searchInput.getText().toString().trim();
+        if (keyword.isEmpty()) {
+            loadQuestions();
+            return;
+        }
+
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String query;
+        String[] args;
+
+        if ("全部".equals(tagName)) {
+            // "全部"标签：搜索所有题目
+            query = "SELECT q._id, q.question_text, q.question_type, q.options, q.answer, " +
+                    "q.explanation, q.knowledge_point, q.image_path " +
+                    "FROM " + DatabaseHelper.TABLE_QUESTIONS + " q " +
+                    "WHERE q.question_text LIKE ?";
+            args = new String[]{"%" + keyword + "%"};
+        } else {
+            // 其他标签：搜索指定标签下的题目
+            query = "SELECT q._id, q.question_text, q.question_type, q.options, q.answer, " +
+                    "q.explanation, q.knowledge_point, q.image_path " +
+                    "FROM " + DatabaseHelper.TABLE_QUESTIONS + " q " +
+                    "INNER JOIN " + DatabaseHelper.TABLE_QUESTION_TAG + " qt " +
+                    "ON q._id = qt.question_id " +
+                    "WHERE qt.tag_id = ? AND q.question_text LIKE ?";
+            args = new String[]{String.valueOf(tagId), "%" + keyword + "%"};
+        }
+
+        Cursor cursor = db.rawQuery(query, args);
+        questionList.clear();
+
+        while (cursor.moveToNext()) {
+            Question q = new Question();
+            q.setId(cursor.getLong(0));
+            q.setQuestionText(cursor.getString(1));
+            q.setQuestionType(cursor.getInt(2));
+            q.setAnswer(cursor.getString(4));
+            q.setExplanation(cursor.getString(5));
+            questionList.add(q);
+        }
+        cursor.close();
+        db.close();
+
+        questionAdapter.notifyDataSetChanged();
+
+        if (questionList.isEmpty()) {
+            Toast.makeText(this, "未找到相关题目", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 100 && resultCode == RESULT_OK) {
+            loadQuestions(); // 刷新题目列表
+        }
+    }
+}

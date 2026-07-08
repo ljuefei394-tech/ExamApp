@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F5F5F5">
+
+    <TextView
+        android:id="@+id/question_number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="第 1 / 10 题"
+        android:textSize="@dimen/text_size_large"
+        android:padding="@dimen/padding_medium"
+        android:background="@android:color/white"
+        android:elevation="2dp"
+        android:gravity="center"
+        android:textStyle="bold"
+        android:textColor="@color/primary_color" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="@dimen/padding_medium">
+
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/padding_large">
+
+                <TextView
+                    android:id="@+id/type_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="题型"
+                    android:textColor="@android:color/holo_blue_dark"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/question_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="4dp"
+                    android:text="题目内容"
+                    android:textColor="#333333"
+                    android:textSize="@dimen/text_size_xlarge"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/options_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:orientation="vertical">
+
+                    <CheckBox
+                        android:id="@+id/option1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/primary_color"
+                        android:minHeight="@dimen/button_height"
+                        android:padding="@dimen/padding_medium"
+                        android:text="选项1"
+                        android:textSize="@dimen/text_size_medium"
+                        android:visibility="gone" />
+
+                    <CheckBox
+                        android:id="@+id/option2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/primary_color"
+                        android:minHeight="@dimen/button_height"
+                        android:padding="@dimen/padding_medium"
+                        android:text="选项2"
+                        android:textSize="@dimen/text_size_medium"
+                        android:visibility="gone" />
+
+                    <CheckBox
+                        android:id="@+id/option3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/primary_color"
+                        android:minHeight="@dimen/button_height"
+                        android:padding="@dimen/padding_medium"
+                        android:text="选项3"
+                        android:textSize="@dimen/text_size_medium"
+                        android:visibility="gone" />
+
+                    <CheckBox
+                        android:id="@+id/option4"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="@color/primary_color"
+                        android:minHeight="@dimen/button_height"
+                        android:padding="@dimen/padding_medium"
+                        android:text="选项4"
+                        android:textSize="@dimen/text_size_medium"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+                <RadioGroup
+                    android:id="@+id/judge_answer_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <RadioButton
+                        android:id="@+id/judge_true"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:buttonTint="@color/primary_color"
+                        android:gravity="center"
+                        android:padding="@dimen/padding_large"
+                        android:text="正确"
+                        android:textSize="@dimen/text_size_xlarge" />
+
+                    <RadioButton
+                        android:id="@+id/judge_false"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:buttonTint="@color/primary_color"
+                        android:gravity="center"
+                        android:padding="@dimen/padding_large"
+                        android:text="错误"
+                        android:textSize="@dimen/text_size_xlarge" />
+
+                </RadioGroup>
+
+                <EditText
+                    android:id="@+id/fill_answer_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:background="@android:drawable/edit_text"
+                    android:gravity="top"
+                    android:hint="请输入答案，多个空用逗号分隔"
+                    android:inputType="textMultiLine"
+                    android:minHeight="@dimen/input_min_height_large"
+                    android:padding="@dimen/padding_medium"
+                    android:textSize="@dimen/text_size_medium"
+                    android:visibility="gone" />
+
+                <EditText
+                    android:id="@+id/essay_answer_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:background="@android:drawable/edit_text"
+                    android:gravity="top"
+                    android:hint="请输入你的答案"
+                    android:inputType="textMultiLine"
+                    android:minHeight="@dimen/input_min_height_xlarge"
+                    android:padding="@dimen/padding_medium"
+                    android:textSize="@dimen/text_size_medium"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/answer_feedback_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    android:background="@drawable/border"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/answer_result_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/primary_color"
+                        android:textSize="@dimen/text_size_large"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/correct_answer_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:textColor="#333333"
+                        android:textSize="@dimen/text_size_medium" />
+
+                    <TextView
+                        android:id="@+id/explanation_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:textColor="#666666"
+                        android:textSize="@dimen/text_size_medium"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/ai_panel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="AI 解析"
+                            android:textColor="@color/primary_dark"
+                            android:textSize="@dimen/text_size_large"
+                            android:textStyle="bold" />
+
+                        <Switch
+                            android:id="@+id/ai_enable_switch"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="启用 AI 评分/解析"
+                            android:textColor="#333333"
+                            android:textSize="@dimen/text_size_medium" />
+
+                        <TextView
+                            android:id="@+id/ai_status_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="#D02129"
+                            android:textSize="@dimen/text_size_small" />
+
+                        <TextView
+                            android:id="@+id/ai_score_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:textColor="#D02129"
+                            android:textSize="@dimen/text_size_medium"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/ai_answer_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:lineSpacingExtra="3dp"
+                            android:textColor="#333333"
+                            android:textSize="@dimen/text_size_medium"
+                            android:visibility="gone" />
+
+                        <Button
+                            android:id="@+id/ai_retry_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:text="重新请求 AI"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_small"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/ai_question_input"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@android:drawable/edit_text"
+                                android:hint="继续问 AI"
+                                android:inputType="textMultiLine"
+                                android:maxLines="3"
+                                android:minHeight="@dimen/input_min_height"
+                                android:padding="@dimen/padding_small"
+                                android:textSize="@dimen/text_size_medium" />
+
+                            <Button
+                                android:id="@+id/ai_send_button"
+                                android:layout_width="wrap_content"
+                                android:layout_height="@dimen/button_height"
+                                android:layout_marginStart="@dimen/spacing_small"
+                                android:text="发送" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/padding_medium"
+        android:background="@android:color/white"
+        android:elevation="4dp">
+
+        <Button
+            android:id="@+id/prev_button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_weight="1"
+            android:text="上一题"
+            android:layout_marginEnd="@dimen/spacing_small" />
+
+        <Button
+            android:id="@+id/next_button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_weight="1"
+            android:text="下一题"
+            android:layout_marginStart="@dimen/spacing_small"
+            android:layout_marginEnd="@dimen/spacing_small" />
+
+        <Button
+            android:id="@+id/submit_button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_weight="1"
+            android:text="提交"
+            android:visibility="gone"
+            android:layout_marginStart="@dimen/spacing_small"
+            android:backgroundTint="@color/accent_color" />
+
+    </LinearLayout>
+
+</LinearLayout>

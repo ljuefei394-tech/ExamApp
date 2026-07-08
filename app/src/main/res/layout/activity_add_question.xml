@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F5F5F5">
+
+    <TextView
+        android:id="@+id/page_title"
+        style="@style/TitleStyle"
+        android:text="添加题目"
+        android:background="@android:color/white"
+        android:elevation="2dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="@dimen/padding_medium">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="题目内容" />
+
+                    <EditText
+                        android:id="@+id/question_input"
+                        style="@style/MultiLineInputStyle"
+                        android:hint="请输入题目内容"
+                        android:minHeight="@dimen/input_min_height_large" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="题型选择" />
+
+                    <RadioGroup
+                        android:id="@+id/type_group"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <RadioButton
+                            android:id="@+id/type_single"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="单选题"
+                            android:checked="true"
+                            android:textSize="@dimen/text_size_medium"
+                            android:padding="@dimen/padding_small" />
+
+                        <RadioButton
+                            android:id="@+id/type_multi"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="多选题"
+                            android:textSize="@dimen/text_size_medium"
+                            android:padding="@dimen/padding_small" />
+
+                        <RadioButton
+                            android:id="@+id/type_judge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="判断题"
+                            android:textSize="@dimen/text_size_medium"
+                            android:padding="@dimen/padding_small" />
+
+                        <RadioButton
+                            android:id="@+id/type_fill"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="填空题"
+                            android:textSize="@dimen/text_size_medium"
+                            android:padding="@dimen/padding_small" />
+
+                        <RadioButton
+                            android:id="@+id/type_essay"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="问答题"
+                            android:textSize="@dimen/text_size_medium"
+                            android:padding="@dimen/padding_small" />
+
+                    </RadioGroup>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/options_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="选项设置" />
+
+                    <LinearLayout
+                        android:id="@+id/options_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <Button
+                        android:id="@+id/add_option_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/button_height"
+                        android:text="+ 添加选项"
+                        android:layout_marginTop="@dimen/spacing_small"
+                        android:layout_gravity="end" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/fill_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="填空答案" />
+
+                    <EditText
+                        android:id="@+id/fill_answer_input"
+                        style="@style/InputFieldStyle"
+                        android:hint="多个空用逗号分隔，如：答案1,答案2,答案3" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/essay_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="参考答案" />
+
+                    <EditText
+                        android:id="@+id/essay_answer_input"
+                        style="@style/MultiLineInputStyle"
+                        android:hint="请输入参考答案"
+                        android:minHeight="@dimen/input_min_height_xlarge" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/normal_answer_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="答案" />
+
+                    <EditText
+                        android:id="@+id/answer_input"
+                        style="@style/InputFieldStyle"
+                        android:hint="请输入答案" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/judge_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="答案" />
+
+                    <RadioGroup
+                        android:id="@+id/judge_answer_group"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <RadioButton
+                            android:id="@+id/judge_true"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="正确"
+                            android:checked="true"
+                            android:textSize="@dimen/text_size_large"
+                            android:padding="@dimen/padding_medium" />
+
+                        <RadioButton
+                            android:id="@+id/judge_false"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="错误"
+                            android:textSize="@dimen/text_size_large"
+                            android:padding="@dimen/padding_medium" />
+
+                    </RadioGroup>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="解析（可选）" />
+
+                    <EditText
+                        android:id="@+id/explanation_input"
+                        style="@style/MultiLineInputStyle"
+                        android:hint="请输入题目解析"
+                        android:minHeight="@dimen/input_min_height" />
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:text="知识点（可选）" />
+
+                    <EditText
+                        android:id="@+id/knowledge_input"
+                        style="@style/InputFieldStyle"
+                        android:hint="请输入相关知识点" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_small"
+                app:cardElevation="2dp"
+                app:cardCornerRadius="@dimen/card_corner_radius">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/padding_medium">
+
+                    <TextView
+                        style="@style/SectionTitleStyle"
+                        android:layout_marginTop="0dp"
+                        android:text="所属标签" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <Spinner
+                            android:id="@+id/tag_spinner"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/button_height"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="@dimen/spacing_small" />
+
+                        <Button
+                            android:id="@+id/add_new_tag_button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/button_height"
+                            android:text="新建标签"
+                            android:minWidth="100dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="@dimen/padding_medium"
+        android:background="@android:color/white"
+        android:elevation="4dp">
+
+        <Button
+            android:id="@+id/cancel_button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_weight="1"
+            android:text="取消"
+            android:layout_marginEnd="@dimen/spacing_small"
+            android:backgroundTint="#757575" />
+
+        <Button
+            android:id="@+id/save_button"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_weight="1"
+            android:text="保存"
+            android:layout_marginStart="@dimen/spacing_small" />
+
+    </LinearLayout>
+
+</LinearLayout>

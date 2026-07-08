@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".battle.BattleActivity">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/layout_lobby"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/tv_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="联机答题对战系统"
+                android:textSize="24sp"
+                android:textColor="#D02129"
+                android:layout_marginBottom="30dp"/>
+
+            <EditText
+                android:id="@+id/et_room_id"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:hint="输入房间号或留空自动生成"
+                android:inputType="textCapCharacters"
+                android:maxLength="6"
+                android:padding="10dp"
+                android:background="@drawable/border"
+                android:layout_marginBottom="10dp"
+                android:focusableInTouchMode="true"/>
+
+            <Button
+                android:id="@+id/btn_create_room"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:text="创建房间"
+                android:textSize="16sp"
+                android:layout_marginBottom="10dp"/>
+
+            <Button
+                android:id="@+id/btn_join_room"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:text="加入房间"
+                android:textSize="16sp"
+                android:layout_marginBottom="10dp"/>
+
+            <!-- 题型选择区域（房主可见） -->
+            <LinearLayout
+                android:id="@+id/layout_type_select"
+                android:layout_width="300dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:background="#F0F0F0"
+                android:padding="15dp"
+                android:layout_marginBottom="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="选择对战题型："
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="10dp"/>
+
+                <CheckBox
+                    android:id="@+id/cb_type_single"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="单选题"
+                    android:checked="true"
+                    android:textSize="14sp"
+                    android:padding="5dp"/>
+
+                <CheckBox
+                    android:id="@+id/cb_type_multi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="多选题"
+                    android:checked="true"
+                    android:textSize="14sp"
+                    android:padding="5dp"/>
+
+                <CheckBox
+                    android:id="@+id/cb_type_judge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="判断题"
+                    android:checked="true"
+                    android:textSize="14sp"
+                    android:padding="5dp"/>
+
+            </LinearLayout>
+
+            <!-- 题目数量设置（房主可见） -->
+            <LinearLayout
+                android:id="@+id/layout_question_count"
+                android:layout_width="300dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:background="#F0F0F0"
+                android:padding="15dp"
+                android:layout_marginBottom="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="题目数量："
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="8dp"/>
+
+                <EditText
+                    android:id="@+id/et_question_count"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:hint="默认10题"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:padding="10dp"
+                    android:background="@drawable/border"
+                    android:textSize="14sp"
+                    android:gravity="center_vertical"
+                    android:focusableInTouchMode="true"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="范围：1-20题"
+                    android:textSize="12sp"
+                    android:textColor="#999999"
+                    android:layout_marginTop="5dp"/>
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btn_start_game"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:text="开始游戏"
+                android:textSize="16sp"
+                android:enabled="false"
+                android:visibility="gone"
+                android:layout_marginBottom="10dp"/>
+
+            <Button
+                android:id="@+id/btn_view_history"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:text="查看对战历史"
+                android:textSize="16sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="消息日志:"
+                android:textSize="14sp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="10dp"/>
+
+            <TextView
+                android:id="@+id/message_list"
+                android:layout_width="350dp"
+                android:layout_height="200dp"
+                android:padding="10dp"
+                android:textSize="12sp"
+                android:textColor="#333333"
+                android:background="@drawable/border"
+                android:scrollbars="vertical"
+                android:maxLines="50"/>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/layout_game"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_timer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="剩余时间: 30秒"
+            android:textSize="18sp"
+            android:textColor="#FF6600"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="10dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:id="@+id/tv_score"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="我: 0分\n准确率: 0%"
+                android:textSize="14sp"
+                android:textColor="#2196F3"
+                android:gravity="center"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" VS "
+                android:textSize="16sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/tv_opponent_score"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="对手: 0分\n准确率: 0%"
+                android:textSize="14sp"
+                android:textColor="#FF5722"
+                android:gravity="center"/>
+
+        </LinearLayout>
+
+        <!-- 题型标签 -->
+        <TextView
+            android:id="@+id/tv_question_type"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="14sp"
+            android:textColor="#D02129"
+            android:textStyle="bold"
+            android:padding="5dp"
+            android:layout_marginBottom="5dp"/>
+
+        <TextView
+            android:id="@+id/tv_question"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="题目内容"
+            android:textSize="18sp"
+            android:textColor="#333333"
+            android:padding="15dp"
+            android:background="#F5F5F5"
+            android:layout_marginBottom="10dp"/>
+
+        <!-- 选项容器（动态填充单选按钮/复选框） -->
+        <LinearLayout
+            android:id="@+id/options_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="20dp"/>
+
+        <Button
+            android:id="@+id/btn_submit"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="提交答案"
+            android:textSize="16sp"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_history"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="对战历史记录"
+            android:textSize="22sp"
+            android:textColor="#D02129"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="20dp"/>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/tv_history_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="#333333"
+                android:lineSpacingExtra="5dp"/>
+
+        </ScrollView>
+
+    </LinearLayout>
+
+</FrameLayout>

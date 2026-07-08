@@ -1,0 +1,2045 @@
+{
+  "tagName": "习概选择题库",
+  "questions": [
+    {
+      "questionText": "习近平新时代中国特色社会主义思想创立的时代背景是什么？",
+      "questionType": 0,
+      "options": [
+        "世界进入多极化时代的全球格局和中华民族伟大复兴的战略全局。",
+        "中华民族伟大复兴的战略全局和世界百年未有之大变局。",
+        "世界百年未有之大变局和中华文明千年未有之大变局。",
+        "世界进入多极化时代的全球格局和世界百年未有之大变局。"
+      ],
+      "answer": "中华民族伟大复兴的战略全局和世界百年未有之大变局。",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平总书记在中国共产党第十九次全国代表大会上明确提出，“中国特色社会主义进入了新时代”。进入新时代，我国社会的主要矛盾是什么？",
+      "questionType": 0,
+      "options": [
+        "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。",
+        "人类命运共同体的全球治理方案和全球发展遭遇严重挫折之间的矛盾。",
+        "人民日益增长的物质文化需要与落后的社会生产之间的矛盾。",
+        "中国人民与美帝国主义支持的国民党反动派之间的矛盾。"
+      ],
+      "answer": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平新时代中国特色社会主义思想的根本途径是“两个结合”。请问，两个结合的具体内容是什么？",
+      "questionType": 0,
+      "options": [
+        "坚持把马克思主义同中国特色社会主义相结合、同世界多样文化相结合。",
+        "坚持把马克思主义同中国特色社会主义相结合、同中华优秀传统文化相结合。",
+        "坚持把马克思主义基本原理同中国革命实践相结合、同中国当代文化文化相结合。",
+        "坚持把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合。"
+      ],
+      "answer": "坚持把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合。",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的二十大报告指出，一切脱离人民的理论都是苍白无力的，一切不为人民造福的理论都是没有生命力的。请问，这一观点反映了“六个必须坚持”中的哪一条？",
+      "questionType": 0,
+      "options": [
+        "坚持问题导向。",
+        "坚持系统观念。",
+        "坚持人民至上。",
+        "坚持胸怀天下。"
+      ],
+      "answer": "坚持人民至上。",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中华优秀传统文化崇尚“协和万邦”“天下一家”。请问，这一思想在习近平新时代中国特色社会主义思想中具体体现为何种思想观点？",
+      "questionType": 0,
+      "options": [
+        "坚持以人民为中心。",
+        "全面深化改革。",
+        "人与自然和谐共生。",
+        "推动构建人类命运共同体。"
+      ],
+      "answer": "推动构建人类命运共同体。",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平新时代中国特色社会主义思想，正是在中华民族伟大复兴进入关键时期创立并不断丰富发展的，正是在把握世界发展大势、应对全球共同挑战、维护人类共同利益的过程中创立并不断丰富发展的。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中华优秀传统文化是我们党创新理论的“根”，我们推进马克思主义中国化时代化的根本途径是把马克思主义基本原理与中华优秀传统文化相结合。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持和发展中国特色社会主义，是改革开放以来我们党全部理论和实践的鲜明主题。坚持和发展中国特色社会主义是一篇大文章，如何在新的时代条件下继续把这篇大文章写下去，是必须回答好的重大课题。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平新时代中国特色社会主义思想坚持把马克思主义基本原理同中国具体实际相结合，用新时代中国之“矢”去射马克思主义之“的”。 马克思主义理论是教条，而不是行动指南。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "学好用好习近平新时代中国特色社会主义思想需要坚持读原著学原文原理，带着问题学、联系实际学，把握贯穿其中的立场观点方法，用党的创新理论认识世界、改造世界。章节测验第一章测试本次得分: 90已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义道路是( )。",
+      "questionType": 0,
+      "options": [
+        "实现途径",
+        "行动指南",
+        "根本保障",
+        "精神力量"
+      ],
+      "answer": "实现途径",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )宣布，中国特色社会主义进入了新时代，这是我国发展新的历史方位。",
+      "questionType": 0,
+      "options": [
+        "党的十八大",
+        "党的二十大",
+        "党的十七大",
+        "党的十九大"
+      ],
+      "answer": "党的十九大",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平总书记在十九大报告中指出，中国特色社会主义进入新时代，我国社 会主要矛盾( )。",
+      "questionType": 0,
+      "options": [
+        "已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的 矛盾",
+        "仍然是无产阶级同资产阶级之间的矛盾",
+        "官僚资本同民族资本之间的矛盾",
+        "是人民日益增长的物质文化需要同落后的社会生产之间的矛盾。"
+      ],
+      "answer": "已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的 矛盾",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是坚持和发展中国特色社会主义的行动指南。",
+      "questionType": 0,
+      "options": [
+        "党的基本路线",
+        "党的基本理论",
+        "党的基本方略",
+        "党的基本政策"
+      ],
+      "answer": "党的基本理论",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国共产党为什么能，中国特色社会主义为什么好，归根到底是( )。",
+      "questionType": 0,
+      "options": [
+        "马克思主义行，是中国化时代化的马克思主义行",
+        "中国共产党能",
+        "中国特色社会主义好",
+        "靠坚持四项基本原则，不犯错误"
+      ],
+      "answer": "马克思主义行，是中国化时代化的马克思主义行",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义具有深厚的历史渊源和广泛的现实基础，是实现中华民族 伟大复兴的正确道路。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持和发展中国特色社会主义是一篇大文章，毛泽东同志为它确定了基本思 路和基本原则。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义，既坚持了科学社会主义基本原则，又根据时代条件赋予 其鲜明的中国特色。这就是说，中国特色社会主义是社会主义，不是别的什么 主义。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义写出了科学社会主义的“新版本 ”。中国特色社会主义不 是简单延续我国历史文化的母版，不是简单套用马克思主义经典作家设想的模 板，不是其他国家社会主义实践的再版，也不是国外现代化发展的翻版。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义道路是实现途径，理论体系是行动指南，制度是根本保障，文化是精神力量，四者统一于中国特色社会主义伟大实践。章节测验第二章 章节测试本次得分: 70已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "()，习近平在庆祝中国共产党成立100周年大会上庄严宣告:“经过全党全国各族人民持续奋斗，我们实现了第一个百年奋斗目标，在中华大地上全面建成了小康社会，历史性地解决了绝对贫困问题，正在意气风发向着全面建成社会主义现代化强国的第二个百年奋斗目标迈进。”",
+      "questionType": 0,
+      "options": [
+        "2018年7月1日",
+        "2019年7月1日",
+        "2021年7月1日",
+        "2022年7月1日"
+      ],
+      "answer": "2021年7月1日",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )，标志着第一个百年奋斗目标胜利实现，国家更富强、人民更幸福、社会更稳定、环境更优美，人民获得感幸福感安全感显著提升，中华民族实现了从大幅落后于时代到大踏步赶上时代的新跨越。",
+      "questionType": 0,
+      "options": [
+        "打赢脱贫攻坚战",
+        "成为世界第二大经济体",
+        "中国特色社会主义进入新时代",
+        "如期全面建成小康社会"
+      ],
+      "answer": "如期全面建成小康社会",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "摆脱贫困一直是困扰全球发展和治理的突出难题，我国提前( )实现联合国2030年可持续发展议程减贫目标，创造了人类有史以来规模最大、持续时间最长、惠及人口最多的减贫奇迹，为人类摆脱贫困、走向现代化提供了中国智慧和中国方案。",
+      "questionType": 0,
+      "options": [
+        "10年",
+        "15年",
+        "20年",
+        "25年"
+      ],
+      "answer": "10年",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "孙中山领导辛亥革命试图以建立资产阶级共和国、振兴实业等方案来实现现代化，他的( )被称为近代中国谋求现代化的第一份蓝图。",
+      "questionType": 0,
+      "options": [
+        "《建国方略》",
+        "《现代化之路》",
+        "《中国方案》",
+        "《振兴中华》"
+      ],
+      "answer": "《建国方略》",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )党的领导决定中国式现代化的根本性质。",
+      "questionType": 0,
+      "options": [
+        "党的领导",
+        "人民当家作主",
+        "依法治国",
+        "中国特色社会主义"
+      ],
+      "answer": "党的领导",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国式现代化是中国共产党领导的社会主义现代化，这是对中国式现代化的定性，是管总、管根本的。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的二十大作出了从全面建成小康社会到基本实现社会主义现代化，再到全面建成社会主义现代化强国的战略安排。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全面建成社会主义现代化强国的战略安排，把基本实现社会主义现代化的时间提前了15年，提出了全面建设社会主义现代化国家、全面推进中华民族伟大复兴的更高目标，明确了全面建成社会主义现代化强国的时间表，为当前和今后一个历史时期我国发展指明了方向、规划了蓝图。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新时代新征程中国共产党的中心任务，就是团结带领全国各族人民全面建成社会主义现代化强国、实现第二个百年奋斗目标，以中国式现代化全面推进中华民族伟大复兴。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国式现代化，深深植根于中华优秀传统文化，体现科学社会主义的先进本质，借鉴吸收一切人类优秀文明成果，代表人类文明进步的发展方向，是一种全新的人类文明形态。章节测验第四章 章节测试本次得分: 70已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )始终是党的生命线和根本工作路线，是我们党永葆青春活力和战斗力的重要传家宝。",
+      "questionType": 0,
+      "options": [
+        "群众路线",
+        "经济路线",
+        "人民立场",
+        "政治立场"
+      ],
+      "answer": "群众路线",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是中国共产党的根本政治立场。",
+      "questionType": 0,
+      "options": [
+        "人民地位",
+        "人民立场",
+        "群众路线",
+        "实事求是"
+      ],
+      "answer": "人民立场",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "马克思主义政党站在人民立场上，始终将最广大人民群众的根本利益作为自己的( )。",
+      "questionType": 0,
+      "options": [
+        "最终目标",
+        "根本宗旨",
+        "核心立场",
+        "最高利益"
+      ],
+      "answer": "最高利益",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "我们党讲宗旨，讲了很多话，但说到底还是( )这句话。",
+      "questionType": 0,
+      "options": [
+        "以人民为中心",
+        "为人民服务",
+        "坚持人民主体地位",
+        "群众路线是根本工作路线"
+      ],
+      "answer": "为人民服务",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党自成立之日起，就把“人民”二字铭刻在心，把“坚持()高于一切”鲜明地写在自己的旗帜上。",
+      "questionType": 0,
+      "options": [
+        "人民性",
+        "人民利益",
+        "群众路线",
+        "党的性质"
+      ],
+      "answer": "人民利益",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "人民立场是中国共产党的根本政治立场，是我们党区别于其他政党的显著标志。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "我们党的最大政治优势是密切联系群众，党执政后的最大危险是脱离群众。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "群众路线是我们党的生命线和根本工作路线，是我们党永葆青春活力和战斗力的重要传家宝。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "贯彻党的群众路线，“行”是基础、是前提，“知”是重点、是关键。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "实现共同富裕，要通过全国人民共同奋斗把“蛋糕”做大做好，再通过合理的制度安排正确处理增长和分配关系，把“蛋糕”切好分好。实现共同富裕仅仅是经济问题。( )章节测验第五章章节测试本次得分: 100已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平强调:“( )是决定当代中国命运的关键一招，也是决定实现 ’两 个一百年 ’奋斗目标、实现中华民族伟大复兴的关键一招。 ”",
+      "questionType": 0,
+      "options": [
+        "高质量发展",
+        "改革开放",
+        "全面依法治国",
+        "文化自信"
+      ],
+      "answer": "改革开放",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全面深化改革的总目标是( )。",
+      "questionType": 0,
+      "options": [
+        "推进国家治理体系和治理能力现代化",
+        "完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化",
+        "进一步解放思想、发展社会生产力",
+        "赋予社会主义新的生机活力，推进国家治理体系和治理能力现代化"
+      ],
+      "answer": "完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国坚持对外开放的基本国策，坚定奉行( )的开放战略。",
+      "questionType": 0,
+      "options": [
+        "互利共赢",
+        "不结盟",
+        "“一带一路 ”倡议",
+        "构建人类命运共同体"
+      ],
+      "answer": "互利共赢",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "“一带一路 ”建设，坚持( )原则，机会和成果属于全世界。",
+      "questionType": 0,
+      "options": [
+        "互利共赢",
+        "共商共建共享",
+        "共商共建",
+        "平等互惠"
+      ],
+      "answer": "共商共建共享",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是新时代全面深化改革开放的思想前提。",
+      "questionType": 0,
+      "options": [
+        "实事求是",
+        "解放思想",
+        "开拓创新",
+        "贯彻新发展理念 答案:B判断题:"
+      ],
+      "answer": "解放思想",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新时代全面深化改革开放，就其艰巨性、复杂性和系统性来说，是一场深刻 的革命。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "改革是由问题倒逼而产生，改革进程中的矛盾只能用改革的办法来解决。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "凡属重大改革不必于法有据，需要修改法律的可以不用先修改法律，先破后立。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国对外开放，不是要一家唱独角戏，而是要欢迎各方共同参与; 不是要谋 求势力范围，而是要支持各国共同发展;不是要营造自己的后花园， 而是要建 设各国共享的百花园。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "我国国家制度和国家治理体系的显著优势，要坚持以人民为中心的发展思想，不断保障和改善民生、增进人民福祉，走共同富裕道路的显著优势。( )第六章测试题本次得分: 70已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新时代我国经济社会发展的鲜明主题是( )",
+      "questionType": 0,
+      "options": [
+        "新发展阶段",
+        "新发展理念",
+        "新发展格局",
+        "高质量发展"
+      ],
+      "answer": "高质量发展",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是新时代我国发展壮大的必由之路",
+      "questionType": 0,
+      "options": [
+        "坚持党的全面领导",
+        "团结奋斗",
+        "贯彻新发展理念",
+        "中国特色社会主义"
+      ],
+      "answer": "贯彻新发展理念",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新发展理念中，( )注重的是解决发展动力问题",
+      "questionType": 0,
+      "options": [
+        "创新发展",
+        "协调发展",
+        "绿色发展",
+        "共享发展"
+      ],
+      "answer": "创新发展",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新发展理念中，( )注重的是解决发展不平衡问题",
+      "questionType": 0,
+      "options": [
+        "创新发展",
+        "协调发展",
+        "绿色发展",
+        "共享发展"
+      ],
+      "answer": "协调发展",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新发展理念中，( )注重的是解决人与自然和谐共生问题",
+      "questionType": 0,
+      "options": [
+        "创新发展",
+        "协调发展",
+        "绿色发展",
+        "共享发展"
+      ],
+      "answer": "绿色发展",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "高质量发展是全面建设社会主义现代化国家的首要任务，是遵循经济规律发展的必然要求。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "公有制经济包括国有经济和集体经济，还包括混合所有制经济中的国有成分和集体成分。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "非公有制经济不是社会主义市场经济的组成部分。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的十八届三中全会提出，使市场在资源配置中起基础性作用，更好发挥政府作用。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "构建新发展格局，意味着国际循环不再重要。第七章测验本次得分: 50已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的二十大提出，教育、科技、人才是全面建设社会主义现代化国家的基础性、战略性支撑。其中，( )是第一资源。",
+      "questionType": 0,
+      "options": [
+        "科技",
+        "人才",
+        "生产力",
+        "创新"
+      ],
+      "answer": "人才",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的二十大提出，教育、科技、人才是全面建设社会主义现代化国家的基础性、战略性支撑。其中，( )是引领发展的第一动力。",
+      "questionType": 0,
+      "options": [
+        "科技",
+        "人才",
+        "生产力",
+        "创新"
+      ],
+      "answer": "创新",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "推进教育现代化的总体目标:到()年，总体实现教育现代化，迈入教育强国行列。",
+      "questionType": 0,
+      "options": [
+        "2025",
+        "2030",
+        "2035",
+        "2050"
+      ],
+      "answer": "2035",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "我国是社会主义国家，办的是社会主义教育，必须把( )作为教育的根本任务，培养德智体美劳全面发展的社会主义建设者和接班人。",
+      "questionType": 0,
+      "options": [
+        "立德树人",
+        "理论教育",
+        "全面发展",
+        "人才培养"
+      ],
+      "answer": "立德树人",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党中央对世界重要人才中心和创新高地的发展目标作出战略谋划，明确到( )年，形成我国在诸多领域人才竞争比较优势，国家战略科技力量和高水人才队伍位居世界前列。",
+      "questionType": 0,
+      "options": [
+        "2025",
+        "2030",
+        "2035",
+        "2050"
+      ],
+      "answer": "2035",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "2012年至2022年，中国的全球创新指数排名从34位升至11位，成功进入创新型国家行列。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "在“为谁培养人”的问题上，教育的根本目标是为党育人、为国育人，教育的重要使命是服务中华民族伟大复兴。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的二十大报告提出，到2035年实现高水平科技自立自强，进入创新型国家前列。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "目前我国已建成世界上规模最大的教育体系，教育现代化发展总体水平跨入世界中上国家行列。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "美国对中国的高精尖技术领域进行“卡脖子”，其中最突出的“卡脖子”难题在芯片领域。第八章 发展全过程人民民主本次得分: 90已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "人民民主是( )的应有之义。",
+      "questionType": 0,
+      "options": [
+        "全面建设社会主义现代化国家",
+        "建设社会主义文化强国",
+        "建设法治中国",
+        "坚持党的全面领导"
+      ],
+      "answer": "全面建设社会主义现代化国家",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是新时代我国民主政治领域具有重大创新意义的标志性成果。",
+      "questionType": 0,
+      "options": [
+        "坚定“四个自信”",
+        "全面深化改革",
+        "全面依法治国",
+        "全过程人民民主"
+      ],
+      "answer": "全过程人民民主",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "我国的各项国家制度都是围绕( )构建的，国家治理体系都是围绕人民当家作主运转的。",
+      "questionType": 0,
+      "options": [
+        "经济建设",
+        "人民当家作主",
+        "坚持党的领导",
+        "中国式现代化"
+      ],
+      "answer": "人民当家作主",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全面发展( )，要不断完善协商民主体系，统筹推进政党协商、人大协商、政府协商、政协协商、人民团体协商、基层协商以及社会组织协商，健全各种制度化协商平台，推进协商民主广泛多层制度化发展。",
+      "questionType": 0,
+      "options": [
+        "协商民主",
+        "基层民主",
+        "全过程人民民主",
+        "民主选举"
+      ],
+      "answer": "协商民主",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )，必须把凝聚人心、汇聚力量作为重要任务，不断巩固发展全国各族人民大团结、海内外中华儿女大团结，充分调动一切积极因素，凝聚起强国建设、民族复兴的磅礴力量。",
+      "questionType": 0,
+      "options": [
+        "统一战线",
+        "武装斗争",
+        "协商民主",
+        "发展全过程人民民主"
+      ],
+      "answer": "发展全过程人民民主",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全过程人民民主是社会主义民主政治的本质属性。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全过程人民民主始终将实现最广大人民根本利益作为民主政治建设的出发点和落脚点。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "协商民主是实践全过程人民民主的重要形式。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持和完善基层群众自治制度，要把党的领导贯穿基层群众自治全过程和各方面，确保基层民主建设始终沿着正确道路前进。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "统战工作的本质要求是大团结大联合，解决的就是人心和力量问题。( )单选题本次得分: 90已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义法治之魂是( )",
+      "questionType": 0,
+      "options": [
+        "坚持党的领导",
+        "坚持马克思主义指导思想",
+        "坚持人民民主专政",
+        "坚持社会主义制度"
+      ],
+      "answer": "坚持党的领导",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "“全面依法治国”的总抓手是( )",
+      "questionType": 0,
+      "options": [
+        "建设中国特色社会主义法治体系",
+        "建设社会主义法治国家",
+        "建设中国特色社会主义法律体系",
+        "建设中国特色社会主义法律规范体系"
+      ],
+      "answer": "建设中国特色社会主义法治体系",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚定不移走中国特色社会主义法治道路，要完善以（ ）为核心的中国特色社会主义法律规范体系。",
+      "questionType": 0,
+      "options": [
+        "立法法",
+        "宪法",
+        "组织法",
+        "程序法"
+      ],
+      "answer": "宪法",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "推进全面依法治国，根本目的是（ ）",
+      "questionType": 0,
+      "options": [
+        "更好地坚持党的领导",
+        "依法保障人民权益",
+        "把全部社会生活纳入法制轨道",
+        "治理老百姓的生活"
+      ],
+      "answer": "依法保障人民权益",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "国家治理体系的骨干工程是（）",
+      "questionType": 0,
+      "options": [
+        "法治体系",
+        "法律体系",
+        "法律规范体系",
+        "党内法规体系"
+      ],
+      "answer": "法治体系",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平法治思想是习近平新时代中国特色社会主义思想的重要组成部分，深刻回答了为什么要全面依法治国、怎样全面依法治国这个重大时代课题，为深入推进全面依法治国、加快建设社会主义法治国家，提供了根本遵循和行动指南。（ ）",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义法治道路是社会主义法治建设成就和经验的集中体现，是建设社会主义法治国家的唯一正确道路。（ ）",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义法治道路的核心要义，就是坚持党的领导，坚持中国特色社会主义制度，贯彻中国特色社会主义法治理论，这充分体现了我国社会主义性质，具有鲜明的中国特色、实践特色、时代特色。（ ）",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "法治政府建设是全面依法治国的重点任务和主体工程。（ ）",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "法律是治国理政最大最重要的规矩。（ ）章节测验第十章测验本次得分: 30已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )关乎旗帜、关乎道路、关乎国家政治安全，决定文化前进方向和发展道路。",
+      "questionType": 0,
+      "options": [
+        "核心价值观",
+        "先进文化",
+        "意识形态",
+        "民族精神"
+      ],
+      "answer": "意识形态",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "在新的起点上继续推动文化繁荣、建设文化强国、建设( )，是新时代新的文化使命。",
+      "questionType": 0,
+      "options": [
+        "中华民族现代文明",
+        "革命文化",
+        "社会主义先进文化",
+        "中华优秀传统文化"
+      ],
+      "answer": "中华民族现代文明",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "社会主义核心价值体系的内核凝练和集中表达的是( )",
+      "questionType": 0,
+      "options": [
+        "马克思主义指导思想",
+        "社会主义核心价值观",
+        "以爱国主义为核心的民族精神和以改革创新为核心的时代精神",
+        "中国特色社会主义共同理想"
+      ],
+      "answer": "社会主义核心价值观",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "共同富裕是全体人民共同富裕，是人民群众( )和( )都富裕。",
+      "questionType": 0,
+      "options": [
+        "物质生活 文化生活",
+        "精神生活 经济生活",
+        "经济生活 物质生活",
+        "物质生活 精神生活"
+      ],
+      "answer": "物质生活 精神生活",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "建设中国特色社会主义文化，要巩固( )在意识形态领域的指导地位",
+      "questionType": 0,
+      "options": [
+        "党的领导",
+        "中华优秀传统文化",
+        "马克思主义",
+        "社会主义核心价值观"
+      ],
+      "answer": "马克思主义",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "一个国家的文化软实力，从根本上来说，取决于核心价值观的生命力、凝聚力、感召力。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中华优秀传统文化是我们坚定文化自信的现实基础。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国特色社会主义文化发展道路，是推动社会主义文化繁荣兴盛的唯一正确道路。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "社会主义先进文化承载着一个民族、一个国家的精神追求。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新闻舆论工作是为国家立心、为民族立魂的工作。( )新建作业20250220124649本次得分: 80已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的十八大以来，以习近平为核心的党中央坚持( )的发展思想，在发展中保障和改善民生。",
+      "questionType": 0,
+      "options": [
+        "以经济建设为中心",
+        "以人为本",
+        "以人民为中心",
+        "以社会和谐为中心"
+      ],
+      "answer": "以人民为中心",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是民生之源，是改善民生、实现发展成果由人民共享最重要最直接的方式。",
+      "questionType": 0,
+      "options": [
+        "收入分配",
+        "社会治理",
+        "社会保障",
+        "稳定就业"
+      ],
+      "answer": "收入分配",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "健全和完善( )是新时代加强社会建设的重要着力点。",
+      "questionType": 0,
+      "options": [
+        "社会治理体系",
+        "社会保障体系",
+        "医疗卫生体系",
+        "社会服务体系"
+      ],
+      "answer": "社会保障体系",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是进行社会治理的基础，也是提高社会治理效能的保障。",
+      "questionType": 0,
+      "options": [
+        "社会保障体系",
+        "社会服务体系",
+        "社会管理体系",
+        "社会治理体系"
+      ],
+      "answer": "社会治理体系",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "要坚持问题导向，建设人人有责、人人尽责、人人享有的( )，确保社会治理过程人民参与、成效人民评判、成果人民共享。",
+      "questionType": 0,
+      "options": [
+        "人类命运共同体",
+        "中华民族共同体",
+        "社会治理共同体",
+        "社会保障共同体"
+      ],
+      "answer": "社会治理共同体",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "正确把握民生和发展的关系，是保障和改善民生的重要前提。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "发展是解决民生问题的“总钥匙”，民生是发展的“指南针”。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "解决人民群众最关心最直接最现实的利益问题，是保障和改善民生的重中之重。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "发挥第三次分配的调节作用，加大税收、社保、转移支付等的调节力度，提高精准性。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "共建是社会治理的基础，共治是社会治理的目标，共享是社会治理的关键。( )章节测验第十二章章节测试本次得分: 100已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国宣布提高国家自主贡献力度，力争2030年前实现碳达峰，努力争取 ()年前实现碳中和。这充分体现了负责任大国的担当，为应对全球气候变化重大挑战作出中国贡献。",
+      "questionType": 0,
+      "options": [
+        "2035年",
+        "2045年",
+        "2050年",
+        "2060年"
+      ],
+      "answer": "2060年",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "应对生态环境挑战，必须摒弃“单边主义”“极端利己主义”“甩锅推责”，打造( )的全球生态治理体系。",
+      "questionType": 0,
+      "options": [
+        "命运与共",
+        "携手合作",
+        "多元共治",
+        "美丽世界"
+      ],
+      "answer": "多元共治",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "要站在对人类文明负责的高度，秉持共商共建共享的全球治理观，携手应对气候变化、海洋污染、生物保护等全球性环境问题，实现联合国()可持续发展目标，扎实推动全球生态文明之路行稳致远。",
+      "questionType": 0,
+      "options": [
+        "2025年",
+        "2030年",
+        "2045年",
+        "2050年"
+      ],
+      "answer": "2030年",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平指出:“绿色发展，就其要义来讲，是要解决好( )问题。”",
+      "questionType": 0,
+      "options": [
+        "生态环境保护",
+        "人与自然和谐共生",
+        "生物多样性",
+        "美丽中国建设"
+      ],
+      "answer": "人与自然和谐共生",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的( )把“增强绿水青山就是金山银山的意识”等写入党章。",
+      "questionType": 0,
+      "options": [
+        "党的十八大",
+        "党的十八届三中全会",
+        "党的十九大",
+        "党的二十大"
+      ],
+      "answer": "党的十九大",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "生态文明建设是重大经济问题，也是关系党的使命宗旨的重大政治问题、关系民生福祉的重大社会问题。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "生态文明是工业文明发展到一定阶段的产物，是人类社会进步的重大成果。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "生态环境保护和经济发展是矛盾对立的关系，是鱼和熊掌不可兼得的两难选择。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国提前完成2020年应对气候变化和设立自然保护区相关目标，人工林面积居全球第一，是对全球臭氧层保护贡献最大的国家。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "保护生态环境必须依靠制度、依靠法治。章节测验练练身手本次得分: 90已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "国家安全的根本是（ ）",
+      "questionType": 0,
+      "options": [
+        "政治安全",
+        "网络安全",
+        "经济安全",
+        "社会安全"
+      ],
+      "answer": "政治安全",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "我国面临的最复杂、最现实、最严峻的非传统安全问题之一是（）",
+      "questionType": 0,
+      "options": [
+        "极地安全",
+        "太空安全",
+        "深海安全",
+        "网络安全"
+      ],
+      "answer": "网络安全",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "总体国家安全观的宗旨是（ ）",
+      "questionType": 0,
+      "options": [
+        "人民安全",
+        "政治安全",
+        "经济安全",
+        "军事、科技、文化、社会安全"
+      ],
+      "answer": "人民安全",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "国家安全事务决策、协调的“神经中枢”是（）",
+      "questionType": 0,
+      "options": [
+        "中央国家安全委员会",
+        "国家安全部",
+        "公安部",
+        "国防部"
+      ],
+      "answer": "中央国家安全委员会",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全民国家安全日是（）",
+      "questionType": 0,
+      "options": [
+        "每年4月15日",
+        "每年正月15",
+        "每年12月4日",
+        "每年7月1日"
+      ],
+      "answer": "每年4月15日",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "发展就是最大的安全，因此，只要考虑发展问题就行了，不需要统筹考虑安全问题了。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "维护国家安全和塑造国家安全是统一的，塑造是更高层次、更具前瞻性的维护。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "政治安全与人民安全、国家利益至上是有机统一的，要把政治安全、人民安全、国家利益至上三者统一起来，确保实现党的长期执政、人民安居乐业、国家长治久安。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "社会安全与人民群众切身利益关系最密切，是人民群众安全感的晴雨表，是社会安定的风向标。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "生物安全问题已经成为全世界、全人类面临的重大生存和发展威胁之一。章节测验单选题本次得分: 80已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是保证，关系军队的性质、宗旨、本色。",
+      "questionType": 0,
+      "options": [
+        "听党指挥",
+        "能打胜仗",
+        "作风优良",
+        "纪律严明"
+      ],
+      "answer": "作风优良",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的十九大提出，到( )把人民军队全面建成世界一流军队。",
+      "questionType": 0,
+      "options": [
+        "2025年",
+        "2035年",
+        "2045年",
+        "本世纪中叶"
+      ],
+      "answer": "本世纪中叶",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是提高实战能力的重要途径和抓手，是最直接的军事斗争准备",
+      "questionType": 0,
+      "options": [
+        "听党指挥",
+        "纪律严明",
+        "军事训练",
+        "科学练兵"
+      ],
+      "answer": "军事训练",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是坚持党对人民军队绝对领导的根本制度和根本实现形式，在党领导军队的一整套制度体系中处于最高层次、居于统领地位。",
+      "questionType": 0,
+      "options": [
+        "党委(支部)统一的集体领导",
+        "军委主席负责制",
+        "政治委员制",
+        "政治机关制"
+      ],
+      "answer": "军委主席负责制",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持( )，是马克思主义建党建军的一条基本原则。",
+      "questionType": 0,
+      "options": [
+        "人民至上",
+        "全心全意为人民服务",
+        "党对人民军队的绝对领导",
+        "作风优良"
+      ],
+      "answer": "党对人民军队的绝对领导",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平强军思想明确改革是强军的必由之路;明确科技是核心战斗力。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "习近平强军思想明确军民融合发展是兴国之举、强军之策;明确作风优良是我军鲜明特色和政治优势。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "国家主席负责制是坚持党对人民军队绝对领导的根本制度和根本实现形式，在党领导军队的一整套制度体系中处于最高层次、居于统领地位。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "军事战略科学准确，就是最大的胜算。要增强军事战略指导的进取性和主动性，把备战与止战、威慑与实战、战争行动与和平时期军事力量运用作为一个整体加以运筹。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持党对人民军队的绝对领导是人民军队能打仗、打胜仗的军事战略指导。章节测验章节测试本次得分: 70已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "“一国两制 ”伟大构想，最早是针对( )提出来的。",
+      "questionType": 0,
+      "options": [
+        "香港问题",
+        "澳门问题",
+        "金门问题",
+        "台湾问题"
+      ],
+      "answer": "台湾问题",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "“一国两制 ”的根本宗旨是( )。",
+      "questionType": 0,
+      "options": [
+        "保持香港、澳门长期繁荣稳定",
+        "解决台湾问题",
+        "维护国家主权、安全、发展利益，保持香港、澳门长期繁荣稳定",
+        "实现中华民族伟大复兴"
+      ],
+      "answer": "维护国家主权、安全、发展利益，保持香港、澳门长期繁荣稳定",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )，这是实现祖国统一的战略思路。",
+      "questionType": 0,
+      "options": [
+        "坚持“和平统一、一国两制 ”基本方针",
+        "坚持一个中国原则和“九二共识 ”",
+        "坚持推动两岸关系融合发展",
+        "坚持在祖国大陆发展进步基础上解决台湾问题"
+      ],
+      "answer": "坚持在祖国大陆发展进步基础上解决台湾问题",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是两岸关系的政治基础。",
+      "questionType": 0,
+      "options": [
+        "继续推进两岸“三通 ”",
+        "促进两岸人文交流",
+        "协商解决两岸同胞关心的问题",
+        "一个中国原则"
+      ],
+      "answer": "一个中国原则",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "“一国两制 ”是一个完整的概念。“一国 ”是实行“两制 ”的( )，“两制 ”从属和派生于“一国 ”并统一于“一国 ”之内。",
+      "questionType": 0,
+      "options": [
+        "目标和原则",
+        "前提和基础",
+        "方向和路径",
+        "结果和目标"
+      ],
+      "answer": "前提和基础",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "对香港、澳门来说， “一国两制 ”是最大的优势，国家改革开放是最大的舞 台，共建“一带一路 ”、粤港澳大湾区建设等国家战略实施是新的重大机遇。 ( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "两岸关系的政治基础是“一个中国 ”原则。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "香港是我国内地最大的外资来源地、对外投资最大目的地、对外贸易最大转 口地，澳门是我国双向开放特别是与葡语国家经贸往来的重要平台。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "必须始终维护中央全面管治权，在任何时候，都不能将全面管治权和高度自 治权对立起来;在任何情况下，特别行政区行使高度自治权都不得损害国家主 权和全面管治权，更不能以高度自治权对抗全面管治权。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "台湾问题因民族弱乱而产生，必将随着民族复兴而解决.台湾前途在于国家统 一，台湾同胞福祉系于民族复兴。( )第十六章 章节测试本次得分: 40已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持以（ ）为原则推动“一带一路”建设。",
+      "questionType": 0,
+      "options": [
+        "中华民族伟大复兴",
+        "维护世界和平、促进共同发展",
+        "共商共建共享",
+        "维护党中央权威"
+      ],
+      "answer": "共商共建共享",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持以( )为宗旨推动构建人类命运共同体。",
+      "questionType": 0,
+      "options": [
+        "中华民族伟大复兴",
+        "维护世界和平、促进共同发展",
+        "以共商共建共享",
+        "维护党中央权威"
+      ],
+      "answer": "维护世界和平、促进共同发展",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "构建人类命运共同体思想，核心是“建设持久和平、普遍安全、共同繁荣、( )的世界”。",
+      "questionType": 0,
+      "options": [
+        "合作共赢、持续发展",
+        "开放包容、合作共赢",
+        "合作共赢、清洁美丽",
+        "开放包容、清洁美丽"
+      ],
+      "answer": "开放包容、清洁美丽",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持以（ ）为使命推进中国特色大国外交。",
+      "questionType": 0,
+      "options": [
+        "实现中华民族伟大复兴",
+        "共商共建共享",
+        "维护世界和平、促进共同发展",
+        "维护党中央权威"
+      ],
+      "answer": "实现中华民族伟大复兴",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "\"大道之行也，天下为公。\"()，是全人类的共同价值，也是联合国的崇高目标。目标远未完成，我们仍须努力。",
+      "questionType": 0,
+      "options": [
+        "经济、安全、公平、正义、合作、共赢",
+        "和平、发展、公平、正义、民主、自由",
+        "和平、发展、合作、开放、民主、自由",
+        "经济、发展、合作、包容、民主、共赢"
+      ],
+      "answer": "和平、发展、公平、正义、民主、自由",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全人类共同价值是构建人类命运共同体的重要思想基础，凝聚了人类不同文明的价值共识。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国独立自主的和平外交政策，就是把国家主权和安全放在第一位。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "充分估计国际格局发展演变的复杂性，但更要看到文化多样化向前推进的态势不会改变。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "中国提出构建人类命运共同体重大理念，提出共建“一带一路”倡议，提出全球发展倡议、全球安全倡议、全球文明倡议，深刻回答了“世界怎么了、我们怎么办”的时代课题。",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "坚持以深化外交布局为底线维护国家主权、安全、发展利益。章节测验第十七章 章节测试本次得分: 90已完成",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是党永葆生机活力、走好新的赶考之路的必由之路，是新时代党的建设的鲜明主题。",
+      "questionType": 0,
+      "options": [
+        "聚天下英才而用之",
+        "全面从严治党",
+        "完善党和国家监督体系",
+        "加强党的思想建设"
+      ],
+      "answer": "全面从严治党",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "党的政治建设是党的根本性建设。",
+      "questionType": 0,
+      "options": [
+        "党的作风建设",
+        "党的纪律建设",
+        "党的政治建设",
+        "党的制度建设"
+      ],
+      "answer": "党的政治建设",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是危害党的生命力和战斗力的最大毒瘤，是党长期执政面临的最大威胁。",
+      "questionType": 0,
+      "options": [
+        "官僚主义",
+        "腐败",
+        "形式主义",
+        "拉帮结派"
+      ],
+      "answer": "腐败",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "( )是跳出历史周期率的第二个答案。",
+      "questionType": 0,
+      "options": [
+        "党风廉政建设",
+        "保持清醒头脑、反腐惩恶不手软",
+        "党的自我革命",
+        "清清白白做人、干干净净做事"
+      ],
+      "answer": "党的自我革命",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全面从严治党，核心是( )，基础在全面，关键在严，要害在治。",
+      "questionType": 0,
+      "options": [
+        "加强党的领导",
+        "克服党组织软弱涣散",
+        "保持党的先进性纯洁性",
+        "密切联系群众"
+      ],
+      "answer": "加强党的领导",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "全面建设社会主义现代化国家、全面推进中华民族伟大复兴，关键在党，关键在全面从严治党。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "深入推进新时代党的建设新的伟大工程，必须注重系统性整体性协同性，以作风建设为统领持续抓好党的各方面建设。____",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "保证全党服从中央，维护党中央权威和集中统一领导，是党的政治建设的首要任务。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "标本兼治是新时代推进反腐败斗争的鲜明特征，既以治标遏制腐败势头，更注重治本夯实防腐的基础。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    },
+    {
+      "questionText": "新征程上，必须时刻保持解决大党独有难题的清醒和坚定，以伟大自我革命引领伟大社会革命,以伟大社会革命促进伟大自我革命，确保党及其领导的伟大事业永葆生机、永续发展。( )",
+      "questionType": 2,
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "",
+      "knowledgePoint": "习近平新时代中国特色社会主义思想概论"
+    }
+  ]
+}
