@@ -1,15 +1,7 @@
 *.iml
 .gradle
 /local.properties
-/.idea/
-/.agents/
-/.claude/
-/.codex/
-/.codex_tmp/
-.agents/
-.claude/
-.codex/
-.codex_tmp/
+/.idea/    
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
