@@ -31,6 +31,8 @@ public class DeepSeekClient {
 
     public static final String PREFS_NAME = "deepseek_settings";
     public static final String KEY_API_KEY = "deepseek_api_key";
+    private static final String KEY_HISTORY_LIMIT = "history_message_limit";
+    private static final int DEFAULT_HISTORY_LIMIT = 25;
 
     private static final String BASE_URL = "https://api.deepseek.com";
     private static final String CHAT_COMPLETIONS_PATH = "/chat/completions";
@@ -75,6 +77,16 @@ public class DeepSeekClient {
         return apiKey != null && !apiKey.trim().isEmpty();
     }
 
+    public static int getHistoryLimit(Context context) {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getInt(KEY_HISTORY_LIMIT, DEFAULT_HISTORY_LIMIT);
+    }
+
+    public static void saveHistoryLimit(Context context, int limit) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_HISTORY_LIMIT, limit).apply();
+    }
+
     public void scoreQuestion(Context context, Question question, String userAnswer, Callback<AiScoreResult> callback) {
         if (!hasApiKey(context)) {
             postError(callback, "未配置 DeepSeek API Key");
@@ -99,7 +111,8 @@ public class DeepSeekClient {
         }
         executorService.execute(() -> {
             try {
-                JSONArray messages = AiPromptBuilder.buildAskMessages(question, history, userQuestion);
+                int historyLimit = getHistoryLimit(context);
+                JSONArray messages = AiPromptBuilder.buildAskMessages(question, history, userQuestion, historyLimit);
                 String content = requestChat(context, messages, false);
                 postSuccess(callback, content);
             } catch (Exception e) {

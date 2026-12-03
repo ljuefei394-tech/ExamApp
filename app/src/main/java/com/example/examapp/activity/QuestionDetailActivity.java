@@ -1,37 +1,23 @@
 package com.example.examapp.activity;
 
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.examapp.R;
 import com.example.examapp.database.DatabaseHelper;
 import com.example.examapp.model.Question;
-import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.content.ContentValues;
 import android.content.Intent;
-import java.util.ArrayList;
-import java.util.List;
 
 public class QuestionDetailActivity extends AppCompatActivity {
 
-    private TextView questionText, typeText, answerText, explanationText, knowledgePointText;
-    private LinearLayout optionsContainer;
     private Button editButton, deleteButton, backButton;
 
     private DatabaseHelper dbHelper;
     private long questionId;
     private long tagId;
-    private Question question;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,88 +28,21 @@ public class QuestionDetailActivity extends AppCompatActivity {
         tagId = getIntent().getLongExtra("tag_id", -1);
 
         initViews();
-        initData();
+        dbHelper = new DatabaseHelper(this);
         loadQuestionDetail();
         setupListeners();
     }
 
     private void initViews() {
-        questionText = findViewById(R.id.question_text);
-        typeText = findViewById(R.id.type_text);
-        answerText = findViewById(R.id.answer_text);
-        explanationText = findViewById(R.id.explanation_text);
-        knowledgePointText = findViewById(R.id.knowledge_point_text);
-        optionsContainer = findViewById(R.id.options_container);
         editButton = findViewById(R.id.edit_button);
         deleteButton = findViewById(R.id.delete_button);
         backButton = findViewById(R.id.back_button);
     }
 
-    private void initData() {
-        dbHelper = new DatabaseHelper(this);
-        question = new Question();
-    }
-
     private void loadQuestionDetail() {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Cursor cursor = db.query(DatabaseHelper.TABLE_QUESTIONS,
-                new String[]{"question_text", "question_type", "options", "answer", "explanation", "knowledge_point"},
-                "_id=?", new String[]{String.valueOf(questionId)}, null, null, null);
-
-        if (cursor.moveToFirst()) {
-            question.setQuestionText(cursor.getString(0));
-            question.setQuestionType(cursor.getInt(1));
-            question.setAnswer(cursor.getString(3));
-            question.setExplanation(cursor.getString(4));
-            question.setKnowledgePoint(cursor.getString(5));
-
-            displayQuestionDetail();
-
-            // 解析并显示选项
-            String optionsStr = cursor.getString(2);
-            if (optionsStr != null && !optionsStr.isEmpty()) {
-                optionsStr = optionsStr.replace("[", "").replace("]", "").replace("\"", "");
-                String[] opts = optionsStr.split(",");
-                for (int i = 0; i < opts.length; i++) {
-                    TextView optionView = new TextView(this);
-                    optionView.setText((char)('A' + i) + ". " + opts[i].trim());
-                    optionView.setPadding(16, 12, 16, 12);
-                    optionView.setTextSize(14);
-                    optionsContainer.addView(optionView);
-                }
-            }
-        }
-        cursor.close();
-        db.close();
-    }
-
-    private void displayQuestionDetail() {
-        questionText.setText(question.getQuestionText());
-
-        String typeString;
-        switch (question.getQuestionType()) {
-            case 0: typeString = "【单选题】"; break;
-            case 1: typeString = "【多选题】"; break;
-            case 2: typeString = "【判断题】"; break;
-            case 3: typeString = "【填空题】"; break;
-            case 4: typeString = "【问答题】"; break;
-            default: typeString = "【未知题型】";
-        }
-        typeText.setText(typeString);
-
-        answerText.setText("正确答案：" + question.getAnswer());
-
-        if (question.getExplanation() != null && !question.getExplanation().isEmpty()) {
-            explanationText.setText("解析：" + question.getExplanation());
-        } else {
-            explanationText.setText("暂无解析");
-        }
-
-        if (question.getKnowledgePoint() != null && !question.getKnowledgePoint().isEmpty()) {
-            knowledgePointText.setText("知识点：" + question.getKnowledgePoint());
-            knowledgePointText.setVisibility(View.VISIBLE);
-        } else {
-            knowledgePointText.setVisibility(View.GONE);
+        Question question = dbHelper.getQuestionById(questionId);
+        if (question != null) {
+            QuestionDetailViews.bind(findViewById(android.R.id.content), question);
         }
     }
 

@@ -1,5 +1,8 @@
 package com.example.examapp.model;
 
+import java.util.Collections;
+import java.util.List;
+
 public class AiMessage {
     public static final String ROLE_USER = "user";
     public static final String ROLE_ASSISTANT = "assistant";
@@ -8,6 +11,7 @@ public class AiMessage {
     private long sessionId;
     private String role;
     private String content;
+    private List<String> questionReferences = Collections.emptyList();
     private int score = -1;
     private int isCorrect = -1;
     private long createTime;
@@ -42,6 +46,14 @@ public class AiMessage {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public List<String> getQuestionReferences() {
+        return questionReferences;
+    }
+
+    public void setQuestionReferences(List<String> questionReferences) {
+        this.questionReferences = questionReferences;
     }
 
     public int getScore() {

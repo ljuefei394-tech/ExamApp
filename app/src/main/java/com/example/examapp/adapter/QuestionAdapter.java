@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.examapp.R;
@@ -12,18 +13,25 @@ import java.util.List;
 
 public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHolder> {
 
-    private Context context;
-    private List<Question> questionList;
-    private OnQuestionClickListener listener;
+    private final Context context;
+    private final List<Question> questionList;
+    private final OnQuestionClickListener listener;
+    private final OnQuestionClickListener previewListener;
 
     public interface OnQuestionClickListener {
         void onQuestionClick(Question question);
     }
 
     public QuestionAdapter(Context context, List<Question> questionList, OnQuestionClickListener listener) {
+        this(context, questionList, listener, null);
+    }
+
+    public QuestionAdapter(Context context, List<Question> questionList, OnQuestionClickListener listener,
+                           OnQuestionClickListener previewListener) {
         this.context = context;
         this.questionList = questionList;
         this.listener = listener;
+        this.previewListener = previewListener;
     }
 
     @Override
@@ -38,12 +46,17 @@ public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHo
         holder.questionText.setText(question.getQuestionText());
         holder.typeText.setText(question.getTypeString());
 
-        // 截取题目内容前50字
-        String content = question.getQuestionText();
-        if (content.length() > 50) {
-            content = content.substring(0, 50) + "...";
+        if (previewListener == null) {
+            String content = question.getQuestionText();
+            if (content.length() > 50) {
+                content = content.substring(0, 50) + "...";
+            }
+            holder.contentText.setText(content);
+        } else {
+            holder.contentText.setVisibility(View.GONE);
+            holder.previewButton.setVisibility(View.VISIBLE);
+            holder.previewButton.setOnClickListener(v -> previewListener.onQuestionClick(question));
         }
-        holder.contentText.setText(content);
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -61,12 +74,14 @@ public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHo
         TextView questionText;
         TextView typeText;
         TextView contentText;
+        Button previewButton;
 
         ViewHolder(View itemView) {
             super(itemView);
             questionText = itemView.findViewById(R.id.question_text);
             typeText = itemView.findViewById(R.id.type_text);
             contentText = itemView.findViewById(R.id.content_text);
+            previewButton = itemView.findViewById(R.id.preview_question_button);
         }
     }
 }

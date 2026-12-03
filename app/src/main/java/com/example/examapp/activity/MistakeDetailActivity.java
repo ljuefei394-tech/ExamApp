@@ -1,5 +1,6 @@
 package com.example.examapp.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -19,7 +20,7 @@ public class MistakeDetailActivity extends AppCompatActivity {
 
     private TextView questionText, typeText, answerText, explanationText, mistakeCountText;
     private TextView optionsText, knowledgePointText;
-    private Button deleteButton, backButton;
+    private Button deleteButton, backButton, aiHelpButton;
 
     private DatabaseHelper dbHelper;
     private long mistakeId;
@@ -50,9 +51,16 @@ public class MistakeDetailActivity extends AppCompatActivity {
         knowledgePointText = findViewById(R.id.knowledge_point_text);
         deleteButton = findViewById(R.id.delete_button);
         backButton = findViewById(R.id.back_button);
+        aiHelpButton = findViewById(R.id.ai_help_button);
+        aiHelpButton.setEnabled(false);
 
         deleteButton.setOnClickListener(v -> deleteMistake());
         backButton.setOnClickListener(v -> finish());
+        aiHelpButton.setOnClickListener(v -> {
+            Intent intent = new Intent(this, AiChatActivity.class);
+            intent.putExtra(AiChatActivity.EXTRA_DRAFT_QUESTION_ID, questionId);
+            startActivity(intent);
+        });
     }
 
     private void initData() {
@@ -79,6 +87,7 @@ public class MistakeDetailActivity extends AppCompatActivity {
                 "_id=?", new String[]{String.valueOf(questionId)}, null, null, null);
 
         if (questionCursor.moveToFirst()) {
+            aiHelpButton.setEnabled(true);
             question.setQuestionText(questionCursor.getString(0));
             question.setQuestionType(questionCursor.getInt(1));
             question.setAnswer(questionCursor.getString(3));

@@ -9,14 +9,18 @@ import org.json.JSONObject;
 import java.util.List;
 
 public class AiPromptBuilder {
-    private static final int MAX_HISTORY_MESSAGES = 8;
-
     private AiPromptBuilder() {
     }
 
     public static String systemPrompt() {
         return "你是学习和刷题讲解助手。若用户绑定了题目，必须基于题目、选项、标准答案和已有解析回答，不要擅自修改标准答案。"
                 + "若没有绑定题目，就直接回答用户的学习问题。回答使用中文，尽量简洁、清楚，适合学生复习。";
+    }
+
+    private static String conversationPrompt() {
+        return "你是学习和刷题讲解助手。结合当前提问和对话历史回答。"
+                + "讲解引用的题目时，以题干、选项、标准答案和已有解析为依据，并按用户要求提供提示或解释。"
+                + "回答使用中文，尽量简洁、清楚，适合学生复习。";
     }
 
     public static String buildScorePrompt(Question question, String userAnswer) {
@@ -26,29 +30,38 @@ public class AiPromptBuilder {
                 + buildQuestionContext(question, userAnswer);
     }
 
-    public static JSONArray buildAskMessages(Question question, List<AiMessage> history, String userQuestion) throws Exception {
+    public static JSONArray buildAskMessages(Question question, List<AiMessage> history,
+                                            String userQuestion, int historyLimit) throws Exception {
         JSONArray messages = new JSONArray();
-        messages.put(message("system", systemPrompt()));
+        messages.put(message("system", question == null ? conversationPrompt() : systemPrompt()));
         if (question != null) {
             messages.put(message("user", "下面是本次问答绑定的题目信息，请后续回答都围绕它：\n" + buildQuestionContext(question, null)));
-        } else {
-            messages.put(message("user", "本次问答没有绑定具体题目，可以直接回答用户的问题。"));
         }
 
-        int start = history == null ? 0 : Math.max(0, history.size() - MAX_HISTORY_MESSAGES);
         if (history != null) {
+            int start = Math.max(0, history.size() - historyLimit);
             for (int i = start; i < history.size(); i++) {
                 AiMessage item = history.get(i);
                 if (item.getContent() == null || item.getContent().trim().isEmpty()) {
                     continue;
                 }
                 String role = AiMessage.ROLE_USER.equals(item.getRole()) ? "user" : "assistant";
-                messages.put(message(role, item.getContent()));
+                messages.put(message(role, buildMessageContent(item)));
             }
         }
 
         messages.put(message("user", userQuestion));
         return messages;
+    }
+
+    public static String buildMessageContent(AiMessage message) {
+        StringBuilder content = new StringBuilder();
+        List<String> references = message.getQuestionReferences();
+        for (int i = 0; i < references.size(); i++) {
+            content.append("【引用题目 ").append(i + 1).append("】\n")
+                    .append(references.get(i).trim()).append("\n\n");
+        }
+        return content.append(message.getContent()).toString();
     }
 
     public static JSONArray buildScoreMessages(Question question, String userAnswer) throws Exception {

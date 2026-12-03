@@ -1,9 +1,14 @@
 package com.example.examapp.adapter;
 
 import android.content.Context;
+import android.graphics.Typeface;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -12,8 +17,12 @@ import com.example.examapp.R;
 import com.example.examapp.model.AiMessage;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.ViewHolder> {
+    private static final Pattern REFERENCE_LABELS =
+            Pattern.compile("(?m)^(题型：|题目：|选项：|标准答案：|已有解析：|知识点：)");
     private final Context context;
     private final List<AiMessage> messageList;
 
@@ -35,6 +44,22 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
         holder.roleText.setText(user ? "我" : "AI");
         holder.contentText.setText(message.getContent());
 
+        List<String> references = message.getQuestionReferences();
+        holder.referencesLayout.removeAllViews();
+        holder.referencesLayout.setVisibility(references.isEmpty() ? View.GONE : View.VISIBLE);
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (String reference : references) {
+            TextView card = (TextView) inflater.inflate(R.layout.item_ai_reference, holder.referencesLayout, false);
+            SpannableString text = new SpannableString(reference.trim());
+            Matcher labels = REFERENCE_LABELS.matcher(text);
+            while (labels.find()) {
+                text.setSpan(new StyleSpan(Typeface.BOLD), labels.start(), labels.end(),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            card.setText(text);
+            holder.referencesLayout.addView(card);
+        }
+
         if (!user && message.getScore() >= 0) {
             String result = message.getIsCorrect() == 1 ? "正确" : "错误";
             holder.scoreText.setText("AI评分：" + message.getScore() + "分（" + result + "）");
@@ -53,12 +78,14 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
         TextView roleText;
         TextView scoreText;
         TextView contentText;
+        LinearLayout referencesLayout;
 
         ViewHolder(View itemView) {
             super(itemView);
             roleText = itemView.findViewById(R.id.role_text);
             scoreText = itemView.findViewById(R.id.score_text);
             contentText = itemView.findViewById(R.id.content_text);
+            referencesLayout = itemView.findViewById(R.id.message_references);
         }
     }
 }

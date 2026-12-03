@@ -13,6 +13,7 @@
     <string name="edit">编辑</string>
     <string name="confirm">确认</string>
     <string name="select_all">全选</string>
+    <string name="clear_all_selection">取消全选</string>
     <string name="clear">清空</string>
     <string name="practice_mistake">练习错题</string>
     <string name="delete_mistake">删除错题</string>
@@ -55,4 +56,27 @@
     <string name="total_count">共</string>
     <string name="found_results">找到</string>
     <string name="results">条结果</string>
+    <string name="ai_history_limit_title">随提问发送的历史消息条数</string>
+    <string name="ai_history_limit_help">每次提问带上最近的历史消息，你和 AI 的发言各算一条。设为 0 可跳过历史，本地聊天记录仍会保留。</string>
+    <string name="ai_history_limit_save">保存历史条数</string>
+    <string name="ai_history_limit_invalid">请输入 0 到 2147483647 之间的整数</string>
+    <string name="ai_history_limit_saved">历史条数已保存</string>
+    <string name="ai_pick_question">引用题目</string>
+    <string name="ai_question_reference">引用的题目</string>
+    <string name="mistake_ai_help">AI答疑</string>
+    <string name="ai_reference_missing">找不到要引用的题目</string>
+    <string name="ai_new_session">新建</string>
+    <string name="ai_draft_reference">引用 · %1$s</string>
+    <string name="ai_remove_reference">移除引用：%1$s</string>
+    <string name="ai_picker_all_tags">全部标签</string>
+    <string name="ai_picker_tag_filter">标签：%1$s ▾</string>
+    <string name="ai_picker_choose_tags">选择标签（可多选）</string>
+    <string name="ai_picker_tag_count">已选 %1$d 个</string>
+    <string name="ai_picker_no_tags">题库暂无可选标签</string>
+    <string name="question_type_fill_blank">填空题</string>
+    <string name="question_type_essay">问答题</string>
+    <string name="ai_picker_no_results">未找到相关题目</string>
+    <string name="ai_picker_results">找到 %1$d 道题 · 点击题目添加引用</string>
+    <string name="ai_preview_question">预览题目</string>
+    <string name="ai_manage_session">管理</string>
 </resources>
