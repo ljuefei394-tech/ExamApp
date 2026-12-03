@@ -15,6 +15,7 @@ import com.example.examapp.ai.DeepSeekClient;
 
 public class AiSettingsActivity extends AppCompatActivity {
     private EditText apiKeyInput;
+    private EditText historyLimitInput;
     private TextView statusText;
     private Button saveButton;
     private Button clearButton;
@@ -27,11 +28,13 @@ public class AiSettingsActivity extends AppCompatActivity {
 
         initViews();
         loadSavedKey();
+        historyLimitInput.setText(String.valueOf(DeepSeekClient.getHistoryLimit(this)));
         setupListeners();
     }
 
     private void initViews() {
         apiKeyInput = findViewById(R.id.api_key_input);
+        historyLimitInput = findViewById(R.id.history_limit_input);
         statusText = findViewById(R.id.key_status_text);
         saveButton = findViewById(R.id.save_key_button);
         clearButton = findViewById(R.id.clear_key_button);
@@ -41,6 +44,7 @@ public class AiSettingsActivity extends AppCompatActivity {
 
     private void setupListeners() {
         backButton.setOnClickListener(v -> finish());
+        findViewById(R.id.save_history_limit_button).setOnClickListener(v -> saveHistoryLimit());
         saveButton.setOnClickListener(v -> {
             String apiKey = apiKeyInput.getText().toString().trim();
             if (apiKey.isEmpty()) {
@@ -64,6 +68,22 @@ public class AiSettingsActivity extends AppCompatActivity {
         String apiKey = DeepSeekClient.getApiKey(this);
         apiKeyInput.setText(apiKey);
         updateStatus(apiKey);
+    }
+
+    private void saveHistoryLimit() {
+        int limit;
+        try {
+            limit = Integer.parseInt(historyLimitInput.getText().toString().trim());
+        } catch (NumberFormatException e) {
+            historyLimitInput.setError(getString(R.string.ai_history_limit_invalid));
+            return;
+        }
+        if (limit < 0) {
+            historyLimitInput.setError(getString(R.string.ai_history_limit_invalid));
+            return;
+        }
+        DeepSeekClient.saveHistoryLimit(this, limit);
+        Toast.makeText(this, R.string.ai_history_limit_saved, Toast.LENGTH_SHORT).show();
     }
 
     private void updateStatus(String apiKey) {

@@ -55,4 +55,19 @@
     <string name="total_count">共</string>
     <string name="found_results">找到</string>
     <string name="results">条结果</string>
+    <string name="ai_history_limit_title">随提问发送的历史消息条数</string>
+    <string name="ai_history_limit_help">每次提问带上最近的历史消息，你和 AI 的发言各算一条。设为 0 可跳过历史，本地聊天记录仍会保留。</string>
+    <string name="ai_history_limit_save">保存历史条数</string>
+    <string name="ai_history_limit_invalid">请输入 0 到 2147483647 之间的整数</string>
+    <string name="ai_history_limit_saved">历史条数已保存</string>
+    <string name="ai_pick_question">引用题目</string>
+    <string name="ai_question_reference">引用的题目</string>
+    <string name="ai_new_session">新建</string>
+    <string name="ai_draft_reference">引用 · %1$s</string>
+    <string name="ai_remove_reference">移除引用：%1$s</string>
+    <string name="ai_picker_hint">点击题目即可引用，也可先预览详情。</string>
+    <string name="ai_picker_no_results">未找到相关题目</string>
+    <string name="ai_picker_results">找到 %1$d 道题 · 点击题目添加引用</string>
+    <string name="ai_preview_question">预览题目</string>
+    <string name="ai_manage_session">管理</string>
 </resources>

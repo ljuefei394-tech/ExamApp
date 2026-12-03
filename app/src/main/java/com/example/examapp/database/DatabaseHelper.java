@@ -26,7 +26,7 @@ import java.util.Set;
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
     private static final String DATABASE_NAME = "exam_app.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
     private static final String QUESTION_BANK_ASSET = "xi_question_bank.json";
     private final Context appContext;
 
@@ -130,6 +130,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     "score INTEGER DEFAULT -1, " +
                     "is_correct INTEGER DEFAULT -1, " +
                     "create_time INTEGER DEFAULT 0, " +
+                    "question_references TEXT NOT NULL DEFAULT '[]', " +
                     "FOREIGN KEY(session_id) REFERENCES " + TABLE_AI_SESSIONS + "(_id)" +
                     ")";
 
@@ -736,7 +737,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // ======================== AI问答历史相关方法 ========================
 
     public long insertAiSession(String source, long questionId, String title) {
-        SQLiteDatabase db = getWritableDatabase();
+        return insertAiSession(getWritableDatabase(), source, questionId, title);
+    }
+
+    private long insertAiSession(SQLiteDatabase db, String source, long questionId, String title) {
         long now = System.currentTimeMillis();
         ContentValues values = new ContentValues();
         values.put("source", source == null ? "home" : source);
@@ -753,17 +757,85 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public long insertAiMessage(long sessionId, String role, String content, Integer score, Boolean isCorrect) {
+        AiMessage message = new AiMessage();
+        message.setRole(role == null ? AiMessage.ROLE_USER : role);
+        message.setContent(content);
+        message.setScore(score == null ? -1 : score);
+        message.setIsCorrect(isCorrect == null ? -1 : (isCorrect ? 1 : 0));
+        return insertAiMessage(sessionId, message);
+    }
+
+    public long insertAiMessage(long sessionId, AiMessage message) {
         SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String[] sessionArgs = {String.valueOf(sessionId)};
+            try (Cursor cursor = db.query(TABLE_AI_SESSIONS, new String[]{"_id"},
+                    "_id=?", sessionArgs, null, null, null)) {
+                if (!cursor.moveToFirst()) {
+                    return -1;
+                }
+            }
+            long id = insertAiMessage(db, sessionId, message);
+            if (id != -1) {
+                db.setTransactionSuccessful();
+            }
+            return id;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public long createAiSessionWithMessage(String title, AiMessage message) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long sessionId = insertAiSession(db, "home", -1, title);
+            if (sessionId == -1 || insertAiMessage(db, sessionId, message) == -1) {
+                return -1;
+            }
+            db.setTransactionSuccessful();
+            return sessionId;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private long insertAiMessage(SQLiteDatabase db, long sessionId, AiMessage message) {
         ContentValues values = new ContentValues();
         values.put("session_id", sessionId);
-        values.put("role", role == null ? AiMessage.ROLE_USER : role);
-        values.put("content", content == null ? "" : content);
-        values.put("score", score == null ? -1 : score);
-        values.put("is_correct", isCorrect == null ? -1 : (isCorrect ? 1 : 0));
+        values.put("role", message.getRole());
+        values.put("content", message.getContent() == null ? "" : message.getContent());
+        values.put("score", message.getScore());
+        values.put("is_correct", message.getIsCorrect());
+        values.put("question_references", new JSONArray(message.getQuestionReferences()).toString());
         values.put("create_time", System.currentTimeMillis());
         long id = db.insert(TABLE_AI_MESSAGES, null, values);
-        touchAiSession(db, sessionId);
+        if (id != -1) {
+            touchAiSession(db, sessionId);
+        }
         return id;
+    }
+
+    public boolean renameAiSession(long sessionId, String title) {
+        ContentValues values = new ContentValues();
+        values.put("title", safeTitle(title));
+        return getWritableDatabase().update(TABLE_AI_SESSIONS, values, "_id=?",
+                new String[]{String.valueOf(sessionId)}) > 0;
+    }
+
+    public boolean deleteAiSession(long sessionId) {
+        SQLiteDatabase db = getWritableDatabase();
+        String[] args = {String.valueOf(sessionId)};
+        db.beginTransaction();
+        try {
+            db.delete(TABLE_AI_MESSAGES, "session_id=?", args);
+            boolean deleted = db.delete(TABLE_AI_SESSIONS, "_id=?", args) > 0;
+            db.setTransactionSuccessful();
+            return deleted;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     public AiSession getAiSession(long sessionId) {
@@ -801,7 +873,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         List<AiMessage> messages = new ArrayList<>();
         Cursor cursor = db.query(TABLE_AI_MESSAGES,
-                new String[]{"_id", "session_id", "role", "content", "score", "is_correct", "create_time"},
+                new String[]{"_id", "session_id", "role", "content", "score", "is_correct", "create_time",
+                        "question_references"},
                 "session_id=?", new String[]{String.valueOf(sessionId)}, null, null, "create_time ASC, _id ASC");
         try {
             while (cursor.moveToNext()) {
@@ -813,6 +886,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 message.setScore(cursor.getInt(4));
                 message.setIsCorrect(cursor.getInt(5));
                 message.setCreateTime(cursor.getLong(6));
+                message.setQuestionReferences(parseOptions(cursor.getString(7)));
                 messages.add(message);
             }
         } finally {
@@ -951,6 +1025,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         if (oldVersion < 3) {
             createAiTables(db);
+        } else if (oldVersion < 4) {
+            db.execSQL("ALTER TABLE " + TABLE_AI_MESSAGES +
+                    " ADD COLUMN question_references TEXT NOT NULL DEFAULT '[]'");
         }
     }
 }

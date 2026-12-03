@@ -26,15 +26,29 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="问 AI"
+            android:id="@+id/chat_title"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="@dimen/spacing_small"
+            android:paddingEnd="@dimen/spacing_small"
+            android:text="新会话"
             android:textColor="#333333"
-            android:textSize="@dimen/text_size_xlarge"
+            android:textSize="@dimen/text_size_medium"
             android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/new_session_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/button_height"
+            android:minWidth="0dp"
+            android:text="@string/ai_new_session"
+            android:textSize="@dimen/text_size_small" />
 
         <Button
             android:id="@+id/history_button"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/button_height"
+            android:minWidth="0dp"
             android:text="历史"
             android:textSize="@dimen/text_size_small" />
 
@@ -43,80 +57,11 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/button_height"
             android:layout_marginStart="@dimen/spacing_small"
+            android:minWidth="0dp"
             android:text="设置"
             android:textSize="@dimen/text_size_small" />
 
     </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:layout_marginTop="@dimen/spacing_small"
-        android:layout_marginEnd="@dimen/spacing_small"
-        android:background="@android:color/white"
-        android:elevation="1dp"
-        android:orientation="horizontal"
-        android:padding="@dimen/padding_medium">
-
-        <EditText
-            android:id="@+id/search_input"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@android:drawable/edit_text"
-            android:hint="搜索题目，或直接在底部提问"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:minHeight="@dimen/input_min_height"
-            android:padding="@dimen/padding_small"
-            android:textSize="@dimen/text_size_medium" />
-
-        <Button
-            android:id="@+id/search_button"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/button_height"
-            android:layout_marginStart="@dimen/spacing_small"
-            android:text="搜索" />
-
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/result_count_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:layout_marginEnd="@dimen/spacing_small"
-        android:background="@android:color/white"
-        android:paddingStart="@dimen/padding_medium"
-        android:paddingEnd="@dimen/padding_medium"
-        android:paddingBottom="@dimen/spacing_small"
-        android:text="找到 0 条结果"
-        android:textColor="#666666"
-        android:textSize="@dimen/text_size_small" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/result_recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="96dp"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:layout_marginEnd="@dimen/spacing_small"
-        android:background="@android:color/white" />
-
-    <TextView
-        android:id="@+id/selected_question_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:layout_marginTop="@dimen/spacing_small"
-        android:layout_marginEnd="@dimen/spacing_small"
-        android:background="@drawable/border"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:padding="@dimen/padding_medium"
-        android:text="通用问答：未绑定题目"
-        android:textColor="#333333"
-        android:textSize="@dimen/text_size_medium" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/chat_recycler_view"
@@ -141,6 +86,23 @@
         android:textColor="#D02129"
         android:textSize="@dimen/text_size_small" />
 
+    <HorizontalScrollView
+        android:id="@+id/draft_references"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        android:paddingStart="@dimen/padding_small"
+        android:paddingEnd="@dimen/padding_small"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/draft_reference_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+    </HorizontalScrollView>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -150,13 +112,20 @@
         android:orientation="horizontal"
         android:padding="@dimen/padding_small">
 
+        <Button
+            android:id="@+id/select_question_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/button_height"
+            android:minWidth="0dp"
+            android:text="@string/ai_pick_question"
+            android:textSize="@dimen/text_size_small" />
         <EditText
             android:id="@+id/question_input"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@android:drawable/edit_text"
-            android:hint="直接问 AI，或围绕已选题目追问"
+            android:hint="输入你的问题"
             android:inputType="textMultiLine"
             android:maxLines="3"
             android:minHeight="@dimen/input_min_height"
