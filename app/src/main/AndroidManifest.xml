@@ -36,7 +36,7 @@
         <activity android:name=".activity.AiChatActivity" />
         <activity android:name=".activity.AiHistoryActivity" />
         <activity android:name=".activity.AiSettingsActivity" />
-        <activity android:name=".battle.BattleActivity" />
+        <activity android:name=".battle.BattleActivity" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout" />
 
     </application>
 

@@ -28,7 +28,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
     private static final String DATABASE_NAME = "exam_app.db";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 5;
     private static final String QUESTION_BANK_ASSET = "xi_question_bank.json";
     private final Context appContext;
 
@@ -142,13 +142,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // 创建用户表
-    String createUserTable = "CREATE TABLE " + TABLE_USER + " (" +
+    String createUserTable = "CREATE TABLE IF NOT EXISTS " + TABLE_USER + " (" +
             COLUMN_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
             COLUMN_USERNAME + " TEXT UNIQUE NOT NULL, " +
             COLUMN_CREATE_TIME + " TIMESTAMP DEFAULT CURRENT_TIMESTAMP)";
 
     // 创建对战记录表
-    String createBattleRecordTable = "CREATE TABLE " + TABLE_BATTLE_RECORD + " (" +
+    String createBattleRecordTable = "CREATE TABLE IF NOT EXISTS " + TABLE_BATTLE_RECORD + " (" +
             COLUMN_RECORD_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
             COLUMN_ROOM_ID + " TEXT NOT NULL, " +
             COLUMN_PLAYER1_ID + " INTEGER NOT NULL, " +
@@ -165,7 +165,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             COLUMN_TOTAL_QUESTIONS + " INTEGER DEFAULT 0)";
 
     // 创建对战详情表
-    String createBattleDetailTable = "CREATE TABLE " + TABLE_BATTLE_DETAIL + " (" +
+    String createBattleDetailTable = "CREATE TABLE IF NOT EXISTS " + TABLE_BATTLE_DETAIL + " (" +
             COLUMN_DETAIL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
             COLUMN_BATTLE_RECORD_ID + " INTEGER NOT NULL, " +
             COLUMN_QUESTION_ID_FK + " INTEGER NOT NULL, " +
@@ -646,17 +646,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
      * 随机获取指定数量的题目（按题型过滤），默认只取单选/多选/判断（0,1,2）
      */
     public Cursor getRandomQuestions(int count, String typeFilter) {
-        SQLiteDatabase db = getReadableDatabase();
-        String sql;
-        if (typeFilter != null && !typeFilter.isEmpty()) {
-            sql = "SELECT * FROM " + TABLE_QUESTIONS +
-                    " WHERE question_type IN (" + typeFilter +
-                    ") ORDER BY RANDOM() LIMIT " + count;
-        } else {
-            sql = "SELECT * FROM " + TABLE_QUESTIONS +
-                    " WHERE question_type IN (0,1,2) ORDER BY RANDOM() LIMIT " + count;
+        return getRandomQuestions(count, typeFilter, null);
+    }
+
+    public Cursor getRandomQuestions(int count, String typeFilter, String tagFilter) {
+        String types = typeFilter == null || typeFilter.isEmpty() ? "0,1,2" : typeFilter;
+        if (!types.matches("[012](,[012])*")) throw new IllegalArgumentException("Invalid question types");
+        String sql = "SELECT * FROM " + TABLE_QUESTIONS + " WHERE question_type IN (" + types + ")";
+        if (tagFilter != null && !tagFilter.isEmpty()) {
+            if (!tagFilter.matches("[0-9]+(,[0-9]+)*")) throw new IllegalArgumentException("Invalid tag ids");
+            sql += " AND _id IN (SELECT question_id FROM " + TABLE_QUESTION_TAG + " WHERE tag_id IN (" + tagFilter + "))";
         }
-        return db.rawQuery(sql, null);
+        return getReadableDatabase().rawQuery(sql + " ORDER BY RANDOM() LIMIT ?", new String[]{String.valueOf(count)});
     }
 
     /**
@@ -1030,14 +1031,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return value.length() > 40 ? value.substring(0, 40) + "..." : value;
     }
 
+    // Both earlier v4 builds exist: only the AI build added question_references.
+    private boolean hasQuestionReferences(SQLiteDatabase db) {
+        try (Cursor columns = db.rawQuery("PRAGMA table_info(" + TABLE_AI_MESSAGES + ")", null)) {
+            int name = columns.getColumnIndexOrThrow("name");
+            while (columns.moveToNext()) {
+                if ("question_references".equals(columns.getString(name))) return true;
+            }
+            return false;
+        }
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL(createUserTable);
+        db.execSQL(createBattleRecordTable);
+        db.execSQL(createBattleDetailTable);
         if (oldVersion < 2) {
             insertAssetQuestionBank(db);
         }
         if (oldVersion < 3) {
             createAiTables(db);
-        } else if (oldVersion < 4) {
+        } else if (oldVersion < 5 && !hasQuestionReferences(db)) {
             db.execSQL("ALTER TABLE " + TABLE_AI_MESSAGES +
                     " ADD COLUMN question_references TEXT NOT NULL DEFAULT '[]'");
         }

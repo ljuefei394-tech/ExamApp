@@ -1,6 +1,7 @@
 package com.example.examapp.battle;
 
-import com.example.examapp.battle.MessageProtocol;
+import com.example.examapp.utils.Constants;
+import java.util.List;
 
 public class ScoringEngine {
 
@@ -13,6 +14,13 @@ public class ScoringEngine {
         public int correctCount = 0;
         public int totalAnswered = 0;
         public long totalTimeCost = 0;
+
+        public void recordAnswer(boolean correct, long elapsed, int limit) {
+            totalTimeCost += elapsed;
+            totalAnswered++;
+            if (correct) correctCount++;
+            totalScore += calculateScore(correct, elapsed, limit);
+        }
 
         public double getAccuracy() {
             return totalAnswered > 0 ? (double) correctCount / totalAnswered * 100 : 0;
@@ -28,6 +36,45 @@ public class ScoringEngine {
             data.setAccuracy(getAccuracy());
             return data;
         }
+    }
+
+    static boolean checkAnswer(String userAnswer, String correctAnswer, int questionType, List<String> options) {
+        if (userAnswer == null || userAnswer.isEmpty() || correctAnswer == null) {
+            return false;
+        }
+
+        if (questionType == Constants.TYPE_SINGLE_CHOICE || questionType == Constants.TYPE_TRUE_FALSE) {
+            // 单选题/判断题：精确匹配
+            return userAnswer.trim().equals(correctAnswer.trim());
+        } else if (questionType == Constants.TYPE_MULTI_CHOICE) {
+            // 多选题：比较选项集合（无序）
+            java.util.Set<String> chosen = new java.util.HashSet<>();
+            for (String index : userAnswer.split(",")) {
+                try {
+                    int i = Integer.parseInt(index);
+                    if (i < 0 || i >= options.size() || !chosen.add(options.get(i).trim())) return false;
+                } catch (NumberFormatException ex) {
+                    return false;
+                }
+            }
+            String remaining = correctAnswer.trim();
+            while (!remaining.isEmpty()) {
+                String match = null;
+                for (String option : options) {
+                    String label = option.trim();
+                    if (label.isEmpty() || !remaining.startsWith(label)) continue;
+                    String tail = remaining.substring(label.length()).trim();
+                    if ((tail.isEmpty() || tail.startsWith(",") || tail.startsWith("，"))
+                            && (match == null || label.length() > match.length())) match = label;
+                }
+                if (match == null || !chosen.remove(match)) return false;
+                remaining = remaining.substring(match.length()).trim();
+                if (!remaining.isEmpty()) remaining = remaining.substring(1).trim();
+            }
+            return chosen.isEmpty();
+        }
+
+        return false;
     }
 
     public static int calculateScore(boolean isCorrect, long timeCost, int timeLimit) {

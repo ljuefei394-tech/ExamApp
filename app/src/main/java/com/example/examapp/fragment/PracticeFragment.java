@@ -115,6 +115,22 @@ public class PracticeFragment extends Fragment {
         }
     }
 
+    private void putSelectedTags(Intent intent) {
+        // 如果没有选中任何标签，表示选择全部题目
+        if (selectedTags.isEmpty()) {
+            intent.putExtra("selected_tags", "");
+        } else {
+            StringBuilder tagIds = new StringBuilder();
+            for (int i = 0; i < selectedTags.size(); i++) {
+                if (i > 0) {
+                    tagIds.append(",");
+                }
+                tagIds.append(selectedTags.get(i).getId());
+            }
+            intent.putExtra("selected_tags", tagIds.toString());
+        }
+    }
+
     private void setupListeners() {
         practiceButton.setOnClickListener(v -> {
             if (currentTotalCount == 0) {
@@ -123,20 +139,7 @@ public class PracticeFragment extends Fragment {
             }
             Intent intent = new Intent(getContext(), PracticeSettingActivity.class);
 
-            // 如果没有选中任何标签，表示选择全部题目
-            if (selectedTags.isEmpty()) {
-                intent.putExtra("selected_tags", "");
-            } else {
-                StringBuilder tagIds = new StringBuilder();
-                for (int i = 0; i < selectedTags.size(); i++) {
-                    if (i > 0) {
-                        tagIds.append(",");
-                    }
-                    tagIds.append(selectedTags.get(i).getId());
-                }
-                intent.putExtra("selected_tags", tagIds.toString());
-            }
-
+            putSelectedTags(intent);
             intent.putExtra("total_count", currentTotalCount);
             startActivity(intent);
         });
@@ -148,6 +151,7 @@ public class PracticeFragment extends Fragment {
                     return;
                 }
                 Intent intent = new Intent(getContext(), BattleActivity.class);
+                putSelectedTags(intent);
                 startActivity(intent);
             } catch (Exception e) {
                 Log.e("PracticeFragment", "启动BattleActivity失败", e);

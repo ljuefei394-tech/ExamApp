@@ -10,14 +10,15 @@ public class MessageProtocol {
     private static final Gson gson = new Gson();
 
     public enum MessageType {
-        CREATE_ROOM, JOIN_ROOM, START_GAME, NEXT_QUESTION, SUBMIT_ANSWER,
-        ANSWER_RESULT, GAME_OVER, CHAT_MESSAGE, PLAYER_READY, QUESTION_SELECT
+        JOIN_ROOM, JOIN_ACK, JOIN_REJECT, PLAYER_READY, LEAVE_ROOM, START_GAME,
+        NEXT_QUESTION, SUBMIT_ANSWER, ANSWER_RESULT, GAME_OVER
     }
 
     public static class GameMessage {
         private String type;
         private String roomId;
         private String sender;
+        private String target;
         private Object data;
         private long timestamp;
 
@@ -47,6 +48,7 @@ public class MessageProtocol {
             if (jsonObject.has("roomId") && !jsonObject.get("roomId").isJsonNull()) {
                 message.roomId = jsonObject.get("roomId").getAsString();
             }
+            if (jsonObject.has("target")) message.target = jsonObject.get("target").getAsString();
             if (jsonObject.has("sender") && !jsonObject.get("sender").isJsonNull()) {
                 message.sender = jsonObject.get("sender").getAsString();
             }
@@ -59,15 +61,13 @@ public class MessageProtocol {
                 
                 if (message.type != null) {
                     switch (MessageType.valueOf(message.type)) {
-                        case CREATE_ROOM:
-                            message.data = gson.fromJson(dataElement, RoomData.class);
-                            break;
                         case START_GAME:
                             message.data = gson.fromJson(dataElement, StartGameData.class);
                             break;
                         case NEXT_QUESTION:
                             message.data = gson.fromJson(dataElement, QuestionData.class);
                             break;
+                        case ANSWER_RESULT:
                         case SUBMIT_ANSWER:
                             message.data = gson.fromJson(dataElement, AnswerData.class);
                             break;
@@ -98,72 +98,39 @@ public class MessageProtocol {
 
         public String getRoomId() { return roomId; }
 
+        public void setTarget(String target) { this.target = target; }
+        public String getTarget() { return target; }
         public String getSender() { return sender; }
 
         public Object getData() { return data; }
 
     }
 
-    public static class RoomData {
-        private String roomId;
-        private String host;
-
-        private int maxPlayers;
-        private int currentPlayers;
-
-        public RoomData() {}
-
-        public RoomData(String roomId, String host, int maxPlayers) {
-            this.roomId = roomId;
-            this.host = host;
-            this.maxPlayers = maxPlayers;
-            this.currentPlayers = 1;
-        }
-
-        public String getRoomId() { return roomId; }
-
-        public String getHost() { return host; }
-
-    }
-
     public static class StartGameData {
-        private long battleRecordId;
+        public QuestionData firstQuestion;
         private int totalQuestions;
         private List<Integer> questionIds;
-        private int hostId;
-        private String hostName;
 
         public StartGameData() {}
 
-        public long getBattleRecordId() { return battleRecordId; }
-        public void setBattleRecordId(long battleRecordId) { this.battleRecordId = battleRecordId; }
         public int getTotalQuestions() { return totalQuestions; }
         public void setTotalQuestions(int totalQuestions) { this.totalQuestions = totalQuestions; }
         public List<Integer> getQuestionIds() { return questionIds; }
         public void setQuestionIds(List<Integer> questionIds) { this.questionIds = questionIds; }
-        public int getHostId() { return hostId; }
-        public void setHostId(int hostId) { this.hostId = hostId; }
-        public String getHostName() { return hostName; }
-        public void setHostName(String hostName) { this.hostName = hostName; }
     }
 
     public static class QuestionData {
         private int questionIndex;
-        private int totalQuestions;
         private int questionId;
         private String content;
         private int questionType; // 0:单选 1:多选 2:判断
         private java.util.List<String> options; // 选项列表
-        private String correctAnswer;
-        private long startTime;
-        private int timeLimit;
 
         public QuestionData() {}
 
         public int getQuestionIndex() { return questionIndex; }
         public void setQuestionIndex(int questionIndex) { this.questionIndex = questionIndex; }
 
-        public void setTotalQuestions(int totalQuestions) { this.totalQuestions = totalQuestions; }
         public int getQuestionId() { return questionId; }
         public void setQuestionId(int questionId) { this.questionId = questionId; }
         public String getContent() { return content; }
@@ -172,31 +139,22 @@ public class MessageProtocol {
         public void setQuestionType(int questionType) { this.questionType = questionType; }
         public java.util.List<String> getOptions() { return options; }
         public void setOptions(java.util.List<String> options) { this.options = options; }
-        public String getCorrectAnswer() { return correctAnswer; }
-        public void setCorrectAnswer(String correctAnswer) { this.correctAnswer = correctAnswer; }
-        public long getStartTime() { return startTime; }
-        public void setStartTime(long startTime) { this.startTime = startTime; }
 
-        public void setTimeLimit(int timeLimit) { this.timeLimit = timeLimit; }
     }
 
     public static class AnswerData {
-        private String playerName;
         private int playerId;
         private int questionId;
         private String selectedAnswer;
-        private long answerTime;
         private long timeCost;
         private boolean isCorrect;
-        private int score;
         private int totalScore;
         private int correctCount;
         private int totalAnswered;
 
+        public int questionIndex;
         public AnswerData() {}
 
-        public String getPlayerName() { return playerName; }
-        public void setPlayerName(String playerName) { this.playerName = playerName; }
         public int getPlayerId() { return playerId; }
         public void setPlayerId(int playerId) { this.playerId = playerId; }
         public int getQuestionId() { return questionId; }
@@ -204,13 +162,10 @@ public class MessageProtocol {
         public String getSelectedAnswer() { return selectedAnswer; }
         public void setSelectedAnswer(String selectedAnswer) { this.selectedAnswer = selectedAnswer; }
 
-        public void setAnswerTime(long answerTime) { this.answerTime = answerTime; }
         public long getTimeCost() { return timeCost; }
         public void setTimeCost(long timeCost) { this.timeCost = timeCost; }
         public boolean isCorrect() { return isCorrect; }
         public void setCorrect(boolean correct) { isCorrect = correct; }
-        public int getScore() { return score; }
-        public void setScore(int score) { this.score = score; }
         public int getTotalScore() { return totalScore; }
         public void setTotalScore(int totalScore) { this.totalScore = totalScore; }
         public int getCorrectCount() { return correctCount; }
@@ -248,7 +203,7 @@ public class MessageProtocol {
 
         private ScoreData player1Score;
         private ScoreData player2Score;
-        private long duration;
+        public AnswerData hostReceipt, guestReceipt;
 
         public GameOverData() {}
 
@@ -261,6 +216,6 @@ public class MessageProtocol {
         public ScoreData getPlayer2Score() { return player2Score; }
         public void setPlayer2Score(ScoreData player2Score) { this.player2Score = player2Score; }
 
-        public void setDuration(long duration) { this.duration = duration; }
+
     }
 }

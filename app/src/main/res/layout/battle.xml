@@ -32,7 +32,7 @@
                 android:id="@+id/et_room_id"
                 android:layout_width="300dp"
                 android:layout_height="50dp"
-                android:hint="输入房间号或留空自动生成"
+                android:hint="加入时输入房间号，创建时自动生成"
                 android:inputType="textCapCharacters"
                 android:maxLength="6"
                 android:padding="10dp"
@@ -186,131 +186,103 @@
 
     </ScrollView>
 
-    <LinearLayout
+    <ScrollView
         android:id="@+id/layout_game"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="20dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tv_timer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="剩余时间: 30秒"
-            android:textSize="18sp"
-            android:textColor="#FF6600"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="10dp"/>
+        android:visibility="gone"
+        android:fillViewport="true">
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:id="@+id/tv_score"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="我: 0分\n准确率: 0%"
-                android:textSize="14sp"
-                android:textColor="#2196F3"
-                android:gravity="center"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text=" VS "
-                android:textSize="16sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:id="@+id/tv_opponent_score"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="对手: 0分\n准确率: 0%"
-                android:textSize="14sp"
-                android:textColor="#FF5722"
-                android:gravity="center"/>
-
-        </LinearLayout>
-
-        <!-- 题型标签 -->
-        <TextView
-            android:id="@+id/tv_question_type"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textSize="14sp"
-            android:textColor="#D02129"
-            android:textStyle="bold"
-            android:padding="5dp"
-            android:layout_marginBottom="5dp"/>
-
-        <TextView
-            android:id="@+id/tv_question"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="题目内容"
-            android:textSize="18sp"
-            android:textColor="#333333"
-            android:padding="15dp"
-            android:background="#F5F5F5"
-            android:layout_marginBottom="10dp"/>
-
-        <!-- 选项容器（动态填充单选按钮/复选框） -->
-        <LinearLayout
-            android:id="@+id/options_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="20dp"/>
-
-        <Button
-            android:id="@+id/btn_submit"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:text="提交答案"
-            android:textSize="16sp"/>
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/layout_history"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="20dp"
-        android:visibility="gone">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="对战历史记录"
-            android:textSize="22sp"
-            android:textColor="#D02129"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="20dp"/>
-
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
+            android:padding="20dp">
             <TextView
-                android:id="@+id/tv_history_content"
+                android:id="@+id/tv_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="剩余时间: 10秒"
+                android:textSize="18sp"
+                android:textColor="#FF6600"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="10dp"/>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:id="@+id/tv_score"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="我: 0分\n准确率: 0%"
+                    android:textSize="14sp"
+                    android:textColor="#2196F3"
+                    android:gravity="center"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text=" VS "
+                    android:textSize="16sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/tv_opponent_score"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="对手: 0分\n准确率: 0%"
+                    android:textSize="14sp"
+                    android:textColor="#FF5722"
+                    android:gravity="center"/>
+
+            </LinearLayout>
+
+            <!-- 题型标签 -->
+            <TextView
+                android:id="@+id/tv_question_type"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
                 android:textSize="14sp"
+                android:textColor="#D02129"
+                android:textStyle="bold"
+                android:padding="5dp"
+                android:layout_marginBottom="5dp"/>
+
+            <TextView
+                android:id="@+id/tv_question"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="题目内容"
+                android:textSize="18sp"
                 android:textColor="#333333"
-                android:lineSpacingExtra="5dp"/>
+                android:padding="15dp"
+                android:background="#F5F5F5"
+                android:layout_marginBottom="10dp"/>
 
-        </ScrollView>
+            <!-- 选项容器（动态填充单选按钮/复选框） -->
+            <LinearLayout
+                android:id="@+id/options_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="20dp"/>
 
-    </LinearLayout>
+            <Button
+                android:id="@+id/btn_submit"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="提交答案"
+                android:textSize="16sp"/>
+
+        </LinearLayout>
+    </ScrollView>
 
 </FrameLayout>
