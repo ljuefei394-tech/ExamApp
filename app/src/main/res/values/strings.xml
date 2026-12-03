@@ -13,6 +13,7 @@
     <string name="edit">编辑</string>
     <string name="confirm">确认</string>
     <string name="select_all">全选</string>
+    <string name="clear_all_selection">取消全选</string>
     <string name="clear">清空</string>
     <string name="practice_mistake">练习错题</string>
     <string name="delete_mistake">删除错题</string>

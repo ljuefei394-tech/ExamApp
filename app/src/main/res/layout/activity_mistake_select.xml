@@ -32,32 +32,60 @@
             android:textStyle="bold"
             android:layout_marginStart="8dp" />
 
-        <Button
-            android:id="@+id/select_all_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="全选"
-            android:textSize="12sp"
-            android:paddingHorizontal="12dp" />
+    </LinearLayout>
 
-        <Button
-            android:id="@+id/clear_button"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/padding_small"
+        android:paddingEnd="@dimen/padding_small">
+
+        <include
+            android:id="@+id/select_all_button"
+            layout="@layout/item_mistake_quick_button"
             android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="取消全选"
-            android:textSize="12sp"
-            android:paddingHorizontal="12dp"
-            android:layout_marginStart="4dp" />
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/question_type_buttons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+        </HorizontalScrollView>
 
     </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/mistake_recycler_view"
+    <TextView
+        android:id="@+id/empty_mistakes_text"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp" />
+        android:gravity="center"
+        android:text="@string/no_mistakes"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/mistake_selection_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/mistake_selection_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </ScrollView>
 
     <Button
         android:id="@+id/confirm_button"
