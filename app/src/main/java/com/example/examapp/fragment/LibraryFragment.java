@@ -41,6 +41,7 @@ public class LibraryFragment extends Fragment {
     private TextView allTagsLabel;
     private Button addTagButton;
     private ImageView searchButton;
+    private View searchBarContainer;
     private FloatingActionButton addQuestionButton;
 
     private TagAdapter topTagAdapter;
@@ -96,6 +97,7 @@ public class LibraryFragment extends Fragment {
         allTagsLabel = view.findViewById(R.id.all_tags_label);
         addTagButton = view.findViewById(R.id.add_tag_button);
         searchButton = view.findViewById(R.id.search_button);
+        searchBarContainer = view.findViewById(R.id.search_bar_container);
         addQuestionButton = view.findViewById(R.id.add_question_button);
     }
 
@@ -185,11 +187,15 @@ public class LibraryFragment extends Fragment {
             startActivityForResult(intent, 100);
         });
 
-        searchButton.setOnClickListener(v -> {
+        View.OnClickListener searchClickListener = v -> {
             Intent intent = new Intent(getContext(), SearchActivity.class);
             intent.putExtra("mode", "global");
             startActivity(intent);
-        });
+        };
+        searchButton.setOnClickListener(searchClickListener);
+        if (searchBarContainer != null) {
+            searchBarContainer.setOnClickListener(searchClickListener);
+        }
 
         addQuestionButton.setOnClickListener(v -> {
             try {

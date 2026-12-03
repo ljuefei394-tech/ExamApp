@@ -2,19 +2,22 @@ package com.example.examapp.activity;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import com.example.examapp.R;
 import com.example.examapp.database.DatabaseHelper;
 import com.example.examapp.model.Tag;
@@ -329,26 +332,52 @@ public class AddQuestionActivity extends AppCompatActivity {
     
     private void addOptionInputWithValue(String value) {
         Log.d(TAG, "addOptionInputWithValue 被调用，值: " + value);
-        
+        appendStyledOptionRow(value);
+    }
+
+    private void appendStyledOptionRow(String initialValue) {
+        float density = getResources().getDisplayMetrics().density;
         LinearLayout optionLayout = new LinearLayout(this);
         optionLayout.setOrientation(LinearLayout.HORIZONTAL);
-        optionLayout.setPadding(0, 8, 0, 8);
+        optionLayout.setGravity(Gravity.CENTER_VERTICAL);
+        optionLayout.setPadding(0, (int) (6 * density), 0, (int) (6 * density));
 
         TextView prefix = new TextView(this);
-        char prefixChar = (char)('A' + optionInputs.size());
+        char prefixChar = (char) ('A' + optionInputs.size());
         prefix.setText(prefixChar + ".");
-        prefix.setTextSize(16);
-        prefix.setPadding(0, 0, 16, 0);
+        prefix.setTextColor(ContextCompat.getColor(this, R.color.paper_text_primary));
+        prefix.setTextSize(15);
+        prefix.setPadding(0, 0, (int) (10 * density), 0);
 
         EditText optionInput = new EditText(this);
-        optionInput.setText(value);
+        if (initialValue != null) {
+            optionInput.setText(initialValue);
+        }
         optionInput.setHint("选项" + (optionInputs.size() + 1));
-        optionInput.setLayoutParams(new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        optionInput.setTextSize(14);
+        optionInput.setTextColor(ContextCompat.getColor(this, R.color.paper_text_primary));
+        optionInput.setHintTextColor(ContextCompat.getColor(this, R.color.paper_text_muted));
+        optionInput.setBackgroundResource(R.drawable.bg_paper_input);
+        int padH = (int) (12 * density);
+        int padV = (int) (10 * density);
+        optionInput.setPadding(padH, padV, padH, padV);
+        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        inputParams.setMarginEnd((int) (8 * density));
+        optionInput.setLayoutParams(inputParams);
 
         Button removeButton = new Button(this);
         removeButton.setText("删除");
         removeButton.setTextSize(12);
+        removeButton.setAllCaps(false);
+        removeButton.setMinWidth(0);
+        removeButton.setMinimumWidth(0);
+        removeButton.setMinHeight(0);
+        removeButton.setMinimumHeight((int) (38 * density));
+        removeButton.setPadding((int) (12 * density), 0, (int) (12 * density), 0);
+        ViewCompat.setBackgroundTintList(removeButton,
+                ContextCompat.getColorStateList(this, R.color.paper_battle_soft));
+        removeButton.setTextColor(ContextCompat.getColor(this, R.color.paper_battle));
         removeButton.setOnClickListener(v -> {
             if (optionsContainer != null && optionLayout.getParent() != null) {
                 optionsContainer.removeView(optionLayout);
@@ -404,44 +433,7 @@ public class AddQuestionActivity extends AppCompatActivity {
 
     private void addOptionInput() {
         Log.d(TAG, "addOptionInput 被调用，当前选项数: " + optionInputs.size());
-        
-        LinearLayout optionLayout = new LinearLayout(this);
-        optionLayout.setOrientation(LinearLayout.HORIZONTAL);
-        optionLayout.setPadding(0, 8, 0, 8);
-
-        TextView prefix = new TextView(this);
-        char prefixChar = (char)('A' + optionInputs.size());
-        prefix.setText(prefixChar + ".");
-        prefix.setTextSize(16);
-        prefix.setPadding(0, 0, 16, 0);
-
-        EditText optionInput = new EditText(this);
-        optionInput.setHint("选项" + (optionInputs.size() + 1));
-        optionInput.setLayoutParams(new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-
-        Button removeButton = new Button(this);
-        removeButton.setText("删除");
-        removeButton.setTextSize(12);
-        removeButton.setOnClickListener(v -> {
-            if (optionsContainer != null && optionLayout.getParent() != null) {
-                optionsContainer.removeView(optionLayout);
-                optionInputs.remove(optionInput);
-                updateOptionPrefixes();
-            }
-        });
-
-        optionLayout.addView(prefix);
-        optionLayout.addView(optionInput);
-        optionLayout.addView(removeButton);
-
-        if (optionsContainer != null) {
-            optionsContainer.addView(optionLayout);
-            optionInputs.add(optionInput);
-            Log.d(TAG, "选项添加成功，新数量: " + optionInputs.size());
-        } else {
-            Log.e(TAG, "optionsContainer 为空，无法添加选项");
-        }
+        appendStyledOptionRow(null);
     }
 
     private void updateOptionPrefixes() {
@@ -524,6 +516,11 @@ public class AddQuestionActivity extends AppCompatActivity {
 
         if (cancelButton != null) {
             cancelButton.setOnClickListener(v -> finish());
+        }
+
+        View backButton = findViewById(R.id.back_button);
+        if (backButton != null) {
+            backButton.setOnClickListener(v -> finish());
         }
         
         Log.d(TAG, "setupListeners 完成");

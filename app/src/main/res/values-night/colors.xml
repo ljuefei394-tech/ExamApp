@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark Editorial / Pine-Ink Xuan Paper Palette -->
+    <color name="paper_bg">#151816</color>
+    <color name="paper_surface">#1E2320</color>
+    <color name="paper_surface_alt">#282E2A</color>
+    <color name="paper_surface_pressed">#323A35</color>
+    <color name="paper_border">#323A35</color>
+
+    <color name="paper_text_primary">#ECEAE3</color>
+    <color name="paper_text_secondary">#A8B0AA</color>
+    <color name="paper_text_muted">#7A837D</color>
+
+    <!-- Primary: Soft Jade Pine -->
+    <color name="primary_color">#58A88F</color>
+    <color name="primary_dark">#448E77</color>
+    <color name="paper_on_primary">#0D1F19</color>
+    <color name="paper_primary_soft">#1E352D</color>
+    <color name="paper_primary_border">#356153</color>
+
+    <!-- Battle / Error: Warm Coral Terracotta -->
+    <color name="accent_color">#EE7D5B</color>
+    <color name="paper_battle">#EE7D5B</color>
+    <color name="paper_on_battle">#1C0D08</color>
+    <color name="paper_battle_soft">#3A221B</color>
+    <color name="paper_battle_border">#6B392C</color>
+
+    <!-- AI Assistant: Soft Lavender Iris -->
+    <color name="paper_ai">#9EA3F0</color>
+    <color name="paper_on_ai">#141529</color>
+    <color name="paper_ai_soft">#24253B</color>
+    <color name="paper_ai_border">#3F426B</color>
+
+    <!-- Semantic Feedback -->
+    <color name="paper_success">#56BE8E</color>
+    <color name="paper_success_soft">#1C3428</color>
+    <color name="paper_success_border">#31634B</color>
+
+    <color name="paper_warning">#E2A853</color>
+    <color name="paper_warning_soft">#352B19</color>
+    <color name="paper_warning_border">#64502A</color>
+
+    <!-- Bottom Navigation -->
+    <color name="nav_text_selected">@color/primary_color</color>
+    <color name="nav_text_unselected">@color/paper_text_secondary</color>
+    <color name="nav_icon_selected">@color/primary_color</color>
+    <color name="nav_icon_unselected">@color/paper_text_secondary</color>
+    <color name="nav_background">@color/paper_surface</color>
+</resources>

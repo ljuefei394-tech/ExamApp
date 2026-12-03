@@ -1,20 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <!-- Legacy color tokens retained for compatibility -->
+    <color name="purple_200">#FF9EA3F0</color>
+    <color name="purple_500">#FF54589C</color>
+    <color name="purple_700">#FF3E427A</color>
+    <color name="teal_200">#FF58A88F</color>
+    <color name="teal_700">#FF235347</color>
+    <color name="black">#FF1F2623</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="primary_color">#2196F3</color>
-    <color name="primary_dark">#1976D2</color>
-    <color name="accent_color">#FF4081</color>
 
-    <!-- 底部导航栏颜色 -->
-    <color name="nav_text_selected">#2196F3</color>
-    <color name="nav_text_unselected">#757575</color>
-    <color name="nav_icon_selected">#2196F3</color>
-    <color name="nav_icon_unselected">#9E9E9E</color>
-    <color name="nav_background">#FFFFFF</color>
+    <!-- Warm Editorial / Paper Scholar Light Palette -->
+    <color name="paper_bg">#F7F5F0</color>
+    <color name="paper_surface">#FFFFFF</color>
+    <color name="paper_surface_alt">#EFECE4</color>
+    <color name="paper_surface_pressed">#E6E1D5</color>
+    <color name="paper_border">#E5DFD3</color>
+
+    <color name="paper_text_primary">#1F2623</color>
+    <color name="paper_text_secondary">#636964</color>
+    <color name="paper_text_muted">#8F958F</color>
+
+    <!-- Primary: Deep Forest Pine Green -->
+    <color name="primary_color">#235347</color>
+    <color name="primary_dark">#1B4238</color>
+    <color name="paper_on_primary">#FFFFFF</color>
+    <color name="paper_primary_soft">#E5EFEA</color>
+    <color name="paper_primary_border">#BFD7CC</color>
+
+    <!-- Battle / Error: Warm Terracotta -->
+    <color name="accent_color">#C84F2C</color>
+    <color name="paper_battle">#C84F2C</color>
+    <color name="paper_on_battle">#FFFFFF</color>
+    <color name="paper_battle_soft">#FBEBE6</color>
+    <color name="paper_battle_border">#F0C6B8</color>
+
+    <!-- AI Assistant: Soft Iris Indigo -->
+    <color name="paper_ai">#54589C</color>
+    <color name="paper_on_ai">#FFFFFF</color>
+    <color name="paper_ai_soft">#EFEFFA</color>
+    <color name="paper_ai_border">#D5D6F0</color>
+
+    <!-- Semantic Feedback -->
+    <color name="paper_success">#2D8A61</color>
+    <color name="paper_success_soft">#E7F5EE</color>
+    <color name="paper_success_border">#B8DFCD</color>
+
+    <color name="paper_warning">#B06F1B</color>
+    <color name="paper_warning_soft">#FBF3E4</color>
+    <color name="paper_warning_border">#ECD5A9</color>
+
+    <!-- Bottom Navigation -->
+    <color name="nav_text_selected">@color/primary_color</color>
+    <color name="nav_text_unselected">@color/paper_text_secondary</color>
+    <color name="nav_icon_selected">@color/primary_color</color>
+    <color name="nav_icon_unselected">@color/paper_text_secondary</color>
+    <color name="nav_background">@color/paper_surface</color>
 </resources>

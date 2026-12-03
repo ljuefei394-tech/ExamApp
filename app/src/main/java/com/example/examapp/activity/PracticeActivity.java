@@ -2,18 +2,21 @@ package com.example.examapp.activity;
 
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.TextView;
-import android.widget.Toast;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
-import android.widget.LinearLayout;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
 import android.view.View;
 import android.content.Intent;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import com.example.examapp.R;
 import com.example.examapp.ai.DeepSeekClient;
 import com.example.examapp.database.DatabaseHelper;
@@ -26,11 +29,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import com.example.examapp.utils.QuestionSelection;
+
 public class PracticeActivity extends AppCompatActivity {
 
     private TextView questionNumberText;
     private TextView questionText;
     private TextView typeText;
+    private ImageView practiceBackButton;
+    private ProgressBar practiceProgressBar;
     private LinearLayout optionsContainer;
     private CheckBox option1, option2, option3, option4;
     private RadioGroup judgeAnswerGroup;
@@ -65,7 +72,24 @@ public class PracticeActivity extends AppCompatActivity {
     private String customQuestionIds;
     private boolean isAnswerShown = false;
     private boolean isUpdatingOptionChecks = false;
-    private boolean isAiScoringPending = false;
+    private final List<FeedbackState> feedback = new ArrayList<>();
+    private boolean renderingAi;
+
+    private static class FeedbackState {
+        boolean submitted;
+        boolean aiEnabled;
+        boolean scoring;
+        boolean asking;
+        String status;
+        String score = "";
+        String conversation = "";
+        String retry;
+        String draft = "";
+
+        void append(String message) {
+            conversation = conversation.isEmpty() ? message : conversation + "\n\n" + message;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,6 +122,7 @@ public class PracticeActivity extends AppCompatActivity {
         initViews();
         initData();
         loadQuestions();
+        if (isFinishing()) return;
 
         if (questionList.isEmpty()) {
             Toast.makeText(this, "没有可练习的题目", Toast.LENGTH_LONG).show();
@@ -112,6 +137,11 @@ public class PracticeActivity extends AppCompatActivity {
         questionNumberText = findViewById(R.id.question_number);
         questionText = findViewById(R.id.question_text);
         typeText = findViewById(R.id.type_text);
+        practiceBackButton = findViewById(R.id.practice_back_button);
+        practiceProgressBar = findViewById(R.id.practice_progress_bar);
+        if (practiceBackButton != null) {
+            practiceBackButton.setOnClickListener(v -> finish());
+        }
         optionsContainer = findViewById(R.id.options_container);
         option1 = findViewById(R.id.option1);
         option2 = findViewById(R.id.option2);
@@ -141,8 +171,9 @@ public class PracticeActivity extends AppCompatActivity {
         setupOptionListeners();
 
         prevButton.setOnClickListener(v -> {
-            saveCurrentAnswer();
+            if (!isAnswerShown) saveCurrentAnswer();
             if (currentIndex > 0) {
+                rememberDraft();
                 currentIndex--;
                 displayCurrentQuestion();
             }
@@ -155,6 +186,7 @@ public class PracticeActivity extends AppCompatActivity {
                 return;
             }
             if (currentIndex < questionList.size() - 1) {
+                rememberDraft();
                 currentIndex++;
                 displayCurrentQuestion();
             }
@@ -171,7 +203,10 @@ public class PracticeActivity extends AppCompatActivity {
 
         aiSendButton.setOnClickListener(v -> sendPracticeAiQuestion());
         aiEnableSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (!isAnswerShown || !isChecked || isAiScoringPending) {
+            if (renderingAi || !isAnswerShown) return;
+            FeedbackState state = feedback.get(currentIndex);
+            state.aiEnabled = isChecked;
+            if (!isChecked || state.scoring || state.asking) {
                 return;
             }
             Question q = questionList.get(currentIndex);
@@ -291,8 +326,16 @@ public class PracticeActivity extends AppCompatActivity {
         cursor.close();
         db.close();
 
+        int[] typeCounts = getIntent().getIntArrayExtra("type_counts");
         if (customQuestionIds != null && !customQuestionIds.isEmpty()) {
             questionList.addAll(allQuestions);
+        } else if (typeCounts != null) {
+            questionList.addAll(QuestionSelection.selectByType(allQuestions, typeCounts, isRandom));
+            if (questionList.size() != questionCount) {
+                questionList.clear();
+                Toast.makeText(this, "可用题目已变化，请重新设置题数", Toast.LENGTH_SHORT).show();
+                finish();
+            }
         } else if (isRandom) {
             Random random = new Random();
             List<Integer> indices = new ArrayList<>();
@@ -315,17 +358,22 @@ public class PracticeActivity extends AppCompatActivity {
             userAnswers.add("");
             isCorrectList.add(false);
             aiSessionIds.add(-1L);
+            feedback.add(new FeedbackState());
         }
     }
 
     private void displayCurrentQuestion() {
         Question q = questionList.get(currentIndex);
         isAnswerShown = false;
-        isAiScoringPending = false;
         setAnswerInputsEnabled(true);
         answerFeedbackContainer.setVisibility(View.GONE);
-        resetAiPanel();
-        questionNumberText.setText((currentIndex + 1) + "/" + questionList.size());
+        aiPanel.setVisibility(View.GONE);
+        resetOptionStyles();
+        questionNumberText.setText((currentIndex + 1) + " / " + questionList.size());
+        if (practiceProgressBar != null) {
+            practiceProgressBar.setMax(Math.max(1, questionList.size()));
+            practiceProgressBar.setProgress(currentIndex + 1);
+        }
         questionText.setText(q.getQuestionText());
 
         // 隐藏所有输入控件
@@ -348,22 +396,22 @@ public class PracticeActivity extends AppCompatActivity {
         String typeString;
         switch (q.getQuestionType()) {
             case 0:
-                typeString = "【单选题】";
+                typeString = "单选题";
                 break;
             case 1:
-                typeString = "【多选题】";
+                typeString = "多选题";
                 break;
             case 2:
-                typeString = "【判断题】";
+                typeString = "判断题";
                 break;
             case 3:
-                typeString = "【填空题】";
+                typeString = "填空题";
                 break;
             case 4:
-                typeString = "【问答题】";
+                typeString = "问答题";
                 break;
             default:
-                typeString = "【未知题型】";
+                typeString = "未知题型";
         }
         typeText.setText(typeString);
         // 根据题型显示对应的输入控件
@@ -439,7 +487,13 @@ public class PracticeActivity extends AppCompatActivity {
             essayAnswerInput.setText(userAnswers.get(currentIndex));
         }
 
-        updateNavigationButtons();
+        aiQuestionInput.setText(feedback.get(currentIndex).draft);
+        if (feedback.get(currentIndex).submitted) showAnswerFeedback();
+        else updateNavigationButtons();
+    }
+
+    private void rememberDraft() {
+        feedback.get(currentIndex).draft = aiQuestionInput.getText().toString();
     }
 
     private void saveCurrentAnswer() {
@@ -497,6 +551,7 @@ public class PracticeActivity extends AppCompatActivity {
         boolean isCorrect = isCorrectList.get(currentIndex);
 
         answerResultText.setText(isCorrect ? "\u56de\u7b54\u6b63\u786e" : "\u56de\u7b54\u9519\u8bef");
+        updateResultBannerColor(isCorrect);
         correctAnswerText.setText("\u6b63\u786e\u7b54\u6848\uff1a" + safeText(q.getAnswer()));
 
         String explanation = q.getExplanation();
@@ -507,15 +562,70 @@ public class PracticeActivity extends AppCompatActivity {
             explanationText.setVisibility(View.VISIBLE);
         }
 
+        feedback.get(currentIndex).submitted = true;
         isAnswerShown = true;
         setAnswerInputsEnabled(false);
+        applyFeedbackOptionStyles(q);
         answerFeedbackContainer.setVisibility(View.VISIBLE);
         setupAiPanel(isObjective);
         updateNavigationButtons();
     }
 
+    private void resetOptionStyles() {
+        for (CheckBox cb : getOptionCheckBoxes()) {
+            cb.setBackgroundResource(R.drawable.bg_paper_option_selector);
+        }
+        judgeTrue.setBackgroundResource(R.drawable.bg_paper_option_selector);
+        judgeFalse.setBackgroundResource(R.drawable.bg_paper_option_selector);
+    }
+
+    private void applyFeedbackOptionStyles(Question q) {
+        int type = q.getQuestionType();
+        String answer = safeText(q.getAnswer());
+        if (type == 0 || type == 1) {
+            java.util.Set<String> correctSet = new java.util.HashSet<>();
+            for (String part : answer.replace("，", ",").split(",")) {
+                String trimmed = part.trim();
+                if (!trimmed.isEmpty()) {
+                    correctSet.add(trimmed);
+                }
+            }
+            for (CheckBox cb : getOptionCheckBoxes()) {
+                if (cb.getVisibility() != View.VISIBLE) {
+                    continue;
+                }
+                String opt = cb.getText().toString().trim();
+                if (correctSet.contains(opt)) {
+                    cb.setBackgroundResource(R.drawable.bg_paper_option_correct);
+                } else if (cb.isChecked()) {
+                    cb.setBackgroundResource(R.drawable.bg_paper_option_wrong);
+                } else {
+                    cb.setBackgroundResource(R.drawable.bg_paper_option_selector);
+                }
+            }
+        } else if (type == 2) {
+            String trimmed = answer.trim();
+            if ("正确".equals(trimmed)) {
+                judgeTrue.setBackgroundResource(R.drawable.bg_paper_option_correct);
+                judgeFalse.setBackgroundResource(judgeFalse.isChecked()
+                        ? R.drawable.bg_paper_option_wrong
+                        : R.drawable.bg_paper_option_selector);
+            } else if ("错误".equals(trimmed)) {
+                judgeFalse.setBackgroundResource(R.drawable.bg_paper_option_correct);
+                judgeTrue.setBackgroundResource(judgeTrue.isChecked()
+                        ? R.drawable.bg_paper_option_wrong
+                        : R.drawable.bg_paper_option_selector);
+            }
+        }
+    }
+
+    private void updateResultBannerColor(boolean correct) {
+        answerResultText.setTextColor(ContextCompat.getColor(
+                this, correct ? R.color.paper_success : R.color.paper_battle));
+    }
+
     private void updateNavigationButtons() {
-        boolean enabled = !isAiScoringPending;
+        boolean enabled = !feedback.get(currentIndex).scoring;
         prevButton.setEnabled(enabled && currentIndex > 0);
         nextButton.setVisibility(currentIndex < questionList.size() - 1 ? View.VISIBLE : View.GONE);
         submitButton.setVisibility(currentIndex == questionList.size() - 1 ? View.VISIBLE : View.GONE);
@@ -540,31 +650,27 @@ public class PracticeActivity extends AppCompatActivity {
         return value == null ? "" : value;
     }
 
-    private void resetAiPanel() {
-        aiPanel.setVisibility(View.GONE);
-        aiStatusText.setText("");
-        aiScoreText.setText("");
-        aiScoreText.setVisibility(View.GONE);
-        aiAnswerText.setText("");
-        aiAnswerText.setVisibility(View.GONE);
-        aiEnableSwitch.setChecked(false);
-        aiEnableSwitch.setEnabled(true);
-        aiQuestionInput.setText("");
-        aiSendButton.setEnabled(true);
-        aiRetryButton.setVisibility(View.GONE);
-        aiRetryButton.setText("重新请求 AI");
-    }
-
     private void setupAiPanel(boolean objective) {
+        FeedbackState state = feedback.get(currentIndex);
         aiPanel.setVisibility(View.VISIBLE);
         aiEnableSwitch.setText(objective ? "启用 AI 评分/解析" : "启用 AI 解析");
-        aiEnableSwitch.setChecked(false);
-        aiEnableSwitch.setEnabled(true);
-        aiStatusText.setText(objective ? "打开开关后，AI 会根据标准答案重新评分并解析" : "打开开关可生成 AI 解析，也可以直接输入问题追问");
-        aiScoreText.setVisibility(View.GONE);
-        aiAnswerText.setVisibility(View.GONE);
-        aiRetryButton.setVisibility(View.GONE);
-        aiRetryButton.setText(objective ? "重新评分" : "AI解析");
+        renderingAi = true;
+        aiEnableSwitch.setChecked(state.aiEnabled);
+        renderingAi = false;
+        aiEnableSwitch.setEnabled(!state.scoring && !state.asking);
+        aiSendButton.setEnabled(!state.scoring && !state.asking);
+        String hint = objective ? "打开开关后，AI 会根据标准答案重新评分并解析" : "打开开关可生成 AI 解析，也可以直接输入问题追问";
+        aiStatusText.setText(state.status == null ? hint : state.status);
+        aiScoreText.setText(state.score);
+        aiScoreText.setVisibility(state.score.isEmpty() ? View.GONE : View.VISIBLE);
+        aiAnswerText.setText(state.conversation);
+        aiAnswerText.setVisibility(state.conversation.isEmpty() ? View.GONE : View.VISIBLE);
+        aiRetryButton.setText(state.retry);
+        aiRetryButton.setVisibility(state.retry == null ? View.GONE : View.VISIBLE);
+    }
+
+    private void refreshFeedback(int index) {
+        if (index == currentIndex) showAnswerFeedback();
     }
 
     private boolean isObjectiveQuestion(int questionType) {
@@ -576,32 +682,26 @@ public class PracticeActivity extends AppCompatActivity {
         String userAnswer = userAnswers.get(questionIndex);
         boolean fallbackCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType());
 
+        FeedbackState state = feedback.get(questionIndex);
         if (!DeepSeekClient.hasApiKey(this)) {
             isCorrectList.set(questionIndex, fallbackCorrect);
-            if (currentIndex == questionIndex) {
-                showFallbackResult("未配置 DeepSeek API Key，已按本地标准答案判分", fallbackCorrect);
-                aiEnableSwitch.setChecked(false);
-                aiEnableSwitch.setEnabled(true);
-                aiRetryButton.setText("配置 Key 后重试");
-                aiRetryButton.setVisibility(View.VISIBLE);
-            }
+            state.aiEnabled = false;
+            state.status = "未配置 DeepSeek API Key，已按本地标准答案判分";
+            state.retry = "配置 Key 后重试";
+            refreshFeedback(questionIndex);
             return;
         }
 
         long sessionId = ensurePracticeAiSession(questionIndex);
         dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_USER,
                 "我的答案：" + safeText(userAnswer) + "\n请根据标准答案评分并解析。", null, null);
-
-        isAiScoringPending = true;
-        if (currentIndex == questionIndex) {
-            answerResultText.setText("AI 评分中...");
-            aiStatusText.setText("AI 正在根据标准答案评分...");
-            aiEnableSwitch.setEnabled(false);
-            aiScoreText.setVisibility(View.GONE);
-            aiAnswerText.setVisibility(View.GONE);
-            aiRetryButton.setVisibility(View.GONE);
-            updateNavigationButtons();
-        }
+        state.scoring = true;
+        state.aiEnabled = true;
+        state.retry = null;
+        state.status = "AI 正在根据标准答案评分...";
+        refreshFeedback(questionIndex);
+        answerResultText.setText("AI 评分中...");
+        answerResultText.setTextColor(ContextCompat.getColor(this, R.color.paper_ai));
 
         deepSeekClient.scoreQuestion(this, question, userAnswer, new DeepSeekClient.Callback<AiScoreResult>() {
             @Override
@@ -609,18 +709,11 @@ public class PracticeActivity extends AppCompatActivity {
                 isCorrectList.set(questionIndex, result.isCorrect());
                 dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, result.getDisplayText(),
                         result.getScore(), result.isCorrect());
-                if (currentIndex == questionIndex) {
-                    isAiScoringPending = false;
-                    answerResultText.setText(result.isCorrect() ? "\u56de\u7b54\u6b63\u786e" : "\u56de\u7b54\u9519\u8bef");
-                    aiStatusText.setText("AI 评分完成");
-                    aiEnableSwitch.setEnabled(true);
-                    aiScoreText.setText("AI评分：" + result.getScore() + "分（" + (result.isCorrect() ? "正确" : "错误") + "）");
-                    aiScoreText.setVisibility(View.VISIBLE);
-                    aiAnswerText.setText(result.getDisplayText());
-                    aiAnswerText.setVisibility(View.VISIBLE);
-                    aiRetryButton.setVisibility(View.GONE);
-                    updateNavigationButtons();
-                }
+                state.scoring = false;
+                state.status = "AI 评分完成";
+                state.score = "AI评分：" + result.getScore() + "分（" + (result.isCorrect() ? "正确" : "错误") + "）";
+                state.append(result.getDisplayText());
+                refreshFeedback(questionIndex);
             }
 
             @Override
@@ -630,28 +723,15 @@ public class PracticeActivity extends AppCompatActivity {
                 String errorText = "AI 请求失败：" + message + "\n已按本地标准答案判分：" + (localCorrect ? "正确" : "错误");
                 dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, errorText,
                         localCorrect ? 100 : 0, localCorrect);
-                if (currentIndex == questionIndex) {
-                    isAiScoringPending = false;
-                    showFallbackResult(errorText, localCorrect);
-                    aiEnableSwitch.setChecked(false);
-                    aiEnableSwitch.setEnabled(true);
-                    aiRetryButton.setText("重新评分");
-                    aiRetryButton.setVisibility(View.VISIBLE);
-                    updateNavigationButtons();
-                }
+                state.scoring = false;
+                state.aiEnabled = false;
+                state.score = "";
+                state.append(errorText);
+                state.status = errorText;
+                state.retry = "重新评分";
+                refreshFeedback(questionIndex);
             }
         });
-    }
-
-    private void showFallbackResult(String message, boolean correct) {
-        answerResultText.setText(correct ? "\u56de\u7b54\u6b63\u786e" : "\u56de\u7b54\u9519\u8bef");
-        aiStatusText.setText(message);
-        aiScoreText.setVisibility(View.GONE);
-        aiAnswerText.setText(message);
-        aiAnswerText.setVisibility(View.VISIBLE);
-        aiEnableSwitch.setEnabled(true);
-        isAiScoringPending = false;
-        updateNavigationButtons();
     }
 
     private void sendPracticeAiQuestion() {
@@ -665,7 +745,8 @@ public class PracticeActivity extends AppCompatActivity {
     }
 
     private void sendPracticeAiQuestion(String userQuestion) {
-        if (isAiScoringPending) {
+        FeedbackState state = feedback.get(currentIndex);
+        if (state.scoring || state.asking) {
             Toast.makeText(this, "AI 正在评分，请稍等", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -680,45 +761,33 @@ public class PracticeActivity extends AppCompatActivity {
         long sessionId = ensurePracticeAiSession(questionIndex);
         List<AiMessage> history = dbHelper.getAiMessagesList(sessionId);
         dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_USER, userQuestion, null, null);
-        appendAiAnswer("我：" + userQuestion);
-        aiStatusText.setText("AI 正在回答...");
-        aiSendButton.setEnabled(false);
-        aiRetryButton.setVisibility(View.GONE);
+        state.append("我：" + userQuestion);
+        state.asking = true;
+        state.status = "AI 正在回答...";
+        state.retry = null;
+        refreshFeedback(questionIndex);
 
         deepSeekClient.askQuestion(this, question, history, userQuestion, new DeepSeekClient.Callback<String>() {
             @Override
             public void onSuccess(String result) {
                 dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, result, null, null);
-                if (currentIndex == questionIndex) {
-                    appendAiAnswer("AI：" + result);
-                    aiStatusText.setText("");
-                    aiSendButton.setEnabled(true);
-                }
+                state.append("AI：" + result);
+                state.status = "";
+                state.asking = false;
+                refreshFeedback(questionIndex);
             }
 
             @Override
             public void onError(String message) {
                 String errorText = "AI 请求失败：" + message;
                 dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, errorText, null, null);
-                if (currentIndex == questionIndex) {
-                    appendAiAnswer(errorText);
-                    aiStatusText.setText(errorText);
-                    aiSendButton.setEnabled(true);
-                    aiRetryButton.setText("重新请求 AI");
-                    aiRetryButton.setVisibility(View.VISIBLE);
-                }
+                state.append(errorText);
+                state.status = errorText;
+                state.retry = "重新请求 AI";
+                state.asking = false;
+                refreshFeedback(questionIndex);
             }
         });
-    }
-
-    private void appendAiAnswer(String text) {
-        String oldText = aiAnswerText.getText().toString();
-        if (oldText.trim().isEmpty()) {
-            aiAnswerText.setText(text);
-        } else {
-            aiAnswerText.setText(oldText + "\n\n" + text);
-        }
-        aiAnswerText.setVisibility(View.VISIBLE);
     }
 
     private long ensurePracticeAiSession(int questionIndex) {

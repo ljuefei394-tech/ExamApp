@@ -1,57 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/paper_bg"
     android:orientation="vertical">
 
+    <!-- Top Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="16dp"
+        android:background="@drawable/bg_paper_top_bar"
         android:gravity="center_vertical"
-        android:elevation="2dp"
-        android:background="@android:color/white">
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp">
 
         <ImageView
             android:id="@+id/back_button"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="返回"
-            android:padding="4dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless" />
+            android:padding="6dp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/paper_text_primary" />
 
         <TextView
             android:id="@+id/title_text"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="选择错题"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginStart="8dp" />
+            android:textColor="@color/paper_text_primary"
+            android:textSize="@dimen/text_size_title"
+            android:textStyle="bold" />
 
     </LinearLayout>
 
+    <!-- Quick Selection Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/paper_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/padding_small"
-        android:paddingEnd="@dimen/padding_small">
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp">
 
         <include
             android:id="@+id/select_all_button"
             layout="@layout/item_mistake_quick_button"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp" />
 
         <HorizontalScrollView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:id="@+id/question_type_buttons"
@@ -63,6 +76,11 @@
 
     </LinearLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/paper_border" />
+
     <TextView
         android:id="@+id/empty_mistakes_text"
         android:layout_width="match_parent"
@@ -70,6 +88,8 @@
         android:layout_weight="1"
         android:gravity="center"
         android:text="@string/no_mistakes"
+        android:textColor="@color/paper_text_muted"
+        android:textSize="@dimen/text_size_large"
         android:visibility="gone" />
 
     <ScrollView
@@ -77,23 +97,39 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:padding="@dimen/padding_medium"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/mistake_selection_rows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_paper_card"
             android:orientation="vertical" />
 
     </ScrollView>
 
-    <Button
-        android:id="@+id/confirm_button"
+    <View
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_margin="16dp"
-        android:text="确认"
-        android:textSize="16sp"
-        android:elevation="4dp" />
+        android:layout_height="1dp"
+        android:background="@color/paper_border" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/paper_surface"
+        android:padding="@dimen/padding_medium">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/confirm_button"
+            style="@style/PaperPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height_large"
+            android:text="确认"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
 
 </LinearLayout>

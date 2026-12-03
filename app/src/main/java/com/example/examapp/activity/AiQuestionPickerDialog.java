@@ -1,9 +1,7 @@
 package com.example.examapp.activity;
 
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -14,6 +12,9 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -50,7 +51,7 @@ class AiQuestionPickerDialog extends Dialog {
     private final List<Question> results = new ArrayList<>();
 
     AiQuestionPickerDialog(Context context, DatabaseHelper dbHelper, OnQuestionSelected listener) {
-        super(context, android.R.style.Theme_Material_Light_NoActionBar);
+        super(context, R.style.Theme_ExamAPP);
         this.dbHelper = dbHelper;
         this.listener = listener;
     }
@@ -96,14 +97,23 @@ class AiQuestionPickerDialog extends Dialog {
 
         int[] labels = {R.string.all_types, R.string.single_choice, R.string.multi_choice,
                 R.string.true_false, R.string.question_type_fill_blank, R.string.question_type_essay};
+        float density = getContext().getResources().getDisplayMetrics().density;
         int spacing = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_small);
+        int padH = (int) (14 * density);
+        int padV = (int) (6 * density);
         for (int i = 0; i < labels.length; i++) {
             int type = i - 1;
             Button button = new Button(getContext());
+            ViewCompat.setBackgroundTintList(button, null);
             button.setText(labels[i]);
             button.setTextSize(13);
+            button.setAllCaps(false);
             button.setSingleLine(true);
-            button.setPadding(spacing, 0, spacing, 0);
+            button.setMinHeight(0);
+            button.setMinimumHeight((int) (36 * density));
+            button.setMinWidth(0);
+            button.setMinimumWidth(0);
+            button.setPadding(padH, padV, padH, padV);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             params.setMarginEnd(spacing);
@@ -122,12 +132,15 @@ class AiQuestionPickerDialog extends Dialog {
     }
 
     private void updateTypeButtons() {
+        int selectedColor = ContextCompat.getColor(getContext(), R.color.paper_on_primary);
+        int normalColor = ContextCompat.getColor(getContext(), R.color.paper_text_primary);
         for (int i = 0; i < typeFilterBar.getChildCount(); i++) {
             Button button = (Button) typeFilterBar.getChildAt(i);
             boolean selected = i == 0 ? selectedTypes.isEmpty() : selectedTypes.contains(i - 1);
             button.setSelected(selected);
+            ViewCompat.setBackgroundTintList(button, null);
             button.setBackgroundResource(selected ? R.drawable.tag_selected_bg : R.drawable.tag_normal_bg);
-            button.setTextColor(selected ? Color.WHITE : Color.BLACK);
+            button.setTextColor(selected ? selectedColor : normalColor);
         }
     }
 
@@ -205,7 +218,7 @@ class AiQuestionPickerDialog extends Dialog {
     }
 
     void preview(Question question) {
-        Dialog details = new Dialog(getContext(), android.R.style.Theme_Material_Light_NoActionBar);
+        Dialog details = new Dialog(getContext(), R.style.Theme_ExamAPP);
         detailDialog = details;
         details.setOnDismissListener(dialog -> {
             if (detailDialog == dialog) {

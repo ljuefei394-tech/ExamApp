@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.CompoundButtonCompat;
 
 import com.example.examapp.R;
 import com.example.examapp.database.DatabaseHelper;
@@ -59,6 +60,10 @@ public class MistakeSelectActivity extends AppCompatActivity {
         title.setText(practiceMode ? "选择要练习的错题" : "选择要删除的错题");
         Button confirmButton = findViewById(R.id.confirm_button);
         confirmButton.setText(practiceMode ? "开始重做" : "确认删除");
+        if (!practiceMode) {
+            confirmButton.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.paper_battle));
+            confirmButton.setTextColor(ContextCompat.getColor(this, R.color.paper_on_battle));
+        }
         confirmButton.setOnClickListener(v -> confirmSelection());
         findViewById(R.id.back_button).setOnClickListener(v -> finish());
 
@@ -142,6 +147,15 @@ public class MistakeSelectActivity extends AppCompatActivity {
             }
         }
 
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (14 * density);
+        int padV = (int) (12 * density);
+        int primaryTextColor = ContextCompat.getColor(this, R.color.paper_text_primary);
+        int secondaryTextColor = ContextCompat.getColor(this, R.color.paper_text_secondary);
+        int dividerColor = ContextCompat.getColor(this, R.color.paper_border);
+        android.content.res.ColorStateList tintList =
+                ContextCompat.getColorStateList(this, R.color.primary_color);
+
         for (MistakeRecord record : mistakeList) {
             Question question = record.getQuestion();
             int type = question.getQuestionType();
@@ -153,31 +167,36 @@ public class MistakeSelectActivity extends AppCompatActivity {
 
             LinearLayout itemLayout = new LinearLayout(this);
             itemLayout.setOrientation(LinearLayout.HORIZONTAL);
-            itemLayout.setPadding(16, 24, 16, 24);
-            itemLayout.setBackgroundResource(android.R.drawable.list_selector_background);
+            itemLayout.setPadding(padH, padV, padH, padV);
+            itemLayout.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
             CheckBox checkBox = new CheckBox(this);
             checkBox.setTag(record.getId());
             checkBox.setContentDescription(question.getQuestionText());
             checkBox.setChecked(savedSelection.contains(record.getId()));
+            CompoundButtonCompat.setButtonTintList(checkBox, tintList);
             checkBox.setOnClickListener(v -> updateQuickButtons());
             checkBoxes.put(record.getId(), checkBox);
             group.boxes.add(checkBox);
 
             LinearLayout textLayout = new LinearLayout(this);
             textLayout.setOrientation(LinearLayout.VERTICAL);
-            textLayout.setLayoutParams(new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+            textParams.setMarginStart((int) (6 * density));
+            textLayout.setLayoutParams(textParams);
 
             TextView questionText = new TextView(this);
             questionText.setText(question.getQuestionText());
+            questionText.setTextColor(primaryTextColor);
             questionText.setTextSize(14);
             questionText.setMaxLines(2);
 
             TextView infoText = new TextView(this);
             infoText.setText(getQuestionTypeString(type) + " | 做错" + record.getMistakeCount() + "次");
             infoText.setTextSize(12);
-            infoText.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray));
+            infoText.setTextColor(secondaryTextColor);
+            infoText.setPadding(0, (int) (4 * density), 0, 0);
 
             textLayout.addView(questionText);
             textLayout.addView(infoText);
@@ -186,7 +205,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
             mistakesContainer.addView(itemLayout);
 
             View divider = new View(this);
-            divider.setBackgroundColor(ContextCompat.getColor(this, android.R.color.darker_gray));
+            divider.setBackgroundColor(dividerColor);
             divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
             mistakesContainer.addView(divider);
         }

@@ -1,34 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:background="@color/paper_bg"
     android:gravity="center"
-    android:padding="32dp">
+    android:orientation="vertical"
+    android:padding="@dimen/padding_large">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="练习完成"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="48dp" />
-
-    <TextView
-        android:id="@+id/result_text"
+    <com.google.android.material.card.MaterialCardView
+        style="@style/PaperCard"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="答对：0题\n答错：0题\n正确率：0%"
-        android:textSize="20sp"
-        android:gravity="center"
-        android:lineSpacingExtra="8dp"
-        android:layout_marginBottom="48dp" />
+        android:layout_height="wrap_content">
 
-    <Button
-        android:id="@+id/back_home_button"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="返回首页"
-        android:textSize="16sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/padding_xlarge">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_paper_pill_success">
+
+                <ImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="@color/paper_success" />
+
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="练习完成"
+                android:textColor="@color/paper_text_primary"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="28dp"
+                android:background="@drawable/bg_paper_card_soft"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/result_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:lineSpacingExtra="10dp"
+                    android:text="答对：0题\n答错：0题\n正确率：0%"
+                    android:textColor="@color/paper_text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/back_home_button"
+                style="@style/PaperPrimaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height_large"
+                android:text="返回首页"
+                android:textSize="@dimen/text_size_large"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

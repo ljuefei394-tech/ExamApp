@@ -5,11 +5,14 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.example.examapp.R;
 import com.example.examapp.model.Tag;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,8 +60,6 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
         notifyDataSetChanged();
     }
 
-
-
     public void setShowTopIndicator(boolean show) {
         showTopIndicator = show;
         notifyDataSetChanged();
@@ -83,27 +84,26 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
             holder.questionCountText.setText(tag.getQuestionCount() + "题");
         }
 
-        // 设置选中状态背景
         boolean isSelected = selectedTags.contains(tag);
 
         if (isSelected) {
             holder.itemView.setBackgroundResource(R.drawable.tag_selected_bg);
-            holder.tagNameText.setTextColor(ContextCompat.getColor(context, android.R.color.white));
+            int selectedTextColor = ContextCompat.getColor(context, R.color.paper_on_primary);
+            holder.tagNameText.setTextColor(selectedTextColor);
             if (holder.questionCountText.getVisibility() == View.VISIBLE) {
-                holder.questionCountText.setTextColor(ContextCompat.getColor(context, android.R.color.white));
+                holder.questionCountText.setTextColor(selectedTextColor);
             }
         } else if (showTopIndicator && (tag.isTop() || "全部".equals(tag.getTagName()))) {
-            // 只在题库页面显示置顶标签的橙色背景，"全部"标签也使用橙色背景
             holder.itemView.setBackgroundResource(R.drawable.tag_top_bg);
-            holder.tagNameText.setTextColor(ContextCompat.getColor(context, android.R.color.white));
+            holder.tagNameText.setTextColor(ContextCompat.getColor(context, R.color.paper_warning));
             if (holder.questionCountText.getVisibility() == View.VISIBLE) {
-                holder.questionCountText.setTextColor(ContextCompat.getColor(context, android.R.color.white));
+                holder.questionCountText.setTextColor(ContextCompat.getColor(context, R.color.paper_text_secondary));
             }
         } else {
             holder.itemView.setBackgroundResource(R.drawable.tag_normal_bg);
-            holder.tagNameText.setTextColor(ContextCompat.getColor(context, android.R.color.black));
+            holder.tagNameText.setTextColor(ContextCompat.getColor(context, R.color.paper_text_primary));
             if (holder.questionCountText.getVisibility() == View.VISIBLE) {
-                holder.questionCountText.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray));
+                holder.questionCountText.setTextColor(ContextCompat.getColor(context, R.color.paper_text_secondary));
             }
         }
 

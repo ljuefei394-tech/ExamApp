@@ -4,7 +4,6 @@ import static com.example.examapp.battle.GoEasyConfig.appkey;
 import static com.example.examapp.battle.GoEasyConfig.host;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -26,9 +25,17 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.CompoundButtonCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.examapp.R;
+import com.example.examapp.adapter.TagAdapter;
+import com.example.examapp.model.Tag;
+import com.example.examapp.utils.QuestionCountFields;
 import com.example.examapp.database.DatabaseHelper;
 import com.example.examapp.model.Question;
 import com.example.examapp.model.User;
@@ -38,6 +45,7 @@ import org.json.JSONArray;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
@@ -71,6 +79,10 @@ public class BattleActivity extends AppCompatActivity {
     // 题型选择
     private LinearLayout layoutTypeSelect, layoutQuestionCount;
     private CheckBox cbTypeSingle, cbTypeMulti, cbTypeJudge;
+    private View layoutTags, leaveRoomButton;
+    private QuestionCountFields countFields;
+    private final List<Tag> selectedTags = new ArrayList<>();
+    private TagAdapter tagAdapter;
 
     // 游戏UI
     private TextView tvQuestion, tvQuestionType, tvScore, tvTimer, tvOpponentScore;
@@ -108,6 +120,11 @@ public class BattleActivity extends AppCompatActivity {
     private final java.util.Set<Integer> receipts = new java.util.HashSet<>();
     private MessageProtocol.AnswerData hostReceipt, guestReceipt;
     private boolean goEasyConnected = false;
+    private boolean peerReady;
+    private int roundNumber;
+    private AlertDialog gameOverDialog, historyDialog;
+    private Runnable retrySettlement;
+    private boolean awaitingSettlement;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -146,6 +163,11 @@ public class BattleActivity extends AppCompatActivity {
         cbTypeSingle = findViewById(R.id.cb_type_single);
         cbTypeMulti = findViewById(R.id.cb_type_multi);
         cbTypeJudge = findViewById(R.id.cb_type_judge);
+        layoutTags = findViewById(R.id.layout_battle_tags);
+        leaveRoomButton = findViewById(R.id.btn_leave_room);
+        leaveRoomButton.setOnClickListener(v -> backToLobby());
+        countFields = new QuestionCountFields(this, etQuestionCount, "按总题数随机抽取，最多 20 道",
+                cbTypeSingle, cbTypeMulti, cbTypeJudge);
 
         if (tvMessages != null) {
             tvMessages.setMovementMethod(new ScrollingMovementMethod());
@@ -156,6 +178,15 @@ public class BattleActivity extends AppCompatActivity {
         btnStartGame.setOnClickListener(v -> startGame());
         btnSubmit.setOnClickListener(v -> submitAnswer());
         btnViewHistory.setOnClickListener(v -> showHistory());
+
+        View backBtn = findViewById(R.id.battle_back_button);
+        if (backBtn != null) {
+            backBtn.setOnClickListener(v -> onBackPressed());
+        }
+        View gameBackBtn = findViewById(R.id.battle_game_back_button);
+        if (gameBackBtn != null) {
+            gameBackBtn.setOnClickListener(v -> onBackPressed());
+        }
     }
 
     private void checkUserLogin() {
@@ -288,6 +319,7 @@ public class BattleActivity extends AppCompatActivity {
     private void send(MessageProtocol.MessageType type, Object data, String target) {
         MessageProtocol.GameMessage message = new MessageProtocol.GameMessage(type, currentRoomId, session, data);
         message.setTarget(target);
+        if (type.usesRound()) message.setRoundNumber(roundNumber);
         publishMessage("quiz_room_" + currentRoomId, message.toJson());
     }
 
@@ -304,7 +336,7 @@ public class BattleActivity extends AppCompatActivity {
                 } else {
                     peer = sender;
                     peerName = (String) message.getData();
-                    if (!btnStartGame.isEnabled() && !gameInProgress) {
+                    if (!peerReady) {
                         roomHandler.removeCallbacksAndMessages(null);
                         roomHandler.postDelayed(() -> {
                             send(MessageProtocol.MessageType.LEAVE_ROOM, "", peer);
@@ -330,22 +362,48 @@ public class BattleActivity extends AppCompatActivity {
                 return;
             }
             if (!sender.equals(peer)) return;
-            switch (message.getType()) {
+            MessageProtocol.MessageType type = message.getType();
+            if (type == null || (type.usesRound() && type != MessageProtocol.MessageType.START_GAME
+                    && !message.isForRound(roundNumber))) return;
+            switch (type) {
                 case PLAYER_READY:
-                    if (isHost && !gameInProgress) {
+                    if (isHost && !peerReady) {
+                        peerReady = true;
                         roomHandler.removeCallbacksAndMessages(null);
                         btnStartGame.setEnabled(true);
                         updateStatus(peerName + " 已加入，可以开始");
                     }
                     break;
                 case LEAVE_ROOM:
-                    if (gameInProgress || battleRecordId == 0) leaveWithStatus("对方已退出房间");
+                    if (isHost) {
+                        boolean interrupted = gameInProgress;
+                        peer = peerName = null;
+                        peerReady = false;
+                        resetRound();
+                        if (interrupted) showRoomUI();
+                        updateStatus(interrupted ? "对方已退出，本局未结算" : "等待玩家加入，房间号 " + currentRoomId);
+                    } else {
+                        peer = null;
+                        leaveWithStatus("房主已退出房间");
+                    }
                     break;
                 case START_GAME: if (!isHost) handleGameStarted(message); break;
                 case NEXT_QUESTION: if (!isHost && gameInProgress) handleNextQuestion(message); break;
                 case SUBMIT_ANSWER: if (isHost && gameInProgress) handleOpponentAnswer(message); break;
-                case ANSWER_RESULT: if (!isHost && gameInProgress) handleAnswerResult(message); break;
-                case GAME_OVER: if (!isHost && gameInProgress) handleGameOver(message); break;
+                case ANSWER_RESULT:
+                    if (!isHost && battleRecordId > 0) handleAnswerResult(message);
+                    break;
+                case GAME_OVER:
+                    if (!isHost && gameInProgress) handleGameOver(message);
+                    else if (!isHost && battleRecordId > 0) send(MessageProtocol.MessageType.GAME_OVER_ACK, null, peer);
+                    break;
+                case GAME_OVER_ACK:
+                    if (isHost && awaitingSettlement) {
+                        stopSettlementRetry();
+                        btnStartGame.setEnabled(true);
+                        updateStatus("房间 " + currentRoomId + "，可以开始下一局");
+                    }
+                    break;
                 default: break;
             }
 
@@ -362,9 +420,11 @@ public class BattleActivity extends AppCompatActivity {
 
         if (!enterRoom(true, generateShortRoomId())) return;
 
+        setupBattleTags();
         // 房主显示题型选择和题目数量设置
         layoutTypeSelect.setVisibility(View.VISIBLE);
         layoutQuestionCount.setVisibility(View.VISIBLE);
+        layoutTags.setVisibility(View.VISIBLE);
 
         appendMessage("等待其他玩家加入...");
 
@@ -409,10 +469,39 @@ public class BattleActivity extends AppCompatActivity {
         isHost = hostRole;
         btnCreateRoom.setEnabled(false);
         btnJoinRoom.setEnabled(false);
+        leaveRoomButton.setVisibility(View.VISIBLE);
         updateStatus("正在连接房间 " + roomId);
         if (!isHost) roomHandler.postDelayed(() -> leaveWithStatus("房主未响应，请核对房间号"), 15000);
         subscribeToRoomChannel(roomId);
         return true;
+    }
+
+    private void setupBattleTags() {
+        List<Tag> tags = dbHelper.getSelectableTags();
+        String initial = getIntent().getStringExtra("selected_tags");
+        List<String> preselected = initial == null ? Collections.emptyList()
+                : java.util.Arrays.asList(initial.split(","));
+        selectedTags.clear();
+        for (Tag tag : tags) {
+            if (preselected.contains(String.valueOf(tag.getId()))) selectedTags.add(tag);
+        }
+
+        RecyclerView list = findViewById(R.id.battle_tags);
+        list.setLayoutManager(new GridLayoutManager(this, 3));
+        tagAdapter = new TagAdapter(this, tags, true, tag -> {
+            if (!selectedTags.remove(tag)) selectedTags.add(tag);
+            tagAdapter.setSelectedTags(selectedTags);
+            countFields.setAvailable(dbHelper.getQuestionCountsByType(selectedTagFilter()));
+        });
+        tagAdapter.setSelectedTags(selectedTags);
+        list.setAdapter(tagAdapter);
+        countFields.setAvailable(dbHelper.getQuestionCountsByType(selectedTagFilter()));
+    }
+
+    private String selectedTagFilter() {
+        List<String> ids = new ArrayList<>();
+        for (Tag tag : selectedTags) ids.add(String.valueOf(tag.getId()));
+        return android.text.TextUtils.join(",", ids);
     }
 
     /**
@@ -456,7 +545,7 @@ public class BattleActivity extends AppCompatActivity {
         }
     }
     private void startGame() {
-        if (!isHost || gameInProgress || peer == null) {
+        if (!isHost || gameInProgress || peer == null || !peerReady || awaitingSettlement) {
             Toast.makeText(this, "只有房主可以开始游戏", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -467,8 +556,29 @@ public class BattleActivity extends AppCompatActivity {
             return;
         }
 
-        int questionCount = getQuestionCount();
-        loadQuestions(typeFilter, questionCount);
+        int[] typeCounts;
+        String tags = selectedTagFilter();
+        countFields.setAvailable(dbHelper.getQuestionCountsByType(tags));
+        try {
+            typeCounts = countFields.validatedCounts(20);
+        } catch (IllegalArgumentException ex) {
+            Toast.makeText(this, ex.getMessage(), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        questionList.clear();
+        if (typeCounts == null) {
+            loadQuestions(typeFilter, getQuestionCount(), tags);
+        } else {
+            for (int type = 0; type < typeCounts.length; type++) {
+                if (typeCounts[type] > 0) loadQuestions(String.valueOf(type), typeCounts[type], tags);
+            }
+            if (questionList.size() != QuestionCountFields.sum(typeCounts)) {
+                Toast.makeText(this, "可用题目已变化，请重新设置题数", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Collections.shuffle(questionList);
+        }
+        resetRound();
 
         if (questionList.isEmpty()) {
             Toast.makeText(this, "没有可用题目，请添加题目后再试", Toast.LENGTH_SHORT).show();
@@ -489,6 +599,13 @@ public class BattleActivity extends AppCompatActivity {
                 questionList.size()
         );
 
+        if (battleRecordId <= 0) {
+            Toast.makeText(this, "无法保存对战记录，请重试", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        roundNumber++;
+        btnStartGame.setEnabled(false);
+
         MessageProtocol.StartGameData startGameData = new MessageProtocol.StartGameData();
         startGameData.firstQuestion = questionData(0);
 
@@ -498,16 +615,12 @@ public class BattleActivity extends AppCompatActivity {
         send(MessageProtocol.MessageType.START_GAME, startGameData, peer);
         gameInProgress = true;
         currentQuestionIndex = 0;
-        myScore = new ScoringEngine.PlayerScore();
-        opponentScore = new ScoringEngine.PlayerScore();
-        hasAnsweredCurrentQuestion = false;
-
         showGameUI();
         sendNextQuestion();
     }
 
     private void handleGameStarted(MessageProtocol.GameMessage message) {
-        if (gameInProgress || battleRecordId != 0) {
+        if (gameInProgress || message.getRoundNumber() <= roundNumber) {
             return;
         }
 
@@ -518,14 +631,18 @@ public class BattleActivity extends AppCompatActivity {
         if (totalQuestions < 1 || totalQuestions > 20 || startGameData.getQuestionIds() == null
                 || startGameData.getQuestionIds().size() != totalQuestions || startGameData.firstQuestion == null
                 || startGameData.firstQuestion.getQuestionIndex() != 0) return;
+        resetRound();
+        roundNumber = message.getRoundNumber();
         selectedQuestionIds = startGameData.getQuestionIds();
         battleRecordId = dbHelper.insertBattleRecord(currentRoomId, REMOTE_SEAT, currentUser.getId(),
                 peerName, currentUser.getUsername(), totalQuestions);
-        questionList = new ArrayList<>(java.util.Collections.nCopies(totalQuestions, null));
+        if (battleRecordId <= 0) {
+            leaveWithStatus("无法保存对战记录");
+            return;
+        }
+        questionList = new ArrayList<>(Collections.nCopies(totalQuestions, null));
         gameInProgress = true;
         currentQuestionIndex = -1;
-        myScore = new ScoringEngine.PlayerScore();
-        opponentScore = new ScoringEngine.PlayerScore();
         showGameUI();
         receiveQuestion(startGameData.firstQuestion);
     }
@@ -533,17 +650,9 @@ public class BattleActivity extends AppCompatActivity {
     /**
      * 从数据库加载题目（房主用），按选定题型过滤
      */
-    private void loadQuestions(String typeFilter, int count) {
-        questionList.clear();
-        Cursor cursor = dbHelper.getRandomQuestions(count, typeFilter, getIntent().getStringExtra("selected_tags"));
-        if (cursor != null) {
-            while (cursor.moveToNext()) {
-                Question q = buildQuestionFromCursor(cursor);
-                if (q != null) {
-                    questionList.add(q);
-                }
-            }
-            cursor.close();
+    private void loadQuestions(String typeFilter, int count, String tags) {
+        try (Cursor cursor = dbHelper.getRandomQuestions(count, typeFilter, tags)) {
+            while (cursor.moveToNext()) questionList.add(buildQuestionFromCursor(cursor));
         }
     }
 
@@ -671,16 +780,16 @@ public class BattleActivity extends AppCompatActivity {
         String typeStr;
         switch (question.getQuestionType()) {
             case Constants.TYPE_SINGLE_CHOICE:
-                typeStr = "【单选题】";
+                typeStr = "单选题";
                 break;
             case Constants.TYPE_MULTI_CHOICE:
-                typeStr = "【多选题】";
+                typeStr = "多选题";
                 break;
             case Constants.TYPE_TRUE_FALSE:
-                typeStr = "【判断题】";
+                typeStr = "判断题";
                 break;
             default:
-                typeStr = "【题目】";
+                typeStr = "题目";
         }
         tvQuestionType.setText(typeStr);
 
@@ -694,16 +803,29 @@ public class BattleActivity extends AppCompatActivity {
             return;
         }
 
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (14 * density);
+        int padV = (int) (14 * density);
+        int marginB = (int) (10 * density);
+        int optionTextColor = ContextCompat.getColor(this, R.color.paper_text_primary);
+        android.content.res.ColorStateList tintList =
+                ContextCompat.getColorStateList(this, R.color.primary_color);
+
         if (question.getQuestionType() == Constants.TYPE_MULTI_CHOICE) {
             // 多选题 -> 使用CheckBox
             for (int i = 0; i < options.size(); i++) {
                 CheckBox checkBox = new CheckBox(this);
                 checkBox.setText(options.get(i));
-                checkBox.setTextSize(16);
-                checkBox.setPadding(40, 10, 10, 10);
-                checkBox.setLayoutParams(new LinearLayout.LayoutParams(
+                checkBox.setTextSize(15);
+                checkBox.setTextColor(optionTextColor);
+                checkBox.setBackgroundResource(R.drawable.bg_paper_option_selector);
+                CompoundButtonCompat.setButtonTintList(checkBox, tintList);
+                checkBox.setPadding(padH, padV, padH, padV);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT));
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                params.setMargins(0, 0, 0, marginB);
+                checkBox.setLayoutParams(params);
                 optionsContainer.addView(checkBox);
                 currentOptionViews.add(checkBox);
             }
@@ -718,14 +840,17 @@ public class BattleActivity extends AppCompatActivity {
             for (int i = 0; i < options.size(); i++) {
                 RadioButton radioButton = new RadioButton(this);
                 radioButton.setText(options.get(i));
-                radioButton.setTextSize(16);
-                radioButton.setPadding(40, 10, 10, 10);
+                radioButton.setTextSize(15);
+                radioButton.setTextColor(optionTextColor);
+                radioButton.setBackgroundResource(R.drawable.bg_paper_option_selector);
+                CompoundButtonCompat.setButtonTintList(radioButton, tintList);
+                radioButton.setPadding(padH, padV, padH, padV);
                 radioButton.setId(View.generateViewId());
 
                 RadioGroup.LayoutParams params = new RadioGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT);
-                params.setMargins(0, 0, 0, 5);
+                params.setMargins(0, 0, 0, marginB);
                 radioGroup.addView(radioButton, params);
                 currentOptionViews.add(radioButton);
             }
@@ -1083,9 +1208,34 @@ public class BattleActivity extends AppCompatActivity {
         gameOverData.setPlayer1Score(player1ScoreData);
         gameOverData.setPlayer2Score(player2ScoreData);
 
-        send(MessageProtocol.MessageType.GAME_OVER, gameOverData, peer);
+        awaitSettlement(gameOverData);
 
         showGameOverDialogWithScoreData(winner, player1ScoreData, player2ScoreData, true);
+    }
+
+    private void awaitSettlement(MessageProtocol.GameOverData result) {
+        awaitingSettlement = true;
+        int completedRound = roundNumber;
+        updateStatus("等待对方确认第 " + completedRound + " 局结算");
+        retrySettlement = new Runnable() {
+            private int attempts;
+
+            @Override public void run() {
+                if (!awaitingSettlement || roundNumber != completedRound || peer == null) return;
+                send(MessageProtocol.MessageType.GAME_OVER, result, peer);
+                if (++attempts < 6) roomHandler.postDelayed(this, 3000);
+                else updateStatus("对方结算确认超时，可退出房间");
+            }
+        };
+        retrySettlement.run();
+    }
+
+    private void stopSettlementRetry() {
+        awaitingSettlement = false;
+        if (retrySettlement != null) {
+            roomHandler.removeCallbacks(retrySettlement);
+            retrySettlement = null;
+        }
     }
 
     private void handleGameOver(MessageProtocol.GameMessage message) {
@@ -1094,9 +1244,6 @@ public class BattleActivity extends AppCompatActivity {
         String winner = result.getWinner();
         if (!"player1".equals(winner) && !"player2".equals(winner) && !"draw".equals(winner)) return;
 
-        gameInProgress = false;
-        roomHandler.removeCallbacksAndMessages(null);
-        timerHandler.removeCallbacksAndMessages(null);
         applyReceipt(result.hostReceipt);
         applyReceipt(result.guestReceipt);
         MessageProtocol.ScoreData hostScore = result.getPlayer1Score();
@@ -1104,6 +1251,10 @@ public class BattleActivity extends AppCompatActivity {
         int winnerId = winner.equals("draw") ? 0 : winner.equals("player1") ? REMOTE_SEAT : currentUser.getId();
         dbHelper.updateBattleResult(battleRecordId, winnerId, hostScore.getCurrentScore(), guestScore.getCurrentScore(),
                 hostScore.getAccuracy(), guestScore.getAccuracy(), hostScore.getPlayerName(), guestScore.getPlayerName());
+        gameInProgress = false;
+        roomHandler.removeCallbacksAndMessages(null);
+        timerHandler.removeCallbacksAndMessages(null);
+        send(MessageProtocol.MessageType.GAME_OVER_ACK, null, peer);
         showGameOverDialogWithScoreData(winner, hostScore, guestScore, false);
     }
 
@@ -1150,16 +1301,30 @@ public class BattleActivity extends AppCompatActivity {
                     .append("/").append(player2.getTotalAnswered());
         }
 
-        new AlertDialog.Builder(this)
+        gameOverDialog = new AlertDialog.Builder(this)
                 .setTitle("游戏结束")
                 .setMessage(message.toString())
                 .setCancelable(false)
-                .setPositiveButton("查看历史", (dialog, which) -> { backToLobby(); showHistory(); })
-                .setNegativeButton("返回大厅", (dialog, which) -> backToLobby())
+                .setPositiveButton("返回房间", (dialog, which) -> showRoomUI())
+                .setNeutralButton("查看历史", (dialog, which) -> { showRoomUI(); showHistory(); })
+                .setNegativeButton("退出房间", (dialog, which) -> backToLobby())
                 .show();
     }
 
+    private void showRoomUI() {
+        layoutGame.setVisibility(View.GONE);
+        layoutLobby.setVisibility(View.VISIBLE);
+        btnStartGame.setText(roundNumber > 0 ? "开始下一局" : "开始游戏");
+    }
+
+    private void dismissRoundDialogs() {
+        if (gameOverDialog != null) gameOverDialog.dismiss();
+        if (historyDialog != null) historyDialog.dismiss();
+        gameOverDialog = historyDialog = null;
+    }
+
     private void showGameUI() {
+        dismissRoundDialogs();
         runOnUiThread(() -> {
             layoutLobby.setVisibility(View.GONE);
             layoutGame.setVisibility(View.VISIBLE);
@@ -1173,18 +1338,30 @@ public class BattleActivity extends AppCompatActivity {
 
     private void releaseRoom() {
         if (currentRoomId != null) {
-            if (peer != null && (gameInProgress || battleRecordId == 0))
+            if (peer != null)
                 send(MessageProtocol.MessageType.LEAVE_ROOM, "", peer);
             GPubSub.unsubscribe("quiz_room_" + currentRoomId, transportListener);
         }
         session = peer = peerName = currentRoomId = null;
+        peerReady = isHost = false;
+        roundNumber = 0;
+        resetRound();
+        dismissRoundDialogs();
+    }
+
+    private void resetRound() {
+        stopSettlementRetry();
         timerHandler.removeCallbacksAndMessages(null);
         roomHandler.removeCallbacksAndMessages(null);
         autoNextHandler.removeCallbacksAndMessages(null);
+        myScore = new ScoringEngine.PlayerScore();
         opponentScore = new ScoringEngine.PlayerScore();
         receipts.clear();
+        hostReceipt = guestReceipt = null;
+        hasAnsweredCurrentQuestion = opponentAnsweredCurrent = false;
         battleRecordId = 0;
-        gameInProgress = isHost = false;
+        gameInProgress = false;
+        btnStartGame.setEnabled(isHost && peerReady);
     }
 
     @Override public void onBackPressed() {
@@ -1199,6 +1376,9 @@ public class BattleActivity extends AppCompatActivity {
         btnStartGame.setVisibility(View.GONE);
         layoutTypeSelect.setVisibility(View.GONE);
         layoutQuestionCount.setVisibility(View.GONE);
+        layoutTags.setVisibility(View.GONE);
+        leaveRoomButton.setVisibility(View.GONE);
+        btnStartGame.setText("开始游戏");
         runOnUiThread(() -> {
             layoutLobby.setVisibility(View.VISIBLE);
             layoutGame.setVisibility(View.GONE);
@@ -1267,7 +1447,7 @@ public class BattleActivity extends AppCompatActivity {
 
         if (cursor != null) cursor.close();
 
-        new AlertDialog.Builder(this)
+        historyDialog = new AlertDialog.Builder(this)
                 .setTitle("对战历史")
                 .setMessage(history.toString())
                 .setPositiveButton("关闭", null)

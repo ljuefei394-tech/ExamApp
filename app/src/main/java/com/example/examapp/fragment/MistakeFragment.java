@@ -38,6 +38,7 @@ public class MistakeFragment extends Fragment {
     private Button practiceMistakeButton;
     private Button deleteMistakeButton;
     private TextView emptyText;
+    private TextView mistakeSummaryBadge;
 
     private MistakeAdapter mistakeAdapter;
     private TagAdapter tagAdapter;
@@ -92,6 +93,7 @@ public class MistakeFragment extends Fragment {
         practiceMistakeButton = view.findViewById(R.id.practice_mistake_button);
         deleteMistakeButton = view.findViewById(R.id.delete_mistake_button);
         emptyText = view.findViewById(R.id.empty_text);
+        mistakeSummaryBadge = view.findViewById(R.id.mistake_summary_badge);
     }
 
     private void initData() {
@@ -273,6 +275,9 @@ public class MistakeFragment extends Fragment {
 
         if (mistakeAdapter != null) {
             mistakeAdapter.notifyDataSetChanged();
+        }
+        if (mistakeSummaryBadge != null) {
+            mistakeSummaryBadge.setText("共 " + mistakeList.size() + " 道待复习");
         }
 
         if (mistakeList.isEmpty()) {

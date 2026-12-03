@@ -6,20 +6,20 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.example.examapp.R;
+import com.example.examapp.database.DatabaseHelper;
+import com.example.examapp.utils.QuestionCountFields;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PracticeSettingActivity extends AppCompatActivity {
 
     private EditText questionCountInput;
-    private LinearLayout questionTypeContainer;
     private CheckBox typeSingle, typeMulti, typeJudge, typeFill, typeEssay;
-    private android.widget.RadioGroup orderGroup;
     private Button enterButton;
+    private QuestionCountFields countFields;
     private ImageView backButton;
 
     private int totalCount;
@@ -37,46 +37,58 @@ public class PracticeSettingActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("manual_question_count", countFields.getManualTotal());
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle state) {
+        super.onRestoreInstanceState(state);
+        String manualTotal = state.getString("manual_question_count");
+        if (manualTotal != null) countFields.restoreManualTotal(manualTotal);
+    }
+
     private void initViews() {
         questionCountInput = findViewById(R.id.question_count_input);
-        questionTypeContainer = findViewById(R.id.question_type_container);
         typeSingle = findViewById(R.id.type_single);
         typeMulti = findViewById(R.id.type_multi);
         typeJudge = findViewById(R.id.type_judge);
         typeFill = findViewById(R.id.type_fill);
         typeEssay = findViewById(R.id.type_essay);
-        orderGroup = findViewById(R.id.order_group);
         enterButton = findViewById(R.id.enter_button);
         backButton = findViewById(R.id.back_button);
 
         questionCountInput.setText(String.valueOf(Math.min(10, totalCount)));
         
-        // 默认全选所有题型
-        typeSingle.setChecked(true);
-        typeMulti.setChecked(true);
-        typeJudge.setChecked(true);
-        typeFill.setChecked(true);
-        typeEssay.setChecked(true);
-        
+        countFields = new QuestionCountFields(this, questionCountInput, "按总题数抽取所选题型",
+                typeSingle, typeMulti, typeJudge, typeFill, typeEssay);
+        try (DatabaseHelper dbHelper = new DatabaseHelper(this)) {
+            countFields.setAvailable(dbHelper.getQuestionCountsByType(selectedTags));
+        }
+
         // 设置返回按钮点击事件
         backButton.setOnClickListener(v -> finish());
     }
 
     private void setupListeners() {
         enterButton.setOnClickListener(v -> {
-            String countStr = questionCountInput.getText().toString();
-            if (countStr.isEmpty()) {
-                Toast.makeText(this, "请输入练习题目数量", Toast.LENGTH_SHORT).show();
+            int[] typeCounts;
+            int count;
+            try {
+                typeCounts = countFields.validatedCounts(Integer.MAX_VALUE);
+                count = typeCounts == null ? Integer.parseInt(questionCountInput.getText().toString().trim())
+                        : (int) QuestionCountFields.sum(typeCounts);
+            } catch (NumberFormatException ex) {
+                Toast.makeText(this, "请输入有效的练习题目数量", Toast.LENGTH_SHORT).show();
+                return;
+            } catch (IllegalArgumentException ex) {
+                Toast.makeText(this, ex.getMessage(), Toast.LENGTH_SHORT).show();
                 return;
             }
-
-            int count = Integer.parseInt(countStr);
-            if (count <= 0) {
-                Toast.makeText(this, "题目数量必须大于0", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (count > totalCount) {
-                Toast.makeText(this, "题目数量不能超过" + totalCount, Toast.LENGTH_SHORT).show();
+            if (count <= 0 || (typeCounts == null && count > totalCount)) {
+                Toast.makeText(this, "请输入 1 到 " + totalCount + " 之间的题目数量", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -90,6 +102,7 @@ public class PracticeSettingActivity extends AppCompatActivity {
 
             Intent intent = new Intent(this, PracticeActivity.class);
             intent.putExtra("question_count", count);
+            if (typeCounts != null) intent.putExtra("type_counts", typeCounts);
             
             // 将选中的题型转换为字符串传递
             StringBuilder typesStr = new StringBuilder();

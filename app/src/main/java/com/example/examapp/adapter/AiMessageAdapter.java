@@ -5,12 +5,14 @@ import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.examapp.R;
@@ -41,8 +43,29 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
     public void onBindViewHolder(ViewHolder holder, int position) {
         AiMessage message = messageList.get(position);
         boolean user = AiMessage.ROLE_USER.equals(message.getRole());
-        holder.roleText.setText(user ? "我" : "AI");
+        holder.roleText.setText(user ? "我" : "AI 助教");
         holder.contentText.setText(message.getContent());
+
+        float density = context.getResources().getDisplayMetrics().density;
+        LinearLayout.LayoutParams bubbleParams =
+                (LinearLayout.LayoutParams) holder.bubbleContainer.getLayoutParams();
+        if (user) {
+            holder.rootContainer.setGravity(Gravity.END);
+            holder.bubbleContainer.setBackgroundResource(R.drawable.bg_paper_bubble_user);
+            int onPrimary = ContextCompat.getColor(context, R.color.paper_on_primary);
+            holder.roleText.setTextColor(onPrimary);
+            holder.contentText.setTextColor(onPrimary);
+            bubbleParams.setMarginStart((int) (44 * density));
+            bubbleParams.setMarginEnd(0);
+        } else {
+            holder.rootContainer.setGravity(Gravity.START);
+            holder.bubbleContainer.setBackgroundResource(R.drawable.bg_paper_bubble_ai);
+            holder.roleText.setTextColor(ContextCompat.getColor(context, R.color.paper_ai));
+            holder.contentText.setTextColor(ContextCompat.getColor(context, R.color.paper_text_primary));
+            bubbleParams.setMarginStart(0);
+            bubbleParams.setMarginEnd((int) (32 * density));
+        }
+        holder.bubbleContainer.setLayoutParams(bubbleParams);
 
         List<String> references = message.getQuestionReferences();
         holder.referencesLayout.removeAllViews();
@@ -75,6 +98,8 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
+        LinearLayout rootContainer;
+        LinearLayout bubbleContainer;
         TextView roleText;
         TextView scoreText;
         TextView contentText;
@@ -82,6 +107,8 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
 
         ViewHolder(View itemView) {
             super(itemView);
+            rootContainer = itemView.findViewById(R.id.message_root_container);
+            bubbleContainer = itemView.findViewById(R.id.message_bubble_container);
             roleText = itemView.findViewById(R.id.role_text);
             scoreText = itemView.findViewById(R.id.score_text);
             contentText = itemView.findViewById(R.id.content_text);

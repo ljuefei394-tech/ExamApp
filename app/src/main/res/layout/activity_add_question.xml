@@ -3,34 +3,67 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F5F5F5">
+    android:background="@color/paper_bg"
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/page_title"
-        style="@style/TitleStyle"
-        android:text="添加题目"
-        android:background="@android:color/white"
-        android:elevation="2dp" />
+    <!-- Top Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_paper_top_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp">
+
+        <ImageView
+            android:id="@+id/back_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="返回"
+            android:padding="6dp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/paper_text_primary" />
+
+        <TextView
+            android:id="@+id/page_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="添加题目"
+            android:textColor="@color/paper_text_primary"
+            android:textSize="@dimen/text_size_title"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:visibility="invisible" />
+
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:padding="@dimen/padding_medium">
+        android:padding="@dimen/padding_medium"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -51,14 +84,13 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -81,56 +113,65 @@
                             android:id="@+id/type_single"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="单选题"
                             android:checked="true"
+                            android:padding="@dimen/padding_small"
+                            android:text="单选题"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_medium"
-                            android:padding="@dimen/padding_small" />
+                            app:buttonTint="@color/primary_color" />
 
                         <RadioButton
                             android:id="@+id/type_multi"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:padding="@dimen/padding_small"
                             android:text="多选题"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_medium"
-                            android:padding="@dimen/padding_small" />
+                            app:buttonTint="@color/primary_color" />
 
                         <RadioButton
                             android:id="@+id/type_judge"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:padding="@dimen/padding_small"
                             android:text="判断题"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_medium"
-                            android:padding="@dimen/padding_small" />
+                            app:buttonTint="@color/primary_color" />
 
                         <RadioButton
                             android:id="@+id/type_fill"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:padding="@dimen/padding_small"
                             android:text="填空题"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_medium"
-                            android:padding="@dimen/padding_small" />
+                            app:buttonTint="@color/primary_color" />
 
                         <RadioButton
                             android:id="@+id/type_essay"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:padding="@dimen/padding_small"
                             android:text="问答题"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_medium"
-                            android:padding="@dimen/padding_small" />
+                            app:buttonTint="@color/primary_color" />
 
                     </RadioGroup>
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/options_section"
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -149,25 +190,28 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/add_option_button"
+                        style="@style/PaperTonalButton"
                         android:layout_width="wrap_content"
-                        android:layout_height="@dimen/button_height"
-                        android:text="+ 添加选项"
+                        android:layout_height="40dp"
+                        android:layout_gravity="end"
                         android:layout_marginTop="@dimen/spacing_small"
-                        android:layout_gravity="end" />
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="+ 添加选项"
+                        android:textSize="13sp" />
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/fill_section"
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -188,15 +232,14 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/essay_section"
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -218,15 +261,14 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/normal_answer_section"
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -246,15 +288,14 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/judge_section"
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -278,33 +319,42 @@
                             android:id="@+id/judge_true"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
                             android:layout_weight="1"
-                            android:text="正确"
+                            android:background="@drawable/bg_paper_option_selector"
                             android:checked="true"
+                            android:gravity="center"
+                            android:padding="12dp"
+                            android:text="正确"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_large"
-                            android:padding="@dimen/padding_medium" />
+                            app:buttonTint="@color/primary_color" />
 
                         <RadioButton
                             android:id="@+id/judge_false"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_paper_option_selector"
+                            android:gravity="center"
+                            android:padding="12dp"
                             android:text="错误"
+                            android:textColor="@color/paper_text_primary"
                             android:textSize="@dimen/text_size_large"
-                            android:padding="@dimen/padding_medium" />
+                            app:buttonTint="@color/primary_color" />
 
                     </RadioGroup>
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_medium"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius">
+                android:layout_marginBottom="@dimen/spacing_medium">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -334,14 +384,13 @@
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PaperCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_small"
-                app:cardElevation="2dp"
-                app:cardCornerRadius="@dimen/card_corner_radius">
+                android:layout_marginBottom="@dimen/spacing_small">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -357,57 +406,72 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <Spinner
                             android:id="@+id/tag_spinner"
                             android:layout_width="0dp"
                             android:layout_height="@dimen/button_height"
+                            android:layout_marginEnd="@dimen/spacing_small"
                             android:layout_weight="1"
-                            android:layout_marginEnd="@dimen/spacing_small" />
+                            android:background="@drawable/bg_paper_input"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp" />
 
-                        <Button
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/add_new_tag_button"
+                            style="@style/PaperTonalButton"
                             android:layout_width="wrap_content"
                             android:layout_height="@dimen/button_height"
+                            android:minWidth="96dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
                             android:text="新建标签"
-                            android:minWidth="100dp" />
+                            android:textSize="13sp" />
 
                     </LinearLayout>
 
                 </LinearLayout>
 
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
     </ScrollView>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/paper_border" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/paper_surface"
         android:orientation="horizontal"
-        android:padding="@dimen/padding_medium"
-        android:background="@android:color/white"
-        android:elevation="4dp">
+        android:paddingStart="@dimen/padding_medium"
+        android:paddingTop="12dp"
+        android:paddingEnd="@dimen/padding_medium"
+        android:paddingBottom="12dp">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/cancel_button"
+            style="@style/PaperSecondaryButton"
             android:layout_width="0dp"
             android:layout_height="@dimen/button_height"
-            android:layout_weight="1"
-            android:text="取消"
             android:layout_marginEnd="@dimen/spacing_small"
-            android:backgroundTint="#757575" />
+            android:layout_weight="1"
+            android:text="取消" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/save_button"
+            style="@style/PaperPrimaryButton"
             android:layout_width="0dp"
             android:layout_height="@dimen/button_height"
-            android:layout_weight="1"
-            android:text="保存"
-            android:layout_marginStart="@dimen/spacing_small" />
+            android:layout_marginStart="@dimen/spacing_small"
+            android:layout_weight="1.3"
+            android:text="保存" />
 
     </LinearLayout>
 

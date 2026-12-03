@@ -1,59 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/PaperCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
-    android:orientation="vertical"
-    android:padding="@dimen/padding_medium">
-
-    <TextView
-        android:id="@+id/session_title_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:text="AI 问答"
-        android:textColor="#333333"
-        android:textSize="@dimen/text_size_large"
-        android:textStyle="bold" />
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/spacing_small"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:padding="14dp">
 
         <TextView
-            android:id="@+id/session_source_text"
-            android:layout_width="0dp"
+            android:id="@+id/session_title_text"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="首页问答"
-            android:textColor="@color/primary_color"
-            android:textSize="@dimen/text_size_small" />
+            android:ellipsize="end"
+            android:lineSpacingMultiplier="1.3"
+            android:maxLines="2"
+            android:text="AI 问答"
+            android:textColor="@color/paper_text_primary"
+            android:textSize="@dimen/text_size_large"
+            android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/session_time_text"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="07-07 12:00"
-            android:textColor="#666666"
-            android:textSize="@dimen/text_size_small" />
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/manage_session_button"
-            style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/ai_manage_session"
-            android:textSize="@dimen/text_size_small" />
+            <TextView
+                android:id="@+id/session_source_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_paper_pill_ai"
+                android:paddingStart="9dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="3dp"
+                android:text="首页问答"
+                android:textColor="@color/paper_ai"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/session_time_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="07-07 12:00"
+                android:textColor="@color/paper_text_muted"
+                android:textSize="@dimen/text_size_small" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/manage_session_button"
+                style="@style/PaperGhostButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/ai_manage_session"
+                android:textSize="@dimen/text_size_small" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="@dimen/spacing_medium"
-        android:background="#EEEEEE" />
-
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

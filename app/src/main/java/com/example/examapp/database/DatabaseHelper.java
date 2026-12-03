@@ -24,12 +24,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
     private static final String DATABASE_NAME = "exam_app.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
     private static final String QUESTION_BANK_ASSET = "xi_question_bank.json";
+    private static final String DEFAULT_TAG_QUESTIONS_ASSET = "default_tag_questions.json";
     private final Context appContext;
 
     // 表名
@@ -193,6 +196,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         // 插入示例题目
         insertSampleQuestions(db);
         insertAssetQuestionBank(db);
+        insertDefaultTagQuestions(db);
     }
 
     private void createAiTables(SQLiteDatabase db) {
@@ -501,44 +505,67 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         try {
             JSONObject payload = new JSONObject(readAssetText(QUESTION_BANK_ASSET));
             String tagName = payload.optString("tagName", QUESTION_BANK_ASSET);
-            long tagId = getOrCreateTag(db, tagName);
-            JSONArray questions = payload.optJSONArray("questions");
-            if (questions == null) {
-                return;
-            }
-
-            for (int i = 0; i < questions.length(); i++) {
-                JSONObject item = questions.optJSONObject(i);
-                if (item == null) {
-                    continue;
-                }
-
-                String questionText = item.optString("questionText", "").trim();
-                String answer = item.optString("answer", "").trim();
-                if (questionText.isEmpty() || answer.isEmpty()) {
-                    continue;
-                }
-
-                long questionId = getQuestionIdByText(db, questionText);
-                if (questionId == -1) {
-                    ContentValues values = new ContentValues();
-                    values.put("question_text", questionText);
-                    values.put("question_type", item.optInt("questionType", 0));
-                    JSONArray options = item.optJSONArray("options");
-                    values.put("options", options == null ? "[]" : options.toString());
-                    values.put("answer", answer);
-                    values.put("explanation", item.optString("explanation", ""));
-                    values.put("knowledge_point", item.optString("knowledgePoint", ""));
-                    values.put("create_time", System.currentTimeMillis());
-                    questionId = db.insert(TABLE_QUESTIONS, null, values);
-                }
-
-                if (questionId != -1 && tagId != -1) {
-                    insertQuestionTagIfAbsent(db, questionId, tagId);
-                }
-            }
+            importQuestionBankForTag(db, tagName, payload.optJSONArray("questions"));
         } catch (Exception e) {
             Log.e(TAG, "Failed to import asset question bank", e);
+        }
+    }
+
+    private void insertDefaultTagQuestions(SQLiteDatabase db) {
+        try {
+            JSONObject payload = new JSONObject(readAssetText(DEFAULT_TAG_QUESTIONS_ASSET));
+            JSONArray tagBanks = payload.optJSONArray("tagBanks");
+            if (tagBanks == null) {
+                return;
+            }
+            for (int i = 0; i < tagBanks.length(); i++) {
+                JSONObject bank = tagBanks.optJSONObject(i);
+                if (bank == null) {
+                    continue;
+                }
+                String tagName = bank.optString("tagName", "").trim();
+                importQuestionBankForTag(db, tagName, bank.optJSONArray("questions"));
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to import default tag questions", e);
+        }
+    }
+
+    private void importQuestionBankForTag(SQLiteDatabase db, String tagName, JSONArray questions) {
+        if (tagName == null || tagName.isEmpty() || questions == null) {
+            return;
+        }
+
+        long tagId = getOrCreateTag(db, tagName);
+        for (int i = 0; i < questions.length(); i++) {
+            JSONObject item = questions.optJSONObject(i);
+            if (item == null) {
+                continue;
+            }
+
+            String questionText = item.optString("questionText", "").trim();
+            String answer = item.optString("answer", "").trim();
+            if (questionText.isEmpty() || answer.isEmpty()) {
+                continue;
+            }
+
+            long questionId = getQuestionIdByText(db, questionText);
+            if (questionId == -1) {
+                ContentValues values = new ContentValues();
+                values.put("question_text", questionText);
+                values.put("question_type", item.optInt("questionType", 0));
+                JSONArray options = item.optJSONArray("options");
+                values.put("options", options == null ? "[]" : options.toString());
+                values.put("answer", answer);
+                values.put("explanation", item.optString("explanation", ""));
+                values.put("knowledge_point", item.optString("knowledgePoint", ""));
+                values.put("create_time", System.currentTimeMillis());
+                questionId = db.insert(TABLE_QUESTIONS, null, values);
+            }
+
+            if (questionId != -1 && tagId != -1) {
+                insertQuestionTagIfAbsent(db, questionId, tagId);
+            }
         }
     }
 
@@ -645,6 +672,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     /**
      * 随机获取指定数量的题目（按题型过滤），默认只取单选/多选/判断（0,1,2）
      */
+    public Map<Integer, Integer> getQuestionCountsByType(String tagFilter) {
+        String filter = questionTagFilter(tagFilter);
+        Map<Integer, Integer> counts = new HashMap<>();
+        try (Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT question_type, COUNT(*) FROM " + TABLE_QUESTIONS
+                        + " WHERE 1=1" + filter + " GROUP BY question_type", null)) {
+            while (cursor.moveToNext()) counts.put(cursor.getInt(0), cursor.getInt(1));
+        }
+        return counts;
+    }
+
+    public List<Tag> getSelectableTags() {
+        List<Tag> tags = new ArrayList<>();
+        try (Cursor cursor = getReadableDatabase().query(TABLE_TAGS,
+                new String[]{"_id", "tag_name", "is_top"}, "tag_name <> ?", new String[]{"全部"},
+                null, null, "is_top DESC, create_time DESC")) {
+            while (cursor.moveToNext()) {
+                Tag tag = new Tag();
+                tag.setId(cursor.getLong(0));
+                tag.setTagName(cursor.getString(1));
+                tag.setTop(cursor.getInt(2) != 0);
+                tags.add(tag);
+            }
+        }
+        return tags;
+    }
+
     public Cursor getRandomQuestions(int count, String typeFilter) {
         return getRandomQuestions(count, typeFilter, null);
     }
@@ -653,11 +707,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String types = typeFilter == null || typeFilter.isEmpty() ? "0,1,2" : typeFilter;
         if (!types.matches("[012](,[012])*")) throw new IllegalArgumentException("Invalid question types");
         String sql = "SELECT * FROM " + TABLE_QUESTIONS + " WHERE question_type IN (" + types + ")";
-        if (tagFilter != null && !tagFilter.isEmpty()) {
-            if (!tagFilter.matches("[0-9]+(,[0-9]+)*")) throw new IllegalArgumentException("Invalid tag ids");
-            sql += " AND _id IN (SELECT question_id FROM " + TABLE_QUESTION_TAG + " WHERE tag_id IN (" + tagFilter + "))";
-        }
-        return getReadableDatabase().rawQuery(sql + " ORDER BY RANDOM() LIMIT ?", new String[]{String.valueOf(count)});
+        return getReadableDatabase().rawQuery(sql + questionTagFilter(tagFilter) + " ORDER BY RANDOM() LIMIT ?",
+                new String[]{String.valueOf(count)});
+    }
+
+    private String questionTagFilter(String tagFilter) {
+        if (tagFilter == null || tagFilter.isEmpty()) return "";
+        if (!tagFilter.matches("[0-9]+(,[0-9]+)*")) throw new IllegalArgumentException("Invalid tag ids");
+        return " AND _id IN (SELECT question_id FROM " + TABLE_QUESTION_TAG + " WHERE tag_id IN (" + tagFilter + "))";
     }
 
     /**
@@ -1042,6 +1099,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    private boolean hasTable(SQLiteDatabase db, String tableName) {
+        try (Cursor cursor = db.rawQuery(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=? LIMIT 1",
+                new String[]{tableName})) {
+            return cursor.moveToFirst();
+        }
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL(createUserTable);
@@ -1055,6 +1120,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         } else if (oldVersion < 5 && !hasQuestionReferences(db)) {
             db.execSQL("ALTER TABLE " + TABLE_AI_MESSAGES +
                     " ADD COLUMN question_references TEXT NOT NULL DEFAULT '[]'");
+        }
+        if (oldVersion < 6
+                && hasTable(db, TABLE_TAGS)
+                && hasTable(db, TABLE_QUESTIONS)
+                && hasTable(db, TABLE_QUESTION_TAG)) {
+            insertDefaultTagQuestions(db);
         }
     }
 }

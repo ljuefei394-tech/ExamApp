@@ -79,4 +79,9 @@
     <string name="ai_picker_results">找到 %1$d 道题 · 点击题目添加引用</string>
     <string name="ai_preview_question">预览题目</string>
     <string name="ai_manage_session">管理</string>
+    <string name="theme_toggle_to_dark">深色</string>
+    <string name="theme_toggle_to_light">浅色</string>
+    <string name="theme_settings_title">外观主题</string>
+    <string name="theme_dark_mode">深色护眼模式</string>
+    <string name="theme_dark_mode_desc">使用墨青宣纸暗色底，降低夜间刷题眩光</string>
 </resources>

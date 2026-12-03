@@ -11,7 +11,21 @@ public class MessageProtocol {
 
     public enum MessageType {
         JOIN_ROOM, JOIN_ACK, JOIN_REJECT, PLAYER_READY, LEAVE_ROOM, START_GAME,
-        NEXT_QUESTION, SUBMIT_ANSWER, ANSWER_RESULT, GAME_OVER
+        NEXT_QUESTION, SUBMIT_ANSWER, ANSWER_RESULT, GAME_OVER, GAME_OVER_ACK;
+
+        boolean usesRound() {
+            switch (this) {
+                case START_GAME:
+                case NEXT_QUESTION:
+                case SUBMIT_ANSWER:
+                case ANSWER_RESULT:
+                case GAME_OVER:
+                case GAME_OVER_ACK:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     public static class GameMessage {
@@ -21,6 +35,7 @@ public class MessageProtocol {
         private String target;
         private Object data;
         private long timestamp;
+        private int roundNumber;
 
         public GameMessage() {
             this.timestamp = System.currentTimeMillis();
@@ -52,6 +67,7 @@ public class MessageProtocol {
             if (jsonObject.has("sender") && !jsonObject.get("sender").isJsonNull()) {
                 message.sender = jsonObject.get("sender").getAsString();
             }
+            if (jsonObject.has("roundNumber")) message.roundNumber = jsonObject.get("roundNumber").getAsInt();
             if (jsonObject.has("timestamp") && !jsonObject.get("timestamp").isJsonNull()) {
                 message.timestamp = jsonObject.get("timestamp").getAsLong();
             }
@@ -101,6 +117,13 @@ public class MessageProtocol {
         public void setTarget(String target) { this.target = target; }
         public String getTarget() { return target; }
         public String getSender() { return sender; }
+
+        public int getRoundNumber() { return roundNumber; }
+        public void setRoundNumber(int roundNumber) { this.roundNumber = roundNumber; }
+
+        boolean isForRound(int round) {
+            return round > 0 && roundNumber == round;
+        }
 
         public Object getData() { return data; }
 

@@ -1,30 +1,36 @@
 package com.example.examapp.fragment;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.database.Cursor;
+import android.database.DatabaseUtils;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.example.examapp.R;
-import com.example.examapp.adapter.TagAdapter;
-import com.example.examapp.database.DatabaseHelper;
-import com.example.examapp.model.Tag;
 import com.example.examapp.activity.AiChatActivity;
 import com.example.examapp.activity.PracticeSettingActivity;
+import com.example.examapp.adapter.TagAdapter;
 import com.example.examapp.battle.BattleActivity;
-import android.content.Intent;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.IntentFilter;
-import android.util.Log;
+import com.example.examapp.database.DatabaseHelper;
+import com.example.examapp.model.Tag;
+import com.example.examapp.utils.ThemeManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,17 +38,22 @@ public class PracticeFragment extends Fragment {
 
     private RecyclerView tagRecyclerView;
     private Button practiceButton;
-    private Button battleButton;
-    private Button aiButton;
+    private View battleButton;
+    private View aiButton;
+    private View themeToggleButton;
+    private ImageView themeToggleIcon;
+    private TextView themeToggleText;
     private TextView totalCountText;
+    private TextView statTotalQuestions;
+    private TextView statMistakeCount;
+    private TextView statTagCount;
 
     private TagAdapter tagAdapter;
     private DatabaseHelper dbHelper;
     private List<Tag> allTags;
     private List<Tag> selectedTags;
     private int currentTotalCount;
-    private Tag allTag;
-    
+
     private BroadcastReceiver dataChangedReceiver;
 
     @Override
@@ -52,13 +63,14 @@ public class PracticeFragment extends Fragment {
         initViews(view);
         initData();
         setupListeners();
+        updateThemeToggleUi();
         loadTags();
         updateTotalCount();
         registerDataChangedReceiver();
 
         return view;
     }
-    
+
     private void registerDataChangedReceiver() {
         dataChangedReceiver = new BroadcastReceiver() {
             @Override
@@ -69,7 +81,7 @@ public class PracticeFragment extends Fragment {
                 }
             }
         };
-        
+
         IntentFilter filter = new IntentFilter("TAG_DATA_CHANGED");
         requireContext().registerReceiver(dataChangedReceiver, filter);
     }
@@ -87,14 +99,19 @@ public class PracticeFragment extends Fragment {
         practiceButton = view.findViewById(R.id.practice_button);
         battleButton = view.findViewById(R.id.battle_button);
         aiButton = view.findViewById(R.id.ai_button);
+        themeToggleButton = view.findViewById(R.id.theme_toggle_button);
+        themeToggleIcon = view.findViewById(R.id.theme_toggle_icon);
+        themeToggleText = view.findViewById(R.id.theme_toggle_text);
         totalCountText = view.findViewById(R.id.total_count_text);
+        statTotalQuestions = view.findViewById(R.id.stat_total_questions);
+        statMistakeCount = view.findViewById(R.id.stat_mistake_count);
+        statTagCount = view.findViewById(R.id.stat_tag_count);
     }
 
     private void initData() {
         dbHelper = new DatabaseHelper(requireContext());
         allTags = new ArrayList<>();
         selectedTags = new ArrayList<>();
-        allTag = null;
 
         tagAdapter = new TagAdapter(requireContext(), allTags, true, tag -> {
             handleNormalTagClick(tag);
@@ -132,6 +149,10 @@ public class PracticeFragment extends Fragment {
     }
 
     private void setupListeners() {
+        if (themeToggleButton != null) {
+            themeToggleButton.setOnClickListener(v -> ThemeManager.toggleDarkMode(requireContext()));
+        }
+
         practiceButton.setOnClickListener(v -> {
             if (currentTotalCount == 0) {
                 Toast.makeText(getContext(), "当前没有题目可练习", Toast.LENGTH_SHORT).show();
@@ -142,6 +163,7 @@ public class PracticeFragment extends Fragment {
             putSelectedTags(intent);
             intent.putExtra("total_count", currentTotalCount);
             startActivity(intent);
+            selectedTags.clear();
         });
 
         battleButton.setOnClickListener(v -> {
@@ -165,6 +187,17 @@ public class PracticeFragment extends Fragment {
         });
     }
 
+    private void updateThemeToggleUi() {
+        if (getContext() == null || themeToggleIcon == null || themeToggleText == null) {
+            return;
+        }
+        boolean dark = ThemeManager.isDarkMode(requireContext());
+        themeToggleIcon.setImageResource(dark ? R.drawable.ic_sun : R.drawable.ic_moon);
+        themeToggleIcon.setColorFilter(ContextCompat.getColor(
+                requireContext(), dark ? R.color.paper_warning : R.color.primary_color));
+        themeToggleText.setText(dark ? R.string.theme_toggle_to_light : R.string.theme_toggle_to_dark);
+    }
+
     private void loadTags() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         Cursor cursor = db.query(DatabaseHelper.TABLE_TAGS,
@@ -178,7 +211,7 @@ public class PracticeFragment extends Fragment {
             if ("全部".equals(tagName)) {
                 continue;
             }
-            
+
             Tag tag = new Tag();
             tag.setId(cursor.getLong(0));
             tag.setTagName(tagName);
@@ -188,24 +221,14 @@ public class PracticeFragment extends Fragment {
         cursor.close();
         db.close();
 
-        // 清除已选中但已被删除的标签
-        List<Tag> tagsToRemove = new ArrayList<>();
-        for (Tag selectedTag : selectedTags) {
-            boolean exists = false;
-            for (Tag currentTag : allTags) {
-                if (currentTag.getId() == selectedTag.getId()) {
-                    exists = true;
-                    break;
-                }
-            }
-            if (!exists) {
-                tagsToRemove.add(selectedTag);
-            }
+        java.util.Set<Long> selectedIds = new java.util.HashSet<>();
+        for (Tag tag : selectedTags) selectedIds.add(tag.getId());
+        selectedTags.clear();
+        for (Tag tag : allTags) {
+            if (selectedIds.contains(tag.getId())) selectedTags.add(tag);
         }
-        selectedTags.removeAll(tagsToRemove);
 
         if (tagAdapter != null) {
-            tagAdapter.notifyDataSetChanged();
             tagAdapter.setSelectedTags(selectedTags);
         }
     }
@@ -234,14 +257,27 @@ public class PracticeFragment extends Fragment {
             currentTotalCount = cursor.getInt(0);
         }
         cursor.close();
+
+        long totalAllQuestions = DatabaseUtils.queryNumEntries(db, DatabaseHelper.TABLE_QUESTIONS);
+        long totalMistakes = DatabaseUtils.queryNumEntries(db, DatabaseHelper.TABLE_MISTAKES);
         db.close();
 
         totalCountText.setText("当前题库共 " + currentTotalCount + " 道题目");
+        if (statTotalQuestions != null) {
+            statTotalQuestions.setText(String.valueOf(totalAllQuestions));
+        }
+        if (statMistakeCount != null) {
+            statMistakeCount.setText(String.valueOf(totalMistakes));
+        }
+        if (statTagCount != null) {
+            statTagCount.setText(String.valueOf(allTags.size()));
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        updateThemeToggleUi();
         loadTags();
         updateTotalCount();
     }

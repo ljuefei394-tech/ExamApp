@@ -9,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.examapp.R;
@@ -86,18 +87,28 @@ public class TagQuestionsActivity extends AppCompatActivity {
         String[] types = {"全部", "单选题", "多选题", "判断题", "填空题", "问答题"};
         int[] typeValues = {-1, 0, 1, 2, 3, 4};
 
+        float density = getResources().getDisplayMetrics().density;
+        int padH = (int) (14 * density);
+        int padV = (int) (6 * density);
+        int marginEnd = (int) (8 * density);
+
         for (int i = 0; i < types.length; i++) {
             Button typeButton = new Button(this);
+            ViewCompat.setBackgroundTintList(typeButton, null);
             typeButton.setText(types[i]);
             typeButton.setTag(typeValues[i]);
+            typeButton.setAllCaps(false);
+            typeButton.setMinHeight(0);
+            typeButton.setMinimumHeight((int) (34 * density));
+            typeButton.setMinWidth(0);
+            typeButton.setMinimumWidth(0);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT);
-            params.setMarginEnd(16);
+            params.setMarginEnd(marginEnd);
             typeButton.setLayoutParams(params);
-            typeButton.setBackgroundResource(R.drawable.tag_normal_bg);
-            typeButton.setPadding(32, 12, 32, 12);
-            typeButton.setTextSize(12);
+            typeButton.setPadding(padH, padV, padH, padV);
+            typeButton.setTextSize(13);
 
             final int typeValue = typeValues[i];
             typeButton.setOnClickListener(v -> {
@@ -108,17 +119,23 @@ public class TagQuestionsActivity extends AppCompatActivity {
 
             typeFilterContainer.addView(typeButton);
         }
+        if (typeFilterContainer.getChildCount() > 0) {
+            updateTypeButtonStyle((Button) typeFilterContainer.getChildAt(0), currentTypeFilter);
+        }
     }
 
     private void updateTypeButtonStyle(Button selectedButton, int typeValue) {
+        int selectedTextColor = ContextCompat.getColor(this, R.color.paper_on_primary);
+        int normalTextColor = ContextCompat.getColor(this, R.color.paper_text_primary);
         for (int i = 0; i < typeFilterContainer.getChildCount(); i++) {
             Button btn = (Button) typeFilterContainer.getChildAt(i);
+            ViewCompat.setBackgroundTintList(btn, null);
             if ((int) btn.getTag() == typeValue && typeValue == currentTypeFilter) {
                 btn.setBackgroundResource(R.drawable.tag_selected_bg);
-                btn.setTextColor(ContextCompat.getColor(this, android.R.color.white));
+                btn.setTextColor(selectedTextColor);
             } else {
                 btn.setBackgroundResource(R.drawable.tag_normal_bg);
-                btn.setTextColor(ContextCompat.getColor(this, android.R.color.black));
+                btn.setTextColor(normalTextColor);
             }
         }
     }

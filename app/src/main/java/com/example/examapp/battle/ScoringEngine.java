@@ -94,18 +94,8 @@ public class ScoringEngine {
     }
 
     public static String determineWinner(PlayerScore player1, PlayerScore player2) {
-        if (player1.totalScore > player2.totalScore) {
-            return "player1";
-        } else if (player2.totalScore > player1.totalScore) {
-            return "player2";
-        } else {
-            if (player1.totalTimeCost < player2.totalTimeCost) {
-                return "player1";
-            } else if (player2.totalTimeCost < player1.totalTimeCost) {
-                return "player2";
-            } else {
-                return "draw";
-            }
-        }
+        if (player1.totalScore > player2.totalScore) return "player1";
+        if (player2.totalScore > player1.totalScore) return "player2";
+        return "draw";
     }
 }

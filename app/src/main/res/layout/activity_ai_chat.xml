@@ -1,63 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EEF3F8"
+    android:background="@color/paper_bg"
     android:orientation="vertical">
 
+    <!-- Top Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
-        android:elevation="2dp"
+        android:background="@drawable/bg_paper_top_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="@dimen/padding_medium">
+        android:paddingStart="10dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp">
 
         <ImageView
             android:id="@+id/back_button"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="返回"
-            android:src="@android:drawable/ic_menu_close_clear_cancel" />
+            android:padding="6dp"
+            android:src="@drawable/ic_back"
+            app:tint="@color/paper_text_primary" />
 
         <TextView
+            android:id="@+id/chat_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center"
-            android:id="@+id/chat_title"
             android:ellipsize="end"
+            android:gravity="start|center_vertical"
             android:maxLines="1"
-            android:paddingStart="@dimen/spacing_small"
-            android:paddingEnd="@dimen/spacing_small"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="新会话"
-            android:textColor="#333333"
-            android:textSize="@dimen/text_size_medium"
+            android:textColor="@color/paper_text_primary"
+            android:textSize="@dimen/text_size_large"
             android:textStyle="bold" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/new_session_button"
+            style="@style/PaperTonalButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/button_height"
+            android:layout_height="36dp"
             android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="@string/ai_new_session"
             android:textSize="@dimen/text_size_small" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/history_button"
+            style="@style/PaperGhostButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/button_height"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
             android:minWidth="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="历史"
             android:textSize="@dimen/text_size_small" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/settings_button"
+            style="@style/PaperGhostButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/button_height"
-            android:layout_marginStart="@dimen/spacing_small"
+            android:layout_height="36dp"
             android:minWidth="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             android:text="设置"
             android:textSize="@dimen/text_size_small" />
 
@@ -67,32 +83,38 @@
         android:id="@+id/chat_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:layout_marginTop="@dimen/spacing_small"
-        android:layout_marginEnd="@dimen/spacing_small"
         android:layout_weight="1"
-        android:background="@android:color/white" />
+        android:background="@color/paper_bg"
+        android:clipToPadding="false"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp" />
 
     <TextView
         android:id="@+id/ai_status_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/spacing_small"
-        android:layout_marginEnd="@dimen/spacing_small"
-        android:background="@android:color/white"
+        android:background="@color/paper_bg"
         android:paddingStart="@dimen/padding_medium"
+        android:paddingTop="2dp"
         android:paddingEnd="@dimen/padding_medium"
-        android:paddingBottom="@dimen/spacing_small"
-        android:textColor="#D02129"
+        android:paddingBottom="6dp"
+        android:textColor="@color/paper_battle"
         android:textSize="@dimen/text_size_small" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/paper_border" />
 
     <HorizontalScrollView
         android:id="@+id/draft_references"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/paper_surface"
         android:paddingStart="@dimen/padding_small"
+        android:paddingTop="8dp"
         android:paddingEnd="@dimen/padding_small"
+        android:paddingBottom="2dp"
         android:scrollbars="none"
         android:visibility="gone">
 
@@ -103,41 +125,52 @@
             android:orientation="horizontal" />
 
     </HorizontalScrollView>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
-        android:elevation="4dp"
+        android:background="@color/paper_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="@dimen/padding_small">
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp">
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/select_question_button"
+            style="@style/PaperTonalButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/button_height"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
             android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
             android:text="@string/ai_pick_question"
             android:textSize="@dimen/text_size_small" />
+
         <EditText
             android:id="@+id/question_input"
+            style="@style/InputFieldStyle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@android:drawable/edit_text"
             android:hint="输入你的问题"
             android:inputType="textMultiLine"
             android:maxLines="3"
-            android:minHeight="@dimen/input_min_height"
-            android:padding="@dimen/padding_small"
-            android:textSize="@dimen/text_size_medium" />
+            android:minHeight="44dp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/send_button"
+            style="@style/PaperAiButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/button_height"
-            android:layout_marginStart="@dimen/spacing_small"
-            android:text="发送" />
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:minWidth="64dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="发送"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

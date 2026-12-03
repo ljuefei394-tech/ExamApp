@@ -1,7 +1,45 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Base.Theme.ExamAPP" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorOnPrimary">@color/paper_on_primary</item>
+        <item name="colorPrimaryContainer">@color/paper_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/primary_color</item>
+
+        <item name="colorSecondary">@color/paper_ai</item>
+        <item name="colorOnSecondary">@color/paper_on_ai</item>
+        <item name="colorSecondaryContainer">@color/paper_ai_soft</item>
+        <item name="colorOnSecondaryContainer">@color/paper_ai</item>
+
+        <item name="colorTertiary">@color/paper_battle</item>
+        <item name="colorOnTertiary">@color/paper_on_battle</item>
+        <item name="colorTertiaryContainer">@color/paper_battle_soft</item>
+        <item name="colorOnTertiaryContainer">@color/paper_battle</item>
+
+        <item name="colorError">@color/paper_battle</item>
+        <item name="colorOnError">@color/paper_on_battle</item>
+        <item name="colorErrorContainer">@color/paper_battle_soft</item>
+        <item name="colorOnErrorContainer">@color/paper_battle</item>
+
+        <item name="android:colorBackground">@color/paper_bg</item>
+        <item name="colorSurface">@color/paper_surface</item>
+        <item name="colorSurfaceVariant">@color/paper_surface_alt</item>
+        <item name="colorOnSurface">@color/paper_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/paper_text_secondary</item>
+        <item name="colorOutline">@color/paper_border</item>
+
+        <item name="android:windowBackground">@color/paper_bg</item>
+        <item name="android:textColorPrimary">@color/paper_text_primary</item>
+        <item name="android:textColorSecondary">@color/paper_text_secondary</item>
+        <item name="android:textColorHint">@color/paper_text_muted</item>
+
+        <item name="android:statusBarColor">@color/paper_bg</item>
+        <item name="android:navigationBarColor">@color/paper_surface</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+
+        <item name="alertDialogTheme">@style/PaperAlertDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/PaperMaterialAlertDialogOverlay</item>
     </style>
+
+    <style name="Theme.ExamAPP" parent="Base.Theme.ExamAPP" />
 </resources>

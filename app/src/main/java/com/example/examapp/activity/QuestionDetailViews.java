@@ -4,6 +4,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
+
 import com.example.examapp.R;
 import com.example.examapp.model.Question;
 
@@ -19,7 +21,7 @@ final class QuestionDetailViews {
         TextView knowledge = root.findViewById(R.id.knowledge_point_text);
         LinearLayout options = root.findViewById(R.id.options_container);
 
-        type.setText("【" + question.getTypeString() + "】");
+        type.setText(question.getTypeString());
         stem.setText(question.getQuestionText());
         answer.setText(root.getResources().getString(R.string.correct_answer) + "：" + question.getAnswer());
         String explanationText = question.getExplanation();
@@ -35,12 +37,23 @@ final class QuestionDetailViews {
 
         options.removeAllViews();
         if (question.getOptions() != null) {
-            int padding = root.getResources().getDimensionPixelSize(R.dimen.padding_small);
+            float density = root.getResources().getDisplayMetrics().density;
+            int padH = (int) (12 * density);
+            int padV = (int) (10 * density);
+            int marginB = (int) (8 * density);
+            int textColor = ContextCompat.getColor(root.getContext(), R.color.paper_text_primary);
             for (int i = 0; i < question.getOptions().size(); i++) {
                 TextView option = new TextView(root.getContext());
                 option.setText((char) ('A' + i) + ". " + question.getOptions().get(i));
-                option.setPadding(padding, padding, padding, padding);
+                option.setBackgroundResource(R.drawable.bg_paper_card_soft);
+                option.setTextColor(textColor);
+                option.setPadding(padH, padV, padH, padV);
                 option.setTextSize(14);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                params.setMargins(0, 0, 0, marginB);
+                option.setLayoutParams(params);
                 options.addView(option);
             }
         }

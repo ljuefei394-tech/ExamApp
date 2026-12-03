@@ -12,6 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.examapp.R;
 import com.example.examapp.ai.DeepSeekClient;
+import com.example.examapp.utils.ThemeManager;
+import com.google.android.material.switchmaterial.SwitchMaterial;
 
 public class AiSettingsActivity extends AppCompatActivity {
     private EditText apiKeyInput;
@@ -20,6 +22,7 @@ public class AiSettingsActivity extends AppCompatActivity {
     private Button saveButton;
     private Button clearButton;
     private ImageView backButton;
+    private SwitchMaterial darkModeSwitch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,11 +42,19 @@ public class AiSettingsActivity extends AppCompatActivity {
         saveButton = findViewById(R.id.save_key_button);
         clearButton = findViewById(R.id.clear_key_button);
         backButton = findViewById(R.id.back_button);
+        darkModeSwitch = findViewById(R.id.dark_mode_switch);
         apiKeyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        if (darkModeSwitch != null) {
+            darkModeSwitch.setChecked(ThemeManager.isDarkMode(this));
+        }
     }
 
     private void setupListeners() {
         backButton.setOnClickListener(v -> finish());
+        if (darkModeSwitch != null) {
+            darkModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    ThemeManager.setDarkMode(this, isChecked));
+        }
         findViewById(R.id.save_history_limit_button).setOnClickListener(v -> saveHistoryLimit());
         saveButton.setOnClickListener(v -> {
             String apiKey = apiKeyInput.getText().toString().trim();

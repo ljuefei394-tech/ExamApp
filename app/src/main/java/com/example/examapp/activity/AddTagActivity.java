@@ -40,6 +40,10 @@ public class AddTagActivity extends AppCompatActivity {
     private void setupListeners() {
         saveButton.setOnClickListener(v -> saveTag());
         cancelButton.setOnClickListener(v -> finish());
+        android.view.View backButton = findViewById(R.id.back_button);
+        if (backButton != null) {
+            backButton.setOnClickListener(v -> finish());
+        }
     }
 
     private void saveTag() {

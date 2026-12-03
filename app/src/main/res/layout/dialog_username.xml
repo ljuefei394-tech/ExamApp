@@ -8,19 +8,17 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
         android:text="请输入您的用户名"
-        android:textSize="18sp"
-        android:textColor="#333333"
-        android:layout_marginBottom="10dp"/>
+        android:textColor="@color/paper_text_primary"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <EditText
         android:id="@+id/et_username"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/InputFieldStyle"
         android:hint="用户名"
         android:inputType="text"
-        android:maxLines="1"
-        android:padding="10dp"
-        android:background="@drawable/border"/>
+        android:maxLines="1" />
 
 </LinearLayout>

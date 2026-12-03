@@ -16,23 +16,42 @@ public class BattleProtocolTest {
         MessageProtocol.GameMessage message = new MessageProtocol.GameMessage(
                 MessageProtocol.MessageType.START_GAME, "room", "host-session", start);
         message.setTarget("guest-session");
+        message.setRoundNumber(2);
         MessageProtocol.GameMessage decoded = MessageProtocol.GameMessage.fromJson(message.toJson());
         assertEquals("guest-session", decoded.getTarget());
         assertEquals("host-session", decoded.getSender());
+        assertTrue(decoded.isForRound(2));
+        assertFalse(decoded.isForRound(1));
         MessageProtocol.StartGameData data = (MessageProtocol.StartGameData) decoded.getData();
         assertEquals(data.getQuestionIds().get(0).intValue(), data.firstQuestion.getQuestionId());
         assertEquals(Arrays.asList("A", "B"), data.firstQuestion.getOptions());
     }
 
-    @Test public void equalScoresUseBothPlayersAccumulatedTime() {
+    @Test public void equalScoresAreDrawsEvenWithDifferentTimes() {
         ScoringEngine.PlayerScore host = new ScoringEngine.PlayerScore();
         ScoringEngine.PlayerScore guest = new ScoringEngine.PlayerScore();
         host.recordAnswer(false, 4000, 10000);
         guest.recordAnswer(false, 10000, 10000);
-        assertEquals("player1", ScoringEngine.determineWinner(host, guest));
-        host.recordAnswer(false, 8000, 10000);
-        guest.recordAnswer(false, 2000, 10000);
         assertEquals("draw", ScoringEngine.determineWinner(host, guest));
+        host.recordAnswer(true, 4001, 10000);
+        guest.recordAnswer(true, 4100, 10000);
+        assertTrue(host.totalScore > 0);
+        assertNotEquals(host.totalTimeCost, guest.totalTimeCost);
+        assertEquals("draw", ScoringEngine.determineWinner(host, guest));
+    }
+
+    @Test public void lateRoundMessagesDoNotMatchTheNextRound() {
+        for (MessageProtocol.MessageType type : Arrays.asList(
+                MessageProtocol.MessageType.NEXT_QUESTION, MessageProtocol.MessageType.SUBMIT_ANSWER,
+                MessageProtocol.MessageType.ANSWER_RESULT, MessageProtocol.MessageType.GAME_OVER,
+                MessageProtocol.MessageType.GAME_OVER_ACK)) {
+            assertTrue(type.usesRound());
+            MessageProtocol.GameMessage message = new MessageProtocol.GameMessage(type, "room", "player", null);
+            message.setRoundNumber(1);
+            MessageProtocol.GameMessage decoded = MessageProtocol.GameMessage.fromJson(message.toJson());
+            assertTrue(decoded.isForRound(1));
+            assertFalse(decoded.isForRound(2));
+        }
     }
 
     @Test public void multiChoicePreservesCommasInsideOptionLabels() {

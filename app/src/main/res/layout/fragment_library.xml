@@ -1,96 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="#F5F5F5">
+    android:background="@color/paper_bg">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <TextView
-            style="@style/TitleStyle"
-            android:text="题库"
-            android:background="@android:color/white"
-            android:elevation="2dp" />
-
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="@dimen/padding_medium"
-            android:background="@android:color/white"
-            android:elevation="2dp"
-            android:layout_marginTop="@dimen/spacing_tiny">
+            android:paddingStart="@dimen/padding_medium"
+            android:paddingTop="@dimen/padding_medium"
+            android:paddingEnd="@dimen/padding_medium"
+            android:paddingBottom="10dp">
 
-            <Button
-                android:id="@+id/add_tag_button"
+            <TextView
                 android:layout_width="0dp"
-                android:layout_height="@dimen/button_height"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="+ 添加标签"
-                android:layout_marginEnd="@dimen/spacing_small" />
+                android:text="题库"
+                android:textColor="@color/paper_text_primary"
+                android:textSize="@dimen/text_size_xxlarge"
+                android:textStyle="bold" />
 
-            <ImageView
-                android:id="@+id/search_button"
-                android:layout_width="@dimen/button_height"
-                android:layout_height="@dimen/button_height"
-                android:src="@android:drawable/ic_search_category_default"
-                android:padding="@dimen/padding_small"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="搜索"
-                android:scaleType="centerInside" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/add_tag_button"
+                style="@style/PaperTonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="+ 添加标签"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
+        <!-- Pill Search Bar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/search_bar_container"
+            style="@style/PaperCard"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginStart="@dimen/padding_medium"
+            android:layout_marginEnd="@dimen/padding_medium"
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardCornerRadius="23dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp">
+
+                <ImageView
+                    android:id="@+id/search_button"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="搜索"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/paper_text_secondary" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="搜索题干、答案、解析或知识点..."
+                    android:textColor="@color/paper_text_muted"
+                    android:textSize="@dimen/text_size_medium" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/padding_medium">
+                android:paddingStart="@dimen/padding_medium"
+                android:paddingEnd="@dimen/padding_medium"
+                android:paddingBottom="88dp">
 
                 <TextView
                     android:id="@+id/top_tags_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="置顶标签"
-                    android:textSize="@dimen/text_size_medium"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/black"
                     android:layout_marginBottom="@dimen/spacing_small"
+                    android:text="置顶标签"
+                    android:textColor="@color/paper_text_primary"
+                    android:textSize="@dimen/text_size_large"
+                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/top_tag_recycler_view"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:clipToPadding="false"
                     android:layout_marginBottom="@dimen/spacing_medium"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
                     android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/all_tags_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="其余标签"
-                    android:textSize="@dimen/text_size_medium"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/black"
                     android:layout_marginBottom="@dimen/spacing_small"
+                    android:text="其余标签"
+                    android:textColor="@color/paper_text_primary"
+                    android:textSize="@dimen/text_size_large"
+                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/tag_recycler_view"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false" />
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false" />
 
             </LinearLayout>
 
@@ -104,8 +152,10 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/fab_margin"
-        android:src="@android:drawable/ic_input_add"
+        android:contentDescription="添加题目"
+        android:src="@drawable/ic_add"
         app:backgroundTint="@color/primary_color"
-        android:contentDescription="添加题目" />
+        app:elevation="3dp"
+        app:tint="@color/paper_on_primary" />
 
 </FrameLayout>

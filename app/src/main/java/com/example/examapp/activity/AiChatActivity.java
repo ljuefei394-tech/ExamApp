@@ -18,6 +18,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
@@ -179,22 +180,42 @@ public class AiChatActivity extends AppCompatActivity {
     private void renderDraftReferences() {
         draftReferenceRow.removeAllViews();
         draftReferences.setVisibility(draftQuestions.isEmpty() ? View.GONE : View.VISIBLE);
+        float density = getResources().getDisplayMetrics().density;
+        int chipMarginEnd = (int) (8 * density);
+        int aiTextColor = ContextCompat.getColor(this, R.color.paper_ai);
         for (Question question : draftQuestions) {
             LinearLayout chip = new LinearLayout(this);
             chip.setGravity(Gravity.CENTER_VERTICAL);
-            chip.setBackgroundResource(R.drawable.border);
+            chip.setBackgroundResource(R.drawable.bg_paper_pill_ai);
+            LinearLayout.LayoutParams chipParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            chipParams.setMarginEnd(chipMarginEnd);
+            chip.setLayoutParams(chipParams);
+
             Button preview = new Button(this, null, android.R.attr.borderlessButtonStyle);
             preview.setText(getString(R.string.ai_draft_reference, question.getQuestionText()));
-            preview.setMaxWidth((int) (220 * getResources().getDisplayMetrics().density));
+            preview.setTextColor(aiTextColor);
+            preview.setTextSize(12);
+            preview.setAllCaps(false);
+            preview.setMinHeight(0);
+            preview.setMinimumHeight(0);
+            preview.setPadding((int) (12 * density), (int) (6 * density), (int) (4 * density), (int) (6 * density));
+            preview.setMaxWidth((int) (220 * density));
             preview.setSingleLine(true);
             preview.setEllipsize(TextUtils.TruncateAt.END);
             preview.setOnClickListener(v -> questionPicker.preview(question));
 
             Button remove = new Button(this, null, android.R.attr.borderlessButtonStyle);
             remove.setText("×");
+            remove.setTextColor(aiTextColor);
+            remove.setTextSize(14);
             remove.setContentDescription(getString(R.string.ai_remove_reference, question.getQuestionText()));
             remove.setMinWidth(0);
             remove.setMinimumWidth(0);
+            remove.setMinHeight(0);
+            remove.setMinimumHeight(0);
+            remove.setPadding((int) (6 * density), (int) (6 * density), (int) (10 * density), (int) (6 * density));
             remove.setOnClickListener(v -> {
                 draftQuestions.remove(question);
                 renderDraftReferences();
