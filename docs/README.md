@@ -82,10 +82,10 @@ ExamApp/
 | [AddQuestionActivity.java](../app/src/main/java/com/example/examapp/activity/AddQuestionActivity.java) | [activity_add_question.xml](../app/src/main/res/layout/activity_add_question.xml) | 新建与编辑题目共用的表单。按五种题型切换选项或答案控件，保存题目和标签关系，也能就地新增标签。 |
 | [AddTagActivity.java](../app/src/main/java/com/example/examapp/activity/AddTagActivity.java) | [activity_add_tag.xml](../app/src/main/res/layout/activity_add_tag.xml) | 校验并保存新标签，成功后发出 `TAG_DATA_CHANGED` 通知相关页面刷新。 |
 | [SearchActivity.java](../app/src/main/java/com/example/examapp/activity/SearchActivity.java) | [activity_search.xml](../app/src/main/res/layout/activity_search.xml) | 根据搜索模式查询题干、答案、解析和知识点，也按标签名查找关联题目，点击结果打开详情。 |
-| [MistakeDetailActivity.java](../app/src/main/java/com/example/examapp/activity/MistakeDetailActivity.java) | [activity_mistake_detail.xml](../app/src/main/res/layout/activity_mistake_detail.xml) | 展示单条错题的题目、答案、解析与错误次数，可从错题集删除该记录。 |
+| [MistakeDetailActivity.java](../app/src/main/java/com/example/examapp/activity/MistakeDetailActivity.java) | [activity_mistake_detail.xml](../app/src/main/res/layout/activity_mistake_detail.xml) | 展示单条错题的题目、答案、解析与错误次数。「AI答疑」将当前题目带入聊天草稿，用户点发送后才提交。 |
 | [MistakeSelectActivity.java](../app/src/main/java/com/example/examapp/activity/MistakeSelectActivity.java) | [activity_mistake_select.xml](../app/src/main/res/layout/activity_mistake_select.xml) | 按当前标签列出错题，顶部提供总全选和按题型批量勾选。按钮高亮和总全选文案随手动勾选实时更新。练习与删除共用同一套选择逻辑。 |
 | [AiChatActivity.java](../app/src/main/java/com/example/examapp/activity/AiChatActivity.java) | [activity_ai_chat.xml](../app/src/main/res/layout/activity_ai_chat.xml) | 管理当前会话和发送草稿。题目作为只读引用随用户消息发送，发送后清空草稿。 |
-| [AiQuestionPickerDialog.java](../app/src/main/java/com/example/examapp/activity/AiQuestionPickerDialog.java) | [activity_search.xml](../app/src/main/res/layout/activity_search.xml) | 复用题库搜索页的布局和题目列表。点击题干加入草稿，点「预览题目」打开只读详情。可以逐道引用多题。 |
+| [AiQuestionPickerDialog.java](../app/src/main/java/com/example/examapp/activity/AiQuestionPickerDialog.java) | [activity_search.xml](../app/src/main/res/layout/activity_search.xml) | 默认打开完整题目列表，标签和题型都可多选，也可叠加关键词。同组命中任一已选项即可，标签、题型和关键词之间取交集。点击题干加入草稿，点「预览题目」打开只读详情。 |
 | [AiHistoryActivity.java](../app/src/main/java/com/example/examapp/activity/AiHistoryActivity.java) | [activity_ai_history.xml](../app/src/main/res/layout/activity_ai_history.xml) | 列出本地保存的首页问答与刷题问答会话，提供重命名和删除，选择会话后返回原聊天页切换。 |
 | [AiSettingsActivity.java](../app/src/main/java/com/example/examapp/activity/AiSettingsActivity.java) | [activity_ai_settings.xml](../app/src/main/res/layout/activity_ai_settings.xml) | 管理 DeepSeek API Key，并单独设置每次提问携带的历史消息条数。默认 25 条，用户和助手各算一条，设为 0 时跳过历史。 |
 
@@ -186,7 +186,7 @@ ExamApp/
 | --- | --- |
 | [ExampleUnitTest.java](../app/src/test/java/com/example/examapp/ExampleUnitTest.java) | 开发机上的 JUnit 示例，仅断言 `2 + 2 == 4`。 |
 | [ExampleInstrumentedTest.java](../app/src/androidTest/java/com/example/examapp/ExampleInstrumentedTest.java) | 设备端 AndroidJUnit4 示例，读取目标应用上下文并核对包名 `com.example.examapp`。 |
-| [AiChatRegressionTest.java](../app/src/androidTest/java/com/example/examapp/AiChatRegressionTest.java) | 验证旧数据库升级、多题引用保存和会话管理，以及选题保留草稿、历史页返回原聊天页。 |
+| [AiChatRegressionTest.java](../app/src/androidTest/java/com/example/examapp/AiChatRegressionTest.java) | 验证旧数据库升级、多题引用保存、会话切换、错题进入未发送草稿，以及引用列表的组合筛选。 |
 | [MistakeQuickSelectionTest.java](../app/src/androidTest/java/com/example/examapp/MistakeQuickSelectionTest.java) | 验证题型快捷勾选与手动勾选联动、多个标签匹配同一道题时去重、重建页面后保留勾选，以及复练和删除范围。 |
 
 AI 回归测试通过本地题库和测试会话验证存储与交互。真实 DeepSeek 请求、练习判题和双端对战仍需另外验证。

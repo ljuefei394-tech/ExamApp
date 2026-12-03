@@ -7,8 +7,10 @@ import static org.junit.Assert.assertTrue;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.UiAutomation;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -19,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.examapp.activity.AiChatActivity;
+import com.example.examapp.activity.MistakeDetailActivity;
 import com.example.examapp.ai.AiPromptBuilder;
 import com.example.examapp.database.DatabaseHelper;
 import com.example.examapp.model.AiMessage;
@@ -29,7 +32,9 @@ import org.junit.runner.RunWith;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 @RunWith(AndroidJUnit4.class)
@@ -95,10 +100,7 @@ public class AiChatRegressionTest {
     @Test
     public void selectingQuestionsKeepsDraftAndHistoryReturnsToSameChat() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        UiAutomation ui = InstrumentationRegistry.getInstrumentation().getUiAutomation();
-        AccessibilityServiceInfo info = ui.getServiceInfo();
-        info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
-        ui.setServiceInfo(info);
+        UiAutomation ui = uiAutomation();
         try (DatabaseHelper db = new DatabaseHelper(context)) {
             AiMessage seed = new AiMessage();
             seed.setRole(AiMessage.ROLE_USER);
@@ -148,6 +150,128 @@ public class AiChatRegressionTest {
                 db.deleteAiSession(sessionId);
             }
         }
+    }
+
+    @Test
+    public void mistakeDetailOpensChatWithAnUnsentQuestionReference() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        UiAutomation ui = uiAutomation();
+        try (DatabaseHelper db = new DatabaseHelper(context)) {
+            long questionId = db.findQuestions("Java中，哪个关键字用于定义类",
+                    Collections.emptyList(), Collections.singletonList(0)).get(0).getId();
+            SQLiteDatabase sqlite = db.getWritableDatabase();
+            ContentValues record = new ContentValues();
+            record.put("question_id", questionId);
+            long mistakeId = sqlite.insertOrThrow(DatabaseHelper.TABLE_MISTAKES, null, record);
+            int sessionCount = db.getAiSessionsList().size();
+            Intent intent = new Intent(context, MistakeDetailActivity.class)
+                    .putExtra("mistake_id", mistakeId)
+                    .putExtra("question_id", questionId);
+            try (ActivityScenario<MistakeDetailActivity> scenario = ActivityScenario.launch(intent)) {
+                click(findId(ui, "ai_help_button"));
+                assertEquals("新会话", text(findId(ui, "chat_title")));
+                await(ui, node -> text(node).startsWith("引用 · Java中，哪个关键字用于定义类"));
+                findId(ui, "send_button");
+                assertEquals(sessionCount, db.getAiSessionsList().size());
+                click(findId(ui, "back_button"));
+                findId(ui, "ai_help_button");
+                assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED, scenario.getState());
+            } finally {
+                sqlite.delete(DatabaseHelper.TABLE_MISTAKES, "_id=?", new String[]{String.valueOf(mistakeId)});
+            }
+        }
+    }
+
+    @Test
+    public void questionPickerBrowsesWithoutKeywordAndCombinesFilters() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        UiAutomation ui = uiAutomation();
+        try (DatabaseHelper db = new DatabaseHelper(context)) {
+            SQLiteDatabase sqlite = db.getWritableDatabase();
+            String tagAName = "筛选甲 " + UUID.randomUUID().toString().substring(0, 8);
+            String tagBName = "筛选乙 " + UUID.randomUUID().toString().substring(0, 8);
+            long tagA = insertTag(sqlite, tagAName);
+            long tagB = insertTag(sqlite, tagBName);
+            String firstText = tagAName + " 单选";
+            long first = insertQuestion(sqlite, firstText, 0, tagA, tagB);
+            long second = insertQuestion(sqlite, tagBName + " 判断", 2, tagA);
+            String outsideText = tagBName + " 单选";
+            long outside = insertQuestion(sqlite, outsideText, 0, tagB);
+            try (ActivityScenario<AiChatActivity> scenario = ActivityScenario.launch(AiChatActivity.class)) {
+                click(findId(ui, "select_question_button"));
+                await(ui, viewId("question_text").and(node -> text(node).equals(outsideText)));
+
+                click(findId(ui, "ai_tag_filter"));
+                click(await(ui, node -> text(node).equals(tagAName)));
+                click(await(ui, node -> text(node).equals(tagBName)));
+                click(await(ui, node -> text(node).equals("确认")));
+                await(ui, viewId("ai_tag_filter").and(node -> text(node).contains("已选 2 个")));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("3 道题")));
+                click(await(ui, node -> text(node).equals("单选题")));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("2 道题")));
+                click(await(ui, node -> text(node).equals("判断题")));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("3 道题")));
+                click(await(ui, node -> text(node).equals("单选题")));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("1 道题")));
+                click(await(ui, node -> text(node).equals("全部题型")));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("3 道题")));
+
+                click(findId(ui, "ai_tag_filter"));
+                click(await(ui, node -> text(node).equals(tagBName) && node.isChecked()));
+                await(ui, node -> text(node).equals(tagBName) && !node.isChecked());
+                click(await(ui, node -> text(node).equals("确认")));
+                assertTrue(text(findId(ui, "ai_tag_filter")), text(findId(ui, "ai_tag_filter")).contains(tagAName));
+                click(await(ui, node -> text(node).equals("单选题")));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("1 道题")));
+                await(ui, viewId("question_text").and(node -> text(node).equals(firstText)));
+
+                setText(findId(ui, "search_input"), "无匹配关键词");
+                click(findId(ui, "search_button"));
+                await(ui, viewId("result_count_text").and(node -> text(node).equals("未找到相关题目")));
+                setText(findId(ui, "search_input"), "");
+                click(findId(ui, "search_button"));
+                await(ui, viewId("result_count_text").and(node -> text(node).contains("1 道题")));
+                click(await(ui, viewId("question_text").and(node -> text(node).equals(firstText))));
+                await(ui, node -> text(node).equals("引用 · " + firstText));
+            } finally {
+                for (long id : new long[]{first, second, outside}) {
+                    String[] args = {String.valueOf(id)};
+                    sqlite.delete(DatabaseHelper.TABLE_QUESTION_TAG, "question_id=?", args);
+                    sqlite.delete(DatabaseHelper.TABLE_QUESTIONS, "_id=?", args);
+                }
+                sqlite.delete(DatabaseHelper.TABLE_TAGS, "_id IN (?,?)",
+                        new String[]{String.valueOf(tagA), String.valueOf(tagB)});
+            }
+        }
+    }
+
+    private static long insertTag(SQLiteDatabase db, String name) {
+        ContentValues tag = new ContentValues();
+        tag.put("tag_name", name);
+        return db.insertOrThrow(DatabaseHelper.TABLE_TAGS, null, tag);
+    }
+
+    private static long insertQuestion(SQLiteDatabase db, String text, int type, long... tagIds) {
+        ContentValues question = new ContentValues();
+        question.put("question_text", text);
+        question.put("question_type", type);
+        question.put("answer", "A");
+        long questionId = db.insertOrThrow(DatabaseHelper.TABLE_QUESTIONS, null, question);
+        for (long tagId : tagIds) {
+            ContentValues relation = new ContentValues();
+            relation.put("question_id", questionId);
+            relation.put("tag_id", tagId);
+            db.insertOrThrow(DatabaseHelper.TABLE_QUESTION_TAG, null, relation);
+        }
+        return questionId;
+    }
+
+    private static UiAutomation uiAutomation() {
+        UiAutomation ui = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        AccessibilityServiceInfo info = ui.getServiceInfo();
+        info.flags |= AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+        ui.setServiceInfo(info);
+        return ui;
     }
 
     private void searchForQuestion(UiAutomation ui, String query) {

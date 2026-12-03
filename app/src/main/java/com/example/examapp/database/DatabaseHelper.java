@@ -5,11 +5,13 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.text.TextUtils;
 import android.util.Log;
 
 import com.example.examapp.model.AiMessage;
 import com.example.examapp.model.AiSession;
 import com.example.examapp.model.Question;
+import com.example.examapp.model.Tag;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -19,9 +21,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
@@ -910,53 +912,63 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return null;
     }
 
-    public List<Question> searchQuestions(String keyword) {
+    public List<Tag> getQuestionTags() {
         SQLiteDatabase db = getReadableDatabase();
-        List<Question> results = new ArrayList<>();
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return results;
-        }
-
-        String like = "%" + keyword.trim() + "%";
-        Set<Long> questionIds = new LinkedHashSet<>();
-        Cursor cursor = db.rawQuery(
-                "SELECT _id FROM " + TABLE_QUESTIONS +
-                        " WHERE question_text LIKE ? OR answer LIKE ? OR explanation LIKE ? OR knowledge_point LIKE ?",
-                new String[]{like, like, like, like});
-        try {
+        List<Tag> tags = new ArrayList<>();
+        try (Cursor cursor = db.query(TABLE_TAGS, new String[]{"_id", "tag_name"},
+                "tag_name <> ?", new String[]{"全部"}, null, null, "is_top DESC, create_time DESC, _id DESC")) {
             while (cursor.moveToNext()) {
-                questionIds.add(cursor.getLong(0));
+                Tag tag = new Tag();
+                tag.setId(cursor.getLong(0));
+                tag.setTagName(cursor.getString(1));
+                tags.add(tag);
             }
-        } finally {
-            cursor.close();
         }
+        return tags;
+    }
 
-        Cursor tagCursor = db.rawQuery("SELECT _id FROM " + TABLE_TAGS + " WHERE tag_name LIKE ?",
-                new String[]{like});
-        try {
-            while (tagCursor.moveToNext()) {
-                long tagId = tagCursor.getLong(0);
-                Cursor tqCursor = db.rawQuery("SELECT question_id FROM " + TABLE_QUESTION_TAG + " WHERE tag_id=?",
-                        new String[]{String.valueOf(tagId)});
-                try {
-                    while (tqCursor.moveToNext()) {
-                        questionIds.add(tqCursor.getLong(0));
-                    }
-                } finally {
-                    tqCursor.close();
-                }
+    public List<Question> findQuestions(String keyword, Collection<Long> tagIds, Collection<Integer> questionTypes) {
+        SQLiteDatabase db = getReadableDatabase();
+        StringBuilder query = new StringBuilder("SELECT q._id, q.question_text, q.question_type, q.options, ")
+                .append("q.answer, q.explanation, q.knowledge_point FROM ").append(TABLE_QUESTIONS)
+                .append(" q WHERE 1=1");
+        List<String> args = new ArrayList<>();
+        if (!tagIds.isEmpty()) {
+            query.append(" AND EXISTS (SELECT 1 FROM ").append(TABLE_QUESTION_TAG)
+                    .append(" qt WHERE qt.question_id=q._id AND qt.tag_id IN ");
+            appendFilterValues(query, args, tagIds);
+            query.append(")");
+        }
+        if (!questionTypes.isEmpty()) {
+            query.append(" AND q.question_type IN ");
+            appendFilterValues(query, args, questionTypes);
+        }
+        String trimmedKeyword = keyword == null ? "" : keyword.trim();
+        if (!trimmedKeyword.isEmpty()) {
+            query.append(" AND (q.question_text LIKE ? OR q.answer LIKE ? OR q.explanation LIKE ?")
+                    .append(" OR q.knowledge_point LIKE ? OR EXISTS (SELECT 1 FROM ").append(TABLE_QUESTION_TAG)
+                    .append(" qt JOIN ").append(TABLE_TAGS)
+                    .append(" t ON t._id=qt.tag_id WHERE qt.question_id=q._id AND t.tag_name LIKE ?))");
+            String like = "%" + trimmedKeyword + "%";
+            for (int i = 0; i < 5; i++) {
+                args.add(like);
             }
-        } finally {
-            tagCursor.close();
         }
-
-        for (Long id : questionIds) {
-            Question question = getQuestionById(id);
-            if (question != null) {
-                results.add(question);
+        query.append(" ORDER BY q._id DESC");
+        List<Question> results = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery(query.toString(), args.toArray(new String[0]))) {
+            while (cursor.moveToNext()) {
+                results.add(readQuestion(cursor));
             }
         }
         return results;
+    }
+
+    private void appendFilterValues(StringBuilder query, List<String> args, Collection<? extends Number> values) {
+        query.append("(").append(TextUtils.join(",", Collections.nCopies(values.size(), "?"))).append(")");
+        for (Number value : values) {
+            args.add(value.toString());
+        }
     }
 
     private void touchAiSession(SQLiteDatabase db, long sessionId) {

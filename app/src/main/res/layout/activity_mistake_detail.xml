@@ -114,4 +114,14 @@
 
     </ScrollView>
 
+    <Button
+        android:id="@+id/ai_help_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_large"
+        android:layout_marginEnd="@dimen/spacing_large"
+        android:layout_marginBottom="@dimen/spacing_medium"
+        android:minHeight="48dp"
+        android:text="@string/mistake_ai_help" />
+
 </LinearLayout>

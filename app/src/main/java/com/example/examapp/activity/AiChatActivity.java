@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class AiChatActivity extends AppCompatActivity {
+    static final String EXTRA_DRAFT_QUESTION_ID = "draft_question_id";
     private static final long NO_SESSION = -1L;
     private static final String STATE_SESSION_ID = "session_id";
     private static final String STATE_DRAFT_QUESTIONS = "draft_questions";
@@ -120,6 +121,14 @@ public class AiChatActivity extends AppCompatActivity {
                         draftQuestions.add(question);
                     }
                 }
+            }
+        } else if (getIntent().hasExtra(EXTRA_DRAFT_QUESTION_ID)) {
+            long questionId = getIntent().getLongExtra(EXTRA_DRAFT_QUESTION_ID, -1L);
+            Question question = dbHelper.getQuestionById(questionId);
+            if (question != null) {
+                draftQuestions.add(question);
+            } else {
+                Toast.makeText(this, R.string.ai_reference_missing, Toast.LENGTH_SHORT).show();
             }
         }
         renderDraftReferences();

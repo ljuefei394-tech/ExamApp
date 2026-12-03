@@ -1,13 +1,17 @@
 package com.example.examapp.activity;
 
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -17,9 +21,14 @@ import com.example.examapp.R;
 import com.example.examapp.adapter.QuestionAdapter;
 import com.example.examapp.database.DatabaseHelper;
 import com.example.examapp.model.Question;
+import com.example.examapp.model.Tag;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 class AiQuestionPickerDialog extends Dialog {
     interface OnQuestionSelected {
@@ -28,10 +37,15 @@ class AiQuestionPickerDialog extends Dialog {
 
     private final DatabaseHelper dbHelper;
     private final OnQuestionSelected listener;
+    private final Map<Long, String> selectedTags = new LinkedHashMap<>();
+    private final Set<Integer> selectedTypes = new HashSet<>();
+    private Button tagFilter;
+    private LinearLayout typeFilterBar;
     private EditText searchInput;
     private TextView resultStatus;
     private RecyclerView resultList;
     private QuestionAdapter adapter;
+    private AlertDialog tagDialog;
     private Dialog detailDialog;
     private final List<Question> results = new ArrayList<>();
 
@@ -53,7 +67,6 @@ class AiQuestionPickerDialog extends Dialog {
         TextView title = findViewById(R.id.search_title);
         title.setText(R.string.ai_pick_question);
         resultStatus = findViewById(R.id.result_count_text);
-        resultStatus.setText(R.string.ai_picker_hint);
         resultList = findViewById(R.id.result_recycler_view);
         resultList.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new QuestionAdapter(getContext(), results, question -> {
@@ -61,6 +74,7 @@ class AiQuestionPickerDialog extends Dialog {
             dismiss();
         }, this::preview);
         resultList.setAdapter(adapter);
+        setupFilters();
         findViewById(R.id.back_button).setOnClickListener(v -> dismiss());
         findViewById(R.id.search_button).setOnClickListener(v -> search());
         searchInput.setOnEditorActionListener((v, action, event) -> {
@@ -70,23 +84,119 @@ class AiQuestionPickerDialog extends Dialog {
             }
             return false;
         });
+        applyFilters();
     }
 
-    private void search() {
-        String keyword = searchInput.getText().toString().trim();
-        if (keyword.isEmpty()) {
-            searchInput.setError("请输入搜索关键词");
-            return;
+    private void setupFilters() {
+        findViewById(R.id.ai_question_filters).setVisibility(View.VISIBLE);
+        tagFilter = findViewById(R.id.ai_tag_filter);
+        updateTagButton();
+        tagFilter.setOnClickListener(v -> showTagFilter());
+        typeFilterBar = findViewById(R.id.ai_type_filter_bar);
+
+        int[] labels = {R.string.all_types, R.string.single_choice, R.string.multi_choice,
+                R.string.true_false, R.string.question_type_fill_blank, R.string.question_type_essay};
+        int spacing = getContext().getResources().getDimensionPixelSize(R.dimen.spacing_small);
+        for (int i = 0; i < labels.length; i++) {
+            int type = i - 1;
+            Button button = new Button(getContext());
+            button.setText(labels[i]);
+            button.setTextSize(13);
+            button.setSingleLine(true);
+            button.setPadding(spacing, 0, spacing, 0);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(spacing);
+            typeFilterBar.addView(button, params);
+            button.setOnClickListener(v -> {
+                if (type == -1) {
+                    selectedTypes.clear();
+                } else if (!selectedTypes.add(type)) {
+                    selectedTypes.remove(type);
+                }
+                updateTypeButtons();
+                applyFilters();
+            });
         }
+        updateTypeButtons();
+    }
+
+    private void updateTypeButtons() {
+        for (int i = 0; i < typeFilterBar.getChildCount(); i++) {
+            Button button = (Button) typeFilterBar.getChildAt(i);
+            boolean selected = i == 0 ? selectedTypes.isEmpty() : selectedTypes.contains(i - 1);
+            button.setSelected(selected);
+            button.setBackgroundResource(selected ? R.drawable.tag_selected_bg : R.drawable.tag_normal_bg);
+            button.setTextColor(selected ? Color.WHITE : Color.BLACK);
+        }
+    }
+
+    private void showTagFilter() {
+        List<Tag> tags = dbHelper.getQuestionTags();
+        String[] names = new String[tags.size()];
+        boolean[] checked = new boolean[tags.size()];
+        for (int i = 0; i < tags.size(); i++) {
+            Tag tag = tags.get(i);
+            names[i] = tag.getTagName();
+            checked[i] = selectedTags.containsKey(tag.getId());
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext())
+                .setTitle(R.string.ai_picker_choose_tags)
+                .setNegativeButton(R.string.cancel, null)
+                .setNeutralButton(R.string.clear, (dialog, which) -> {
+                    selectedTags.clear();
+                    updateTagButton();
+                    applyFilters();
+                })
+                .setPositiveButton(R.string.confirm, (dialog, which) -> {
+                    selectedTags.clear();
+                    for (int i = 0; i < tags.size(); i++) {
+                        if (checked[i]) {
+                            selectedTags.put(tags.get(i).getId(), names[i]);
+                        }
+                    }
+                    updateTagButton();
+                    applyFilters();
+                });
+        if (tags.isEmpty()) {
+            builder.setMessage(R.string.ai_picker_no_tags);
+        } else {
+            builder.setMultiChoiceItems(names, checked, (dialog, index, isChecked) -> checked[index] = isChecked);
+        }
+        tagDialog = builder.show();
+        tagDialog.setOnDismissListener(dialog -> {
+            if (tagDialog == dialog) {
+                tagDialog = null;
+            }
+        });
+    }
+
+    private void updateTagButton() {
+        String label;
+        if (selectedTags.isEmpty()) {
+            label = getContext().getString(R.string.ai_picker_all_tags);
+        } else if (selectedTags.size() == 1) {
+            label = selectedTags.values().iterator().next();
+        } else {
+            label = getContext().getString(R.string.ai_picker_tag_count, selectedTags.size());
+        }
+        tagFilter.setText(getContext().getString(R.string.ai_picker_tag_filter, label));
+    }
+
+    private void applyFilters() {
+        String keyword = searchInput.getText().toString();
         results.clear();
-        results.addAll(dbHelper.searchQuestions(keyword));
+        results.addAll(dbHelper.findQuestions(keyword, selectedTags.keySet(), selectedTypes));
         adapter.notifyDataSetChanged();
         if (!results.isEmpty()) {
             resultList.scrollToPosition(0);
         }
         resultStatus.setText(results.isEmpty() ? getContext().getString(R.string.ai_picker_no_results)
                 : getContext().getString(R.string.ai_picker_results, results.size()));
+    }
 
+    private void search() {
+        applyFilters();
         InputMethodManager keyboard = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (keyboard != null) {
             keyboard.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
@@ -115,6 +225,9 @@ class AiQuestionPickerDialog extends Dialog {
 
     @Override
     public void dismiss() {
+        if (tagDialog != null) {
+            tagDialog.dismiss();
+        }
         if (detailDialog != null) {
             detailDialog.dismiss();
         }
