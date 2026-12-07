@@ -1,6 +1,7 @@
 package com.example.examapp.activity;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
@@ -29,7 +30,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import com.example.examapp.utils.AnswerOptionMatcher;
 import com.example.examapp.utils.QuestionSelection;
+import java.util.Set;
 
 public class PracticeActivity extends AppCompatActivity {
 
@@ -39,7 +42,8 @@ public class PracticeActivity extends AppCompatActivity {
     private ImageView practiceBackButton;
     private ProgressBar practiceProgressBar;
     private LinearLayout optionsContainer;
-    private CheckBox option1, option2, option3, option4;
+    private final List<CheckBox> optionCheckBoxes = new ArrayList<>();
+    private CompoundButton.OnCheckedChangeListener singleChoiceOptionListener;
     private RadioGroup judgeAnswerGroup;
     private RadioButton judgeTrue, judgeFalse;
     private EditText fillAnswerInput;
@@ -143,10 +147,6 @@ public class PracticeActivity extends AppCompatActivity {
             practiceBackButton.setOnClickListener(v -> finish());
         }
         optionsContainer = findViewById(R.id.options_container);
-        option1 = findViewById(R.id.option1);
-        option2 = findViewById(R.id.option2);
-        option3 = findViewById(R.id.option3);
-        option4 = findViewById(R.id.option4);
         judgeAnswerGroup = findViewById(R.id.judge_answer_group);
         judgeTrue = findViewById(R.id.judge_true);
         judgeFalse = findViewById(R.id.judge_false);
@@ -231,7 +231,7 @@ public class PracticeActivity extends AppCompatActivity {
     }
 
     private void setupOptionListeners() {
-        CompoundButton.OnCheckedChangeListener optionListener = (buttonView, isChecked) -> {
+        singleChoiceOptionListener = (buttonView, isChecked) -> {
             if (isUpdatingOptionChecks || !isChecked || questionList == null || questionList.isEmpty()) {
                 return;
             }
@@ -242,18 +242,13 @@ public class PracticeActivity extends AppCompatActivity {
             }
 
             isUpdatingOptionChecks = true;
-            for (CheckBox option : getOptionCheckBoxes()) {
+            for (CheckBox option : optionCheckBoxes) {
                 if (option != buttonView) {
                     option.setChecked(false);
                 }
             }
             isUpdatingOptionChecks = false;
         };
-
-        option1.setOnCheckedChangeListener(optionListener);
-        option2.setOnCheckedChangeListener(optionListener);
-        option3.setOnCheckedChangeListener(optionListener);
-        option4.setOnCheckedChangeListener(optionListener);
     }
 
     private void initData() {
@@ -309,16 +304,7 @@ public class PracticeActivity extends AppCompatActivity {
             q.setId(cursor.getLong(0));
             q.setQuestionText(cursor.getString(1));
             q.setQuestionType(cursor.getInt(2));
-            String optionsStr = cursor.getString(3);
-            if (optionsStr != null) {
-                optionsStr = optionsStr.replace("[", "").replace("]", "").replace("\"", "");
-                String[] opts = optionsStr.split(",");
-                List<String> options = new ArrayList<>();
-                for (String opt : opts) {
-                    options.add(opt.trim());
-                }
-                q.setOptions(options);
-            }
+            q.setOptions(DatabaseHelper.parseOptions(cursor.getString(3)));
             q.setAnswer(cursor.getString(4));
             q.setExplanation(cursor.getString(5));
             allQuestions.add(q);
@@ -376,17 +362,10 @@ public class PracticeActivity extends AppCompatActivity {
         }
         questionText.setText(q.getQuestionText());
 
-        // 隐藏所有输入控件
-        option1.setVisibility(View.GONE);
-        option2.setVisibility(View.GONE);
-        option3.setVisibility(View.GONE);
-        option4.setVisibility(View.GONE);
-        isUpdatingOptionChecks = true;
-        option1.setChecked(false);
-        option2.setChecked(false);
-        option3.setChecked(false);
-        option4.setChecked(false);
-        isUpdatingOptionChecks = false;
+        // 隐藏并重置所有输入控件
+        optionsContainer.setVisibility(View.GONE);
+        optionsContainer.removeAllViews();
+        optionCheckBoxes.clear();
         judgeAnswerGroup.setVisibility(View.GONE);
         fillAnswerInput.setVisibility(View.GONE);
         essayAnswerInput.setVisibility(View.GONE);
@@ -416,52 +395,38 @@ public class PracticeActivity extends AppCompatActivity {
         typeText.setText(typeString);
         // 根据题型显示对应的输入控件
         if (questionType == 0 || questionType == 1) {
-            // 单选题或多选题 - 显示选项
+            // 单选题或多选题 - 动态生成选项，支持任意数量选项
+            optionsContainer.setVisibility(View.VISIBLE);
             List<String> options = q.getOptions();
-            if (options != null) {
-                for (int i = 0; i < options.size() && i < 4; i++) {
-                    CheckBox cb = null;
-                    switch (i) {
-                        case 0: cb = option1; break;
-                        case 1: cb = option2; break;
-                        case 2: cb = option3; break;
-                        case 3: cb = option4; break;
-                    }
-                    if (cb != null) {
-                        cb.setVisibility(View.VISIBLE);
-                        cb.setText(options.get(i));
-                        cb.setChecked(false);
-                    }
-                }
-            }
-            
-            // 恢复之前的选择
-            String savedAnswer = userAnswers.get(currentIndex);
-            if (!savedAnswer.isEmpty()) {
-                String[] answers = savedAnswer.split(",");
+            if (options != null && !options.isEmpty()) {
+                LayoutInflater inflater = LayoutInflater.from(this);
+                int marginBottom = (int) (10 * getResources().getDisplayMetrics().density);
+                String savedAnswer = userAnswers.get(currentIndex);
+                Set<String> restoredAnswers = AnswerOptionMatcher.extractMatchedOptions(savedAnswer, options);
                 boolean restoredSingleAnswer = false;
+
                 isUpdatingOptionChecks = true;
-                for (String answer : answers) {
-                    String trimmedAnswer = answer.trim();
+                for (int i = 0; i < options.size(); i++) {
+                    String optText = options.get(i);
+                    CheckBox cb = (CheckBox) inflater.inflate(R.layout.item_practice_option, optionsContainer, false);
+                    cb.setText(optText);
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT);
+                    params.bottomMargin = (i < options.size() - 1) ? marginBottom : 0;
+                    cb.setLayoutParams(params);
+
+                    boolean shouldCheck = restoredAnswers.contains(optText == null ? "" : optText.trim());
                     if (questionType == 0 && restoredSingleAnswer) {
-                        break;
+                        shouldCheck = false;
                     }
-                    if (option1.getVisibility() == View.VISIBLE && trimmedAnswer.equals(option1.getText().toString())) {
-                        option1.setChecked(true);
+                    cb.setChecked(shouldCheck);
+                    if (shouldCheck) {
                         restoredSingleAnswer = true;
                     }
-                    if (option2.getVisibility() == View.VISIBLE && trimmedAnswer.equals(option2.getText().toString())) {
-                        option2.setChecked(true);
-                        restoredSingleAnswer = true;
-                    }
-                    if (option3.getVisibility() == View.VISIBLE && trimmedAnswer.equals(option3.getText().toString())) {
-                        option3.setChecked(true);
-                        restoredSingleAnswer = true;
-                    }
-                    if (option4.getVisibility() == View.VISIBLE && trimmedAnswer.equals(option4.getText().toString())) {
-                        option4.setChecked(true);
-                        restoredSingleAnswer = true;
-                    }
+                    cb.setOnCheckedChangeListener(singleChoiceOptionListener);
+                    optionsContainer.addView(cb);
+                    optionCheckBoxes.add(cb);
                 }
                 isUpdatingOptionChecks = false;
             }
@@ -537,12 +502,12 @@ public class PracticeActivity extends AppCompatActivity {
 
         userAnswers.set(currentIndex, answer);
 
-        boolean isCorrect = checkAnswer(answer, q.getAnswer(), questionType);
+        boolean isCorrect = checkAnswer(answer, q.getAnswer(), questionType, q.getOptions());
         isCorrectList.set(currentIndex, isCorrect);
     }
 
-    private CheckBox[] getOptionCheckBoxes() {
-        return new CheckBox[]{option1, option2, option3, option4};
+    private List<CheckBox> getOptionCheckBoxes() {
+        return optionCheckBoxes;
     }
 
     private void showAnswerFeedback() {
@@ -583,13 +548,7 @@ public class PracticeActivity extends AppCompatActivity {
         int type = q.getQuestionType();
         String answer = safeText(q.getAnswer());
         if (type == 0 || type == 1) {
-            java.util.Set<String> correctSet = new java.util.HashSet<>();
-            for (String part : answer.replace("，", ",").split(",")) {
-                String trimmed = part.trim();
-                if (!trimmed.isEmpty()) {
-                    correctSet.add(trimmed);
-                }
-            }
+            java.util.Set<String> correctSet = AnswerOptionMatcher.extractMatchedOptions(answer, q.getOptions());
             for (CheckBox cb : getOptionCheckBoxes()) {
                 if (cb.getVisibility() != View.VISIBLE) {
                     continue;
@@ -636,10 +595,9 @@ public class PracticeActivity extends AppCompatActivity {
     }
 
     private void setAnswerInputsEnabled(boolean enabled) {
-        option1.setEnabled(enabled);
-        option2.setEnabled(enabled);
-        option3.setEnabled(enabled);
-        option4.setEnabled(enabled);
+        for (CheckBox cb : optionCheckBoxes) {
+            cb.setEnabled(enabled);
+        }
         judgeTrue.setEnabled(enabled);
         judgeFalse.setEnabled(enabled);
         fillAnswerInput.setEnabled(enabled);
@@ -680,7 +638,7 @@ public class PracticeActivity extends AppCompatActivity {
     private void requestAiScore(int questionIndex) {
         Question question = questionList.get(questionIndex);
         String userAnswer = userAnswers.get(questionIndex);
-        boolean fallbackCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType());
+        boolean fallbackCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType(), question.getOptions());
 
         FeedbackState state = feedback.get(questionIndex);
         if (!DeepSeekClient.hasApiKey(this)) {
@@ -718,7 +676,7 @@ public class PracticeActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                boolean localCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType());
+                boolean localCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType(), question.getOptions());
                 isCorrectList.set(questionIndex, localCorrect);
                 String errorText = "AI 请求失败：" + message + "\n已按本地标准答案判分：" + (localCorrect ? "正确" : "错误");
                 dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, errorText,
@@ -810,7 +768,7 @@ public class PracticeActivity extends AppCompatActivity {
         return text.length() > maxLength ? text.substring(0, maxLength) + "..." : text;
     }
 
-    private boolean checkAnswer(String userAnswer, String correctAnswer, int questionType) {
+    private boolean checkAnswer(String userAnswer, String correctAnswer, int questionType, List<String> options) {
         if (userAnswer == null || userAnswer.isEmpty() || correctAnswer == null) {
             return false;
         }
@@ -819,28 +777,8 @@ public class PracticeActivity extends AppCompatActivity {
             // 单选题或判断题 - 精确匹配
             return userAnswer.trim().equals(correctAnswer.trim());
         } else if (questionType == 1) {
-            // 多选题 - 比较选项集合
-            String normalizedUserAnswer = userAnswer.replace("，", ",");
-            String normalizedCorrectAnswer = correctAnswer.replace("，", ",");
-            String[] userAnswers = normalizedUserAnswer.split(",");
-            String[] correctAnswers = normalizedCorrectAnswer.split(",");
-
-            if (userAnswers.length != correctAnswers.length) {
-                return false;
-            }
-
-            java.util.Set<String> userSet = new java.util.HashSet<>();
-            for (String ans : userAnswers) {
-                userSet.add(ans.trim());
-            }
-
-            for (String correctAns : correctAnswers) {
-                if (!userSet.contains(correctAns.trim())) {
-                    return false;
-                }
-            }
-
-            return true;
+            // 多选题 - 比较选项集合（兼容含逗号选项文本）
+            return AnswerOptionMatcher.isMultiChoiceCorrect(userAnswer, correctAnswer, options);
         } else if (questionType == 3) {
             // 填空题 - 简单包含检查（可以根据需要改进）
             String normalizedUserAnswer = userAnswer.replace("，", ",");

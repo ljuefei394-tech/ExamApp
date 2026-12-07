@@ -122,7 +122,8 @@ public class BattleActivity extends AppCompatActivity {
     private boolean goEasyConnected = false;
     private boolean peerReady;
     private int roundNumber;
-    private AlertDialog gameOverDialog, historyDialog;
+    private AlertDialog gameOverDialog;
+    private BattleHistoryViewController historyController;
     private Runnable retrySettlement;
     private boolean awaitingSettlement;
 
@@ -178,6 +179,8 @@ public class BattleActivity extends AppCompatActivity {
         btnStartGame.setOnClickListener(v -> startGame());
         btnSubmit.setOnClickListener(v -> submitAnswer());
         btnViewHistory.setOnClickListener(v -> showHistory());
+        historyController = new BattleHistoryViewController(
+                this, findViewById(R.id.layout_history), dbHelper, this::hideHistory);
 
         View backBtn = findViewById(R.id.battle_back_button);
         if (backBtn != null) {
@@ -1312,6 +1315,7 @@ public class BattleActivity extends AppCompatActivity {
     }
 
     private void showRoomUI() {
+        if (historyController != null) historyController.hide();
         layoutGame.setVisibility(View.GONE);
         layoutLobby.setVisibility(View.VISIBLE);
         btnStartGame.setText(roundNumber > 0 ? "开始下一局" : "开始游戏");
@@ -1319,13 +1323,14 @@ public class BattleActivity extends AppCompatActivity {
 
     private void dismissRoundDialogs() {
         if (gameOverDialog != null) gameOverDialog.dismiss();
-        if (historyDialog != null) historyDialog.dismiss();
-        gameOverDialog = historyDialog = null;
+        gameOverDialog = null;
+        if (historyController != null) historyController.dismissDialogs();
     }
 
     private void showGameUI() {
         dismissRoundDialogs();
         runOnUiThread(() -> {
+            if (historyController != null) historyController.hide();
             layoutLobby.setVisibility(View.GONE);
             layoutGame.setVisibility(View.VISIBLE);
         });
@@ -1365,8 +1370,13 @@ public class BattleActivity extends AppCompatActivity {
     }
 
     @Override public void onBackPressed() {
-        if (currentRoomId != null) backToLobby();
-        else super.onBackPressed();
+        if (historyController != null && historyController.isShowing()) {
+            hideHistory();
+        } else if (currentRoomId != null) {
+            backToLobby();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     private void backToLobby() {
@@ -1380,6 +1390,7 @@ public class BattleActivity extends AppCompatActivity {
         leaveRoomButton.setVisibility(View.GONE);
         btnStartGame.setText("开始游戏");
         runOnUiThread(() -> {
+            if (historyController != null) historyController.hide();
             layoutLobby.setVisibility(View.VISIBLE);
             layoutGame.setVisibility(View.GONE);
             updateStatus("准备就绪");
@@ -1387,71 +1398,19 @@ public class BattleActivity extends AppCompatActivity {
     }
 
     private void showHistory() {
-        if (currentUser == null) return;
-
-        Cursor cursor = dbHelper.getBattleRecordsByUserId(currentUser.getId());
-
-        StringBuilder history = new StringBuilder("=== 对战历史 ===\n\n");
-
-        if (cursor != null && cursor.getCount() > 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-
-            while (cursor.moveToNext()) {
-                long startTime = cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_START_TIME));
-                String date = startTime > 1000000000000L ? sdf.format(new Date(startTime)) : "未知时间";
-
-                String player1Name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER1_NAME));
-                String player2Name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER2_NAME));
-
-                int player1Id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER1_ID));
-                int player2Id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER2_ID));
-
-                if (player1Name == null || player1Name.isEmpty()) {
-                    player1Name = "玩家" + player1Id;
-                }
-                if (player2Name == null || player2Name.isEmpty()) {
-                    player2Name = player2Id > 0 ? "玩家" + player2Id : "对手";
-                }
-
-                int player1Score = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER1_SCORE));
-                int player2Score = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER2_SCORE));
-                double player1Accuracy = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER1_ACCURACY));
-                double player2Accuracy = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_PLAYER2_ACCURACY));
-
-                int winnerId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_WINNER_ID));
-
-                String winnerName;
-                if (cursor.isNull(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_WINNER_ID))) {
-                    winnerName = "未结算";
-                } else if (winnerId == 0) {
-                    winnerName = "平局";
-                } else if (winnerId == player1Id) {
-                    winnerName = player1Id == player2Id ? "历史记录无法区分胜方" : player1Name + (player1Name.equals(player2Name) ? "（房主）赢" : "赢");
-                } else if (winnerId == player2Id) {
-                    winnerName = player2Name + (player1Name.equals(player2Name) ? "（客方）赢" : "赢");
-                } else {
-                    winnerName = "未知";
-                }
-
-                history.append("时间: ").append(date).append("\n")
-                        .append(player1Name).append(" vs ").append(player2Name).append("\n")
-                        .append("结果: ").append(winnerName).append("\n")
-                        .append("得分: ").append(player1Score).append(" vs ").append(player2Score).append("\n")
-                        .append("准确率: ").append(String.format("%.1f", player1Accuracy)).append("% vs ")
-                        .append(String.format("%.1f", player2Accuracy)).append("%\n")
-                        .append("-------------------\n\n");
-            }
-        } else {
-            history.append("暂无对战记录");
+        if (currentUser == null) {
+            Toast.makeText(this, "请先设置用户名", Toast.LENGTH_SHORT).show();
+            return;
         }
+        layoutLobby.setVisibility(View.GONE);
+        historyController.show(currentUser);
+    }
 
-        if (cursor != null) cursor.close();
-
-        historyDialog = new AlertDialog.Builder(this)
-                .setTitle("对战历史")
-                .setMessage(history.toString())
-                .setPositiveButton("关闭", null)
-                .show();
+    private void hideHistory() {
+        if (historyController != null) historyController.hide();
+        if (!gameInProgress) {
+            layoutLobby.setVisibility(View.VISIBLE);
+        }
     }
 
     private void updateStatus(String status) {

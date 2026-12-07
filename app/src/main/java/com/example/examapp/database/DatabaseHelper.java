@@ -8,10 +8,14 @@ import android.database.Cursor;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.example.examapp.importer.ImportedQuestion;
 import com.example.examapp.model.AiMessage;
 import com.example.examapp.model.AiSession;
+import com.example.examapp.model.BattleDetailItem;
+import com.example.examapp.model.BattleHistoryRecord;
 import com.example.examapp.model.Question;
 import com.example.examapp.model.Tag;
+import com.example.examapp.utils.Constants;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -21,11 +25,16 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
+import java.util.Set;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
@@ -794,6 +803,137 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(userId), String.valueOf(userId)});
     }
 
+    public List<BattleHistoryRecord> getBattleHistoryRecords(int userId) {
+        List<BattleHistoryRecord> records = new ArrayList<>();
+        try (Cursor cursor = getBattleRecordsByUserId(userId)) {
+            if (cursor == null) {
+                return records;
+            }
+            int idxId = cursor.getColumnIndexOrThrow(COLUMN_RECORD_ID);
+            int idxRoomId = cursor.getColumnIndexOrThrow(COLUMN_ROOM_ID);
+            int idxPlayer1Id = cursor.getColumnIndexOrThrow(COLUMN_PLAYER1_ID);
+            int idxPlayer2Id = cursor.getColumnIndexOrThrow(COLUMN_PLAYER2_ID);
+            int idxPlayer1Name = cursor.getColumnIndexOrThrow(COLUMN_PLAYER1_NAME);
+            int idxPlayer2Name = cursor.getColumnIndexOrThrow(COLUMN_PLAYER2_NAME);
+            int idxWinnerId = cursor.getColumnIndexOrThrow(COLUMN_WINNER_ID);
+            int idxPlayer1Score = cursor.getColumnIndexOrThrow(COLUMN_PLAYER1_SCORE);
+            int idxPlayer2Score = cursor.getColumnIndexOrThrow(COLUMN_PLAYER2_SCORE);
+            int idxPlayer1Acc = cursor.getColumnIndexOrThrow(COLUMN_PLAYER1_ACCURACY);
+            int idxPlayer2Acc = cursor.getColumnIndexOrThrow(COLUMN_PLAYER2_ACCURACY);
+            int idxStartTime = cursor.getColumnIndexOrThrow(COLUMN_START_TIME);
+            int idxEndTime = cursor.getColumnIndexOrThrow(COLUMN_END_TIME);
+            int idxTotalQuestions = cursor.getColumnIndexOrThrow(COLUMN_TOTAL_QUESTIONS);
+
+            while (cursor.moveToNext()) {
+                BattleHistoryRecord record = new BattleHistoryRecord();
+                record.setId(cursor.getLong(idxId));
+                record.setRoomId(cursor.getString(idxRoomId));
+                record.setPlayer1Id(cursor.getInt(idxPlayer1Id));
+                record.setPlayer2Id(cursor.getInt(idxPlayer2Id));
+                record.setPlayer1Name(cursor.getString(idxPlayer1Name));
+                record.setPlayer2Name(cursor.getString(idxPlayer2Name));
+                record.setWinnerId(cursor.isNull(idxWinnerId) ? null : cursor.getInt(idxWinnerId));
+                record.setPlayer1Score(cursor.getInt(idxPlayer1Score));
+                record.setPlayer2Score(cursor.getInt(idxPlayer2Score));
+                record.setPlayer1Accuracy(cursor.getDouble(idxPlayer1Acc));
+                record.setPlayer2Accuracy(cursor.getDouble(idxPlayer2Acc));
+                record.setStartTime(cursor.getLong(idxStartTime));
+                record.setEndTime(cursor.getLong(idxEndTime));
+                record.setTotalQuestions(cursor.getInt(idxTotalQuestions));
+                records.add(record);
+            }
+        }
+        return records;
+    }
+
+    public List<BattleDetailItem> getBattleDetailItems(long battleRecordId, int currentUserId) {
+        Map<Integer, BattleDetailItem> itemsByQuestion = new LinkedHashMap<>();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(TABLE_BATTLE_DETAIL,
+                new String[]{COLUMN_QUESTION_ID_FK, COLUMN_PLAYER_ID, COLUMN_SELECTED_ANSWER,
+                        COLUMN_IS_CORRECT, COLUMN_TIME_COST},
+                COLUMN_BATTLE_RECORD_ID + "=?",
+                new String[]{String.valueOf(battleRecordId)},
+                null, null, COLUMN_DETAIL_ID + " ASC")) {
+            while (cursor.moveToNext()) {
+                int questionId = cursor.getInt(0);
+                int playerId = cursor.getInt(1);
+                String selectedAnswer = cursor.getString(2);
+                boolean isCorrect = cursor.getInt(3) != 0;
+                long timeCost = cursor.getLong(4);
+
+                BattleDetailItem item = itemsByQuestion.get(questionId);
+                if (item == null) {
+                    item = new BattleDetailItem(questionId);
+                    itemsByQuestion.put(questionId, item);
+                }
+
+                if (playerId == currentUserId && !item.hasMyDetail()) {
+                    item.setHasMyDetail(true);
+                    item.setMySelectedAnswer(selectedAnswer);
+                    item.setMyCorrect(isCorrect);
+                    item.setMyTimeCost(timeCost);
+                } else if (!item.hasOpponentDetail()) {
+                    item.setHasOpponentDetail(true);
+                    item.setOpponentSelectedAnswer(selectedAnswer);
+                    item.setOpponentCorrect(isCorrect);
+                    item.setOpponentTimeCost(timeCost);
+                }
+            }
+        }
+
+        for (BattleDetailItem item : itemsByQuestion.values()) {
+            Question question = getQuestionById(item.getQuestionId());
+            if (question != null) {
+                item.setQuestionText(question.getQuestionText());
+                item.setQuestionType(question.getQuestionType());
+                List<String> options = question.getOptions();
+                if (question.getQuestionType() == Constants.TYPE_TRUE_FALSE
+                        && (options == null || options.isEmpty())) {
+                    options = Arrays.asList("正确", "错误");
+                }
+                item.setOptions(options);
+                item.setCorrectAnswer(question.getAnswer());
+            }
+        }
+
+        return new ArrayList<>(itemsByQuestion.values());
+    }
+
+    public boolean deleteBattleRecord(long recordId) {
+        SQLiteDatabase db = getWritableDatabase();
+        String[] args = {String.valueOf(recordId)};
+        db.beginTransaction();
+        try {
+            db.delete(TABLE_BATTLE_DETAIL, COLUMN_BATTLE_RECORD_ID + "=?", args);
+            boolean deleted = db.delete(TABLE_BATTLE_RECORD, COLUMN_RECORD_ID + "=?", args) > 0;
+            db.setTransactionSuccessful();
+            return deleted;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public int clearBattleHistory(int userId) {
+        SQLiteDatabase db = getWritableDatabase();
+        String uid = String.valueOf(userId);
+        String[] args = {uid, uid};
+        db.beginTransaction();
+        try {
+            db.delete(TABLE_BATTLE_DETAIL,
+                    COLUMN_BATTLE_RECORD_ID + " IN (SELECT " + COLUMN_RECORD_ID + " FROM " + TABLE_BATTLE_RECORD
+                            + " WHERE " + COLUMN_PLAYER1_ID + "=? OR " + COLUMN_PLAYER2_ID + "=?)",
+                    args);
+            int deletedRows = db.delete(TABLE_BATTLE_RECORD,
+                    COLUMN_PLAYER1_ID + "=? OR " + COLUMN_PLAYER2_ID + "=?",
+                    args);
+            db.setTransactionSuccessful();
+            return deletedRows;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     // ======================== AI问答历史相关方法 ========================
 
     public long insertAiSession(String source, long questionId, String title) {
@@ -1058,7 +1198,337 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return question;
     }
 
-    private List<String> parseOptions(String optionsStr) {
+    public enum DuplicateStrategy {
+        SKIP,
+        LINK_TAG_ONLY,
+        OVERWRITE
+    }
+
+    public static class ImportCommitSummary {
+        private int insertedCount;
+        private int overwrittenCount;
+        private int linkedOnlyCount;
+        private int skippedDuplicateCount;
+        private final List<String> createdTags = new ArrayList<>();
+        private long primaryTagId = -1;
+        private String primaryTagName;
+
+        public int getInsertedCount() {
+            return insertedCount;
+        }
+
+        public int getOverwrittenCount() {
+            return overwrittenCount;
+        }
+
+        public int getLinkedOnlyCount() {
+            return linkedOnlyCount;
+        }
+
+        public int getSkippedDuplicateCount() {
+            return skippedDuplicateCount;
+        }
+
+        public List<String> getCreatedTags() {
+            return createdTags;
+        }
+
+        public long getPrimaryTagId() {
+            return primaryTagId;
+        }
+
+        public String getPrimaryTagName() {
+            return primaryTagName;
+        }
+    }
+
+    public Set<String> findExistingQuestionTexts(Collection<String> questionTexts) {
+        Set<String> existing = new HashSet<>();
+        if (questionTexts == null || questionTexts.isEmpty()) {
+            return existing;
+        }
+        List<String> distinct = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String text : questionTexts) {
+            if (text == null) {
+                continue;
+            }
+            String trimmed = text.trim();
+            if (!trimmed.isEmpty() && seen.add(trimmed)) {
+                distinct.add(trimmed);
+            }
+        }
+        if (distinct.isEmpty()) {
+            return existing;
+        }
+
+        SQLiteDatabase db = getReadableDatabase();
+        final int batchSize = 400;
+        for (int start = 0; start < distinct.size(); start += batchSize) {
+            int end = Math.min(start + batchSize, distinct.size());
+            List<String> slice = distinct.subList(start, end);
+            String placeholders = TextUtils.join(",", Collections.nCopies(slice.size(), "?"));
+            try (Cursor cursor = db.rawQuery(
+                    "SELECT question_text FROM " + TABLE_QUESTIONS + " WHERE question_text IN (" + placeholders + ")",
+                    slice.toArray(new String[0]))) {
+                while (cursor.moveToNext()) {
+                    existing.add(cursor.getString(0));
+                }
+            }
+        }
+        return existing;
+    }
+
+    public ImportCommitSummary importQuestionsBatch(List<ImportedQuestion> items,
+                                                    Long overrideTagId,
+                                                    String fallbackTagName,
+                                                    DuplicateStrategy strategy) {
+        ImportCommitSummary summary = new ImportCommitSummary();
+        if (items == null || items.isEmpty()) {
+            return summary;
+        }
+        DuplicateStrategy effectiveStrategy = strategy == null ? DuplicateStrategy.SKIP : strategy;
+        String safeFallbackTag = sanitizeTagName(fallbackTagName);
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Map<String, Long> tagIdCache = new HashMap<>();
+            Set<Long> insertedInBatch = new HashSet<>();
+            Map<String, Set<String>> batchAnswers = new HashMap<>();
+            for (ImportedQuestion item : items) {
+                if (item == null || !item.isSelected()) continue;
+                String shape = importShape(item);
+                if (!batchAnswers.containsKey(shape)) batchAnswers.put(shape, new HashSet<>());
+                batchAnswers.get(shape).add(item.getAnswer().trim());
+            }
+            Set<Long> usedTagIds = new LinkedHashSet<>();
+            Map<Long, String> usedTagNames = new HashMap<>();
+
+            String overrideTagName = null;
+            if (overrideTagId != null && overrideTagId > 0) {
+                overrideTagName = queryTagNameById(db, overrideTagId);
+                if (overrideTagName == null) {
+                    overrideTagId = null;
+                }
+            }
+
+            long now = System.currentTimeMillis();
+            for (ImportedQuestion item : items) {
+                if (item == null || !item.isSelected()) {
+                    continue;
+                }
+                String questionText = item.getQuestionText() == null ? "" : item.getQuestionText().trim();
+                String answer = item.getAnswer() == null ? "" : item.getAnswer().trim();
+                if (questionText.isEmpty() || answer.isEmpty()) {
+                    continue;
+                }
+
+                long tagId = -1;
+                String resolvedTagName = null;
+                if (overrideTagId != null && overrideTagId > 0) {
+                    tagId = overrideTagId;
+                    resolvedTagName = overrideTagName;
+                } else {
+                    String candidate = sanitizeTagName(item.getSourceTagName());
+                    if (candidate == null) {
+                        candidate = safeFallbackTag;
+                    }
+                    if (candidate != null) {
+                        resolvedTagName = candidate;
+                        Long cached = tagIdCache.get(candidate);
+                        if (cached != null) {
+                            tagId = cached;
+                        } else {
+                            long existingTagId = getTagIdByName(db, candidate);
+                            if (existingTagId != -1) {
+                                tagId = existingTagId;
+                            } else {
+                                tagId = insertNewTag(db, candidate, now);
+                                if (tagId != -1) {
+                                    summary.createdTags.add(candidate);
+                                }
+                            }
+                            if (tagId != -1) {
+                                tagIdCache.put(candidate, tagId);
+                            }
+                        }
+                    }
+                }
+
+                if (tagId != -1) {
+                    usedTagIds.add(tagId);
+                    if (resolvedTagName != null) {
+                        usedTagNames.put(tagId, resolvedTagName);
+                    }
+                }
+
+                boolean allowAnswerChange = effectiveStrategy != DuplicateStrategy.SKIP
+                        && batchAnswers.get(importShape(item)).size() == 1;
+                long existingQuestionId = findImportMatch(db, item, allowAnswerChange);
+                if (insertedInBatch.contains(existingQuestionId)) {
+                    if (tagId != -1) insertQuestionTagIfAbsent(db, existingQuestionId, tagId);
+                    continue;
+                }
+                if (existingQuestionId == -1) {
+                    ContentValues values = toQuestionValues(item, questionText, answer, now);
+                    long newId = db.insert(TABLE_QUESTIONS, null, values);
+                    if (newId != -1) {
+                        insertedInBatch.add(newId);
+                        if (tagId != -1) {
+                            insertQuestionTagIfAbsent(db, newId, tagId);
+                        }
+                        summary.insertedCount++;
+                    }
+                } else {
+                    switch (effectiveStrategy) {
+                        case SKIP:
+                            summary.skippedDuplicateCount++;
+                            break;
+                        case LINK_TAG_ONLY:
+                            if (tagId != -1) {
+                                insertQuestionTagIfAbsent(db, existingQuestionId, tagId);
+                            }
+                            summary.linkedOnlyCount++;
+                            break;
+                        case OVERWRITE:
+                            ContentValues values = toQuestionValues(item, questionText, answer, now);
+                            db.update(TABLE_QUESTIONS, values, "_id=?",
+                                    new String[]{String.valueOf(existingQuestionId)});
+                            if (tagId != -1) {
+                                insertQuestionTagIfAbsent(db, existingQuestionId, tagId);
+                            }
+                            summary.overwrittenCount++;
+                            break;
+                    }
+                }
+            }
+
+            if (overrideTagId != null && overrideTagId > 0) {
+                summary.primaryTagId = overrideTagId;
+                summary.primaryTagName = overrideTagName;
+            } else if (usedTagIds.size() == 1) {
+                long onlyId = usedTagIds.iterator().next();
+                summary.primaryTagId = onlyId;
+                summary.primaryTagName = usedTagNames.get(onlyId);
+            }
+
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return summary;
+    }
+
+    private String importShape(ImportedQuestion item) {
+        return new JSONArray().put(item.getQuestionText().trim()).put(item.getQuestionType())
+                .put(new JSONArray(item.getOptions())).toString();
+    }
+
+    private long findImportMatch(SQLiteDatabase db, ImportedQuestion item, boolean allowAnswerChange) {
+        long candidate = -1;
+        int candidates = 0;
+        try (Cursor cursor = db.query(TABLE_QUESTIONS, new String[]{"_id", "options", "answer"},
+                "question_text=? AND question_type=?", new String[]{item.getQuestionText().trim(),
+                        String.valueOf(item.getQuestionType())}, null, null, null)) {
+            while (cursor.moveToNext()) {
+                if (item.getQuestionType() <= 1 && !parseOptions(cursor.getString(1)).equals(item.getOptions())) continue;
+                long id = cursor.getLong(0);
+                if (item.getAnswer().trim().equals(cursor.getString(2))) return id;
+                candidates++;
+                candidate = id;
+            }
+        }
+        return allowAnswerChange && candidates == 1 ? candidate : -1;
+    }
+
+    public long createOrGetTag(String tagName) {
+        String sanitized = sanitizeTagName(tagName);
+        if (sanitized == null) {
+            return -1;
+        }
+        return getOrCreateTag(getWritableDatabase(), sanitized);
+    }
+
+    public List<Question> getQuestionsByTagId(long tagId) {
+        List<Question> results = new ArrayList<>();
+        try (Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT q._id, q.question_text, q.question_type, q.options, q.answer, q.explanation, q.knowledge_point "
+                        + "FROM " + TABLE_QUESTIONS + " q "
+                        + "INNER JOIN " + TABLE_QUESTION_TAG + " qt ON q._id = qt.question_id "
+                        + "WHERE qt.tag_id = ? ORDER BY q._id ASC",
+                new String[]{String.valueOf(tagId)})) {
+            while (cursor.moveToNext()) {
+                results.add(readQuestion(cursor));
+            }
+        }
+        return results;
+    }
+
+    public LinkedHashMap<String, List<Question>> getAllTaggedQuestionsGrouped() {
+        LinkedHashMap<String, List<Question>> grouped = new LinkedHashMap<>();
+        for (Tag tag : getQuestionTags()) {
+            List<Question> items = getQuestionsByTagId(tag.getId());
+            if (!items.isEmpty()) {
+                grouped.put(tag.getTagName(), items);
+            }
+        }
+        return grouped;
+    }
+
+    public List<Question> getUntaggedQuestions() {
+        List<Question> results = new ArrayList<>();
+        try (Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT _id, question_text, question_type, options, answer, explanation, knowledge_point "
+                        + "FROM " + TABLE_QUESTIONS
+                        + " WHERE _id NOT IN (SELECT DISTINCT question_id FROM " + TABLE_QUESTION_TAG + ") "
+                        + "ORDER BY _id ASC",
+                null)) {
+            while (cursor.moveToNext()) {
+                results.add(readQuestion(cursor));
+            }
+        }
+        return results;
+    }
+
+    private ContentValues toQuestionValues(ImportedQuestion item, String questionText, String answer, long timestamp) {
+        ContentValues values = new ContentValues();
+        values.put("question_text", questionText);
+        values.put("question_type", item.getQuestionType());
+        values.put("options", new JSONArray(item.getOptions()).toString());
+        values.put("answer", answer);
+        values.put("explanation", item.getExplanation() == null ? "" : item.getExplanation().trim());
+        values.put("knowledge_point", item.getKnowledgePoint() == null ? "" : item.getKnowledgePoint().trim());
+        values.put("create_time", timestamp);
+        return values;
+    }
+
+    private long insertNewTag(SQLiteDatabase db, String tagName, long timestamp) {
+        ContentValues values = new ContentValues();
+        values.put("tag_name", tagName);
+        values.put("create_time", timestamp);
+        return db.insert(TABLE_TAGS, null, values);
+    }
+
+    private String queryTagNameById(SQLiteDatabase db, long tagId) {
+        try (Cursor cursor = db.query(TABLE_TAGS, new String[]{"tag_name"},
+                "_id=?", new String[]{String.valueOf(tagId)}, null, null, null, "1")) {
+            return cursor.moveToFirst() ? cursor.getString(0) : null;
+        }
+    }
+
+    private String sanitizeTagName(String tagName) {
+        if (tagName == null) {
+            return null;
+        }
+        String trimmed = tagName.trim();
+        if (trimmed.isEmpty() || "全部".equals(trimmed)) {
+            return null;
+        }
+        return trimmed;
+    }
+
+    public static List<String> parseOptions(String optionsStr) {
         List<String> options = new ArrayList<>();
         if (optionsStr == null || optionsStr.trim().isEmpty()) {
             return options;

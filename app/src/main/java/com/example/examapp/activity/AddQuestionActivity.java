@@ -266,18 +266,17 @@ public class AddQuestionActivity extends AppCompatActivity {
             
             // 解析并填充选项
             if (optionsStr != null && !optionsStr.isEmpty() && (questionType == 0 || questionType == 1)) {
-                optionsStr = optionsStr.replace("[", "").replace("]", "").replace("\"", "");
-                String[] opts = optionsStr.split(",");
-                
+                List<String> opts = DatabaseHelper.parseOptions(optionsStr);
+
                 // 清除默认的选项输入框
                 optionsContainer.removeAllViews();
                 optionInputs.clear();
-                
+
                 // 添加从数据库读取的选项
                 for (String opt : opts) {
-                    addOptionInputWithValue(opt.trim());
+                    addOptionInputWithValue(opt);
                 }
-                Log.d(TAG, "加载了 " + opts.length + " 个选项");
+                Log.d(TAG, "加载了 " + opts.size() + " 个选项");
             }
             
             // 填充答案
@@ -492,10 +491,10 @@ public class AddQuestionActivity extends AppCompatActivity {
         
         if (addOptionButton != null) {
             addOptionButton.setOnClickListener(v -> {
-                if (optionInputs.size() < 6) {
+                if (optionInputs.size() < 10) {
                     addOptionInput();
                 } else {
-                    Toast.makeText(this, "选项最多6个", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "选项最多10个", Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -618,7 +617,7 @@ public class AddQuestionActivity extends AppCompatActivity {
             questionType = 0;
         }
 
-        String optionsJson = "";
+        String optionsJson = "[]";
         if (questionType == 0 || questionType == 1) {
             List<String> options = new ArrayList<>();
             for (EditText input : optionInputs) {
@@ -627,7 +626,7 @@ public class AddQuestionActivity extends AppCompatActivity {
                     options.add(opt);
                 }
             }
-            optionsJson = options.toString();
+            optionsJson = new org.json.JSONArray(options).toString();
         }
 
         String answer = "";

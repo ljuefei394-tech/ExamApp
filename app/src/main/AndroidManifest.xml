@@ -32,6 +32,7 @@
         <activity android:name=".activity.TagQuestionsActivity" />
         <activity android:name=".activity.QuestionDetailActivity" />
         <activity android:name=".activity.AddQuestionActivity" />
+        <activity android:name=".activity.ImportQuestionsActivity" />
         <activity android:name=".activity.AddTagActivity" />
         <activity android:name=".activity.SearchActivity" />
         <activity android:name=".activity.AiChatActivity" />

@@ -1,5 +1,6 @@
 package com.example.examapp.activity;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -7,6 +8,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
@@ -15,12 +18,15 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.examapp.R;
 import com.example.examapp.adapter.QuestionAdapter;
 import com.example.examapp.database.DatabaseHelper;
+import com.example.examapp.importer.QuestionBankUriWriter;
 import com.example.examapp.model.Question;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.content.Intent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class TagQuestionsActivity extends AppCompatActivity {
 
@@ -28,6 +34,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
     private RecyclerView questionRecyclerView;
     private EditText searchInput;
     private ImageView searchButton, backButton;
+    private Button importButton, exportButton;
     private LinearLayout typeFilterContainer;
 
     private DatabaseHelper dbHelper;
@@ -36,6 +43,22 @@ public class TagQuestionsActivity extends AppCompatActivity {
     private long tagId;
     private String tagName;
     private int currentTypeFilter = -1; // -1:全部 0:单选 1:多选 2:判断
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+
+    private final ActivityResultLauncher<Intent> importLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    loadQuestions();
+                    sendBroadcast(new Intent("TAG_DATA_CHANGED"));
+                }
+            });
+
+    private final ActivityResultLauncher<String> exportDocumentLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                if (uri != null) {
+                    performExport(uri);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +80,8 @@ public class TagQuestionsActivity extends AppCompatActivity {
         searchInput = findViewById(R.id.search_input);
         searchButton = findViewById(R.id.search_button);
         backButton = findViewById(R.id.back_button);
+        importButton = findViewById(R.id.tag_import_button);
+        exportButton = findViewById(R.id.tag_export_button);
         typeFilterContainer = findViewById(R.id.type_filter_container);
 
         tagNameText.setText(tagName);
@@ -64,6 +89,55 @@ public class TagQuestionsActivity extends AppCompatActivity {
 
         backButton.setOnClickListener(v -> finish());
         searchButton.setOnClickListener(v -> searchQuestions());
+        importButton.setOnClickListener(v -> openImportActivity());
+        exportButton.setOnClickListener(v -> startExport());
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        ioExecutor.shutdownNow();
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+    }
+
+    private void openImportActivity() {
+        Intent intent = new Intent(this, ImportQuestionsActivity.class);
+        if (!"全部".equals(tagName) && tagId > 0) {
+            intent.putExtra(ImportQuestionsActivity.EXTRA_TAG_ID, tagId);
+            intent.putExtra(ImportQuestionsActivity.EXTRA_TAG_NAME, tagName);
+        }
+        importLauncher.launch(intent);
+    }
+
+    private void startExport() {
+        String fileBase = "全部".equals(tagName) || tagName == null
+                ? "all"
+                : tagName.replaceAll("[\\\\/:*?\"<>|\\s]+", "_");
+        exportDocumentLauncher.launch("exam_bank_" + fileBase + ".json");
+    }
+
+    private void performExport(Uri uri) {
+        final long exportTagId = "全部".equals(tagName) ? -1 : tagId;
+        final String exportTagName = tagName;
+        ioExecutor.execute(() -> {
+            try {
+                int count = QuestionBankUriWriter.exportToUri(
+                        getApplicationContext(), dbHelper, exportTagId, exportTagName, uri);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, "已导出 " + count + " 道题目", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, "导出失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        });
     }
 
     private void initData() {
@@ -188,24 +262,11 @@ public class TagQuestionsActivity extends AppCompatActivity {
             q.setAnswer(cursor.getString(4));
             q.setExplanation(cursor.getString(5));
             q.setKnowledgePoint(cursor.getString(6));
-
-
-            // 解析选项
-            String optionsStr = cursor.getString(3);
-            if (optionsStr != null && !optionsStr.isEmpty()) {
-                optionsStr = optionsStr.replace("[", "").replace("]", "").replace("\"", "");
-                String[] opts = optionsStr.split(",");
-                List<String> options = new ArrayList<>();
-                for (String opt : opts) {
-                    options.add(opt.trim());
-                }
-                q.setOptions(options);
-            }
+            q.setOptions(DatabaseHelper.parseOptions(cursor.getString(3)));
 
             questionList.add(q);
         }
         cursor.close();
-        db.close();
 
         questionAdapter.notifyDataSetChanged();
 
@@ -251,12 +312,13 @@ public class TagQuestionsActivity extends AppCompatActivity {
             q.setId(cursor.getLong(0));
             q.setQuestionText(cursor.getString(1));
             q.setQuestionType(cursor.getInt(2));
+            q.setOptions(DatabaseHelper.parseOptions(cursor.getString(3)));
             q.setAnswer(cursor.getString(4));
             q.setExplanation(cursor.getString(5));
+            q.setKnowledgePoint(cursor.getString(6));
             questionList.add(q);
         }
         cursor.close();
-        db.close();
 
         questionAdapter.notifyDataSetChanged();
 

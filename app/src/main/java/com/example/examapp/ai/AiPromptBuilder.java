@@ -71,6 +71,22 @@ public class AiPromptBuilder {
         return messages;
     }
 
+    public static JSONArray buildImportParseMessages(String rawText) throws Exception {
+        String importSystemPrompt = "你是题库结构化整理助手。请从用户提供的原始文本中提取所有有效题目，并只返回一个严格的 json 对象，不要输出 Markdown 代码块或任何额外解释。\n"
+                + "返回格式必须是：{\"questions\":[{\"questionText\":\"题干\",\"questionType\":0,\"options\":[\"选项1\",\"选项2\"],\"answer\":\"答案\",\"explanation\":\"解析\",\"knowledgePoint\":\"知识点\"}]}\n"
+                + "规则：\n"
+                + "1) questionType 为整数：0=单选题，1=多选题，2=判断题，3=填空题，4=问答题。\n"
+                + "2) 单选题/多选题的 options 数组中不要保留 A./B./1. 等选项序号前缀；单选题 answer 必须等于 options 中的某一项完整文本；多选题 answer 为多个正确选项完整文本用英文逗号 , 连接。\n"
+                + "3) 判断题 options 固定为 [\"正确\",\"错误\"]，answer 固定为 \"正确\" 或 \"错误\"。\n"
+                + "4) 填空题与问答题 options 固定为空数组 []，answer 为标准答案。\n"
+                + "5) 缺少题干或没有明确答案的无意义杂文本请跳过，绝对不要凭空编造原文中没有的题目；若原文没有解析或知识点，对应字段填空字符串 \"\"。";
+
+        JSONArray messages = new JSONArray();
+        messages.put(message("system", importSystemPrompt));
+        messages.put(message("user", "请将下面这段文本整理为标准题库 json：\n\n" + safe(rawText)));
+        return messages;
+    }
+
     public static String buildQuestionContext(Question question, String userAnswer) {
         StringBuilder builder = new StringBuilder();
         builder.append("题型：").append(question.getTypeString()).append("\n");

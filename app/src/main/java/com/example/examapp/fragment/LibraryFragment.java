@@ -1,5 +1,7 @@
 package com.example.examapp.fragment;
 
+import android.app.Activity;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -10,13 +12,17 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.examapp.R;
+import com.example.examapp.activity.ImportQuestionsActivity;
 import com.example.examapp.adapter.TagAdapter;
 import com.example.examapp.database.DatabaseHelper;
+import com.example.examapp.importer.QuestionBankUriWriter;
 import com.example.examapp.model.Tag;
 import com.example.examapp.activity.TagQuestionsActivity;
 import com.example.examapp.activity.AddQuestionActivity;
@@ -32,6 +38,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.content.ContentValues;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class LibraryFragment extends Fragment {
 
@@ -40,6 +48,8 @@ public class LibraryFragment extends Fragment {
     private TextView topTagsLabel;
     private TextView allTagsLabel;
     private Button addTagButton;
+    private Button importQuestionsButton;
+    private Button exportQuestionsButton;
     private ImageView searchButton;
     private View searchBarContainer;
     private FloatingActionButton addQuestionButton;
@@ -51,8 +61,41 @@ public class LibraryFragment extends Fragment {
     private List<Tag> normalTagList;
     private boolean isSelectionMode = false;
     private List<Tag> selectedTags = new ArrayList<>();
-    
+
     private BroadcastReceiver dataChangedReceiver;
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+    private long pendingExportTagId = -1;
+    private String pendingExportTagName;
+
+    private final ActivityResultLauncher<Intent> importLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    loadTags();
+                }
+            });
+
+    private final ActivityResultLauncher<String> exportDocumentLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+                if (uri != null) {
+                    performExport(uri);
+                }
+            });
+
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (state != null) {
+            pendingExportTagId = state.getLong("export_tag_id", -1);
+            pendingExportTagName = state.getString("export_tag_name");
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putLong("export_tag_id", pendingExportTagId);
+        state.putString("export_tag_name", pendingExportTagName);
+    }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -90,12 +133,20 @@ public class LibraryFragment extends Fragment {
         }
     }
 
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        ioExecutor.shutdownNow();
+    }
+
     private void initViews(View view) {
         topTagRecyclerView = view.findViewById(R.id.top_tag_recycler_view);
         tagRecyclerView = view.findViewById(R.id.tag_recycler_view);
         topTagsLabel = view.findViewById(R.id.top_tags_label);
         allTagsLabel = view.findViewById(R.id.all_tags_label);
         addTagButton = view.findViewById(R.id.add_tag_button);
+        importQuestionsButton = view.findViewById(R.id.import_questions_button);
+        exportQuestionsButton = view.findViewById(R.id.export_questions_button);
         searchButton = view.findViewById(R.id.search_button);
         searchBarContainer = view.findViewById(R.id.search_bar_container);
         addQuestionButton = view.findViewById(R.id.add_question_button);
@@ -187,6 +238,14 @@ public class LibraryFragment extends Fragment {
             startActivityForResult(intent, 100);
         });
 
+        importQuestionsButton.setOnClickListener(v -> {
+            if (getContext() != null) {
+                importLauncher.launch(new Intent(getContext(), ImportQuestionsActivity.class));
+            }
+        });
+
+        exportQuestionsButton.setOnClickListener(v -> showExportDialog());
+
         View.OnClickListener searchClickListener = v -> {
             Intent intent = new Intent(getContext(), SearchActivity.class);
             intent.putExtra("mode", "global");
@@ -213,6 +272,67 @@ public class LibraryFragment extends Fragment {
                 android.util.Log.e("LibraryFragment", "启动Activity失败", e);
                 e.printStackTrace();
                 Toast.makeText(getContext(), "打开添加题目页面失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void showExportDialog() {
+        if (getContext() == null) {
+            return;
+        }
+        List<Tag> exportTags = dbHelper.getQuestionTags();
+        List<String> labels = new ArrayList<>();
+        labels.add("全部题库（按标签分组导出）");
+        for (Tag tag : exportTags) {
+            labels.add(tag.getTagName());
+        }
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("选择要导出的 JSON 题库")
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    if (which == 0) {
+                        pendingExportTagId = -1;
+                        pendingExportTagName = "全部";
+                        exportDocumentLauncher.launch("exam_bank_all.json");
+                    } else {
+                        Tag chosen = exportTags.get(which - 1);
+                        pendingExportTagId = chosen.getId();
+                        pendingExportTagName = chosen.getTagName();
+                        String safeName = chosen.getTagName().replaceAll("[\\\\/:*?\"<>|\\s]+", "_");
+                        exportDocumentLauncher.launch("exam_bank_" + safeName + ".json");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void performExport(Uri uri) {
+        Context context = getContext();
+        if (context == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        final long tagId = pendingExportTagId;
+        final String tagName = pendingExportTagName;
+        pendingExportTagName = null;
+        if (tagName == null || (tagId <= 0 && !"全部".equals(tagName))) {
+            Toast.makeText(context, "请重新选择导出范围", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        ioExecutor.execute(() -> {
+            try {
+                int count = QuestionBankUriWriter.exportToUri(appContext, dbHelper, tagId, tagName, uri);
+                if (getActivity() != null && isAdded()) {
+                    getActivity().runOnUiThread(() ->
+                            Toast.makeText(getContext(), "已导出 " + count + " 道题目", Toast.LENGTH_SHORT).show());
+                }
+            } catch (Exception e) {
+                Log.e("LibraryFragment", "导出题库失败", e);
+                if (getActivity() != null && isAdded()) {
+                    getActivity().runOnUiThread(() ->
+                            Toast.makeText(getContext(), "导出失败：" + e.getMessage(), Toast.LENGTH_LONG).show());
+                }
             }
         });
     }

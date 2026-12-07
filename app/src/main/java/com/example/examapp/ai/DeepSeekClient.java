@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.example.examapp.importer.ImportParseResult;
+import com.example.examapp.importer.QuestionImportParser;
 import com.example.examapp.model.AiMessage;
 import com.example.examapp.model.AiScoreResult;
 import com.example.examapp.model.Question;
@@ -38,6 +40,8 @@ public class DeepSeekClient {
     private static final String CHAT_COMPLETIONS_PATH = "/chat/completions";
     private static final String DEFAULT_MODEL = "deepseek-v4-flash";
     private static final int TIMEOUT_MS = 30000;
+    private static final int IMPORT_TIMEOUT_MS = 60000;
+    private static final int IMPORT_MAX_TOKENS = 4096;
 
     private static DeepSeekClient instance;
 
@@ -121,13 +125,37 @@ public class DeepSeekClient {
         });
     }
 
+    public void parseQuestionsFromText(Context context, String rawText, Callback<ImportParseResult> callback) {
+        if (!hasApiKey(context)) {
+            postError(callback, "未配置 DeepSeek API Key");
+            return;
+        }
+        executorService.execute(() -> {
+            try {
+                JSONArray messages = AiPromptBuilder.buildImportParseMessages(rawText);
+                String content = requestChat(context, messages, true, IMPORT_MAX_TOKENS, IMPORT_TIMEOUT_MS);
+                JSONObject json = extractJsonObject(content);
+                ImportParseResult parsed = QuestionImportParser.parseJson(json.toString(), null);
+                parsed.setDetectedFormat("AI");
+                postSuccess(callback, parsed);
+            } catch (Exception e) {
+                postError(callback, e.getMessage());
+            }
+        });
+    }
+
     private String requestChat(Context context, JSONArray messages, boolean jsonMode) throws Exception {
+        return requestChat(context, messages, jsonMode, jsonMode ? 800 : 1200, TIMEOUT_MS);
+    }
+
+    private String requestChat(Context context, JSONArray messages, boolean jsonMode,
+                               int maxTokens, int readTimeoutMs) throws Exception {
         String apiKey = getApiKey(context);
         URL url = new URL(BASE_URL + CHAT_COMPLETIONS_PATH);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(TIMEOUT_MS);
-        connection.setReadTimeout(TIMEOUT_MS);
+        connection.setReadTimeout(readTimeoutMs);
         connection.setDoOutput(true);
         connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
         connection.setRequestProperty("Authorization", "Bearer " + apiKey.trim());
@@ -136,7 +164,7 @@ public class DeepSeekClient {
         body.put("model", DEFAULT_MODEL);
         body.put("messages", messages);
         body.put("temperature", 0.2);
-        body.put("max_tokens", jsonMode ? 800 : 1200);
+        body.put("max_tokens", maxTokens);
 
         JSONObject thinking = new JSONObject();
         thinking.put("type", "disabled");
