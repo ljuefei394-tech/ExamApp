@@ -641,8 +641,6 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 ImportTemplates.CSV_TEMPLATE,
                 ImportTemplates.JSON_TEMPLATE
         };
-        final int[] currentIndex = {0};
-
         float density = getResources().getDisplayMetrics().density;
         int pad = (int) (16 * density);
 
@@ -658,11 +656,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
             rb.setId(View.generateViewId());
             rb.setText(shortNames[i]);
             rb.setTextSize(13);
-            if (i == 0) {
-                rb.setChecked(true);
-            }
-            final int idx = i;
-            rb.setOnClickListener(v -> currentIndex[0] = idx);
+            rb.setTag(templates[i]);
             formatGroup.addView(rb);
         }
         container.addView(formatGroup);
@@ -678,24 +672,29 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         codeView.setTypeface(Typeface.MONOSPACE);
         codeView.setTextSize(12);
         codeView.setTextIsSelectable(true);
-        codeView.setText(templates[0]);
         scrollView.addView(codeView);
         container.addView(scrollView);
 
-        formatGroup.setOnCheckedChangeListener((group, checkedId) -> codeView.setText(templates[currentIndex[0]]));
+        formatGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            View selected = group.findViewById(checkedId);
+            if (selected != null) {
+                codeView.setText((String) selected.getTag());
+            }
+        });
+        formatGroup.check(formatGroup.getChildAt(0).getId());
 
         new AlertDialog.Builder(this)
                 .setTitle("示例模板")
                 .setView(container)
                 .setPositiveButton("填入粘贴框", (d, w) -> {
                     setInputCollapsed(false);
-                    pasteInput.setText(templates[currentIndex[0]]);
+                    pasteInput.setText(codeView.getText().toString());
                     Toast.makeText(this, "已填入模板，点击「本地规则解析」即可预览", Toast.LENGTH_SHORT).show();
                 })
                 .setNeutralButton("复制模板", (d, w) -> {
                     ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("ExamAPP模板", templates[currentIndex[0]]));
+                        cm.setPrimaryClip(ClipData.newPlainText("ExamAPP模板", codeView.getText().toString()));
                         Toast.makeText(this, "模板已复制到剪贴板", Toast.LENGTH_SHORT).show();
                     }
                 })

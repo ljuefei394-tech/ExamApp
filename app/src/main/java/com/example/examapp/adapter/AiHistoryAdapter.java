@@ -1,6 +1,7 @@
 package com.example.examapp.adapter;
 
 import android.content.Context;
+import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -74,6 +75,13 @@ public class AiHistoryAdapter extends RecyclerView.Adapter<AiHistoryAdapter.View
         ViewHolder(View itemView) {
             super(itemView);
             titleText = itemView.findViewById(R.id.session_title_text);
+            Paint.FontMetricsInt titleFont = titleText.getPaint().getFontMetricsInt();
+            int fontPadding = (titleFont.ascent - titleFont.top) + (titleFont.bottom - titleFont.descent);
+            // 为表情等较高的字符预留少量空间。
+            int glyphPadding = itemView.getResources().getDimensionPixelSize(R.dimen.spacing_tiny);
+            ViewGroup.LayoutParams titleLayout = titleText.getLayoutParams();
+            titleLayout.height = titleText.getMaxLines() * titleText.getLineHeight() + fontPadding + glyphPadding;
+            titleText.setLayoutParams(titleLayout);
             sourceText = itemView.findViewById(R.id.session_source_text);
             timeText = itemView.findViewById(R.id.session_time_text);
             manageButton = itemView.findViewById(R.id.manage_session_button);

@@ -284,7 +284,7 @@
                     <EditText
                         android:id="@+id/answer_input"
                         style="@style/InputFieldStyle"
-                        android:hint="请输入答案" />
+                        android:hint="输入正确答案内容" />
 
                 </LinearLayout>
 
