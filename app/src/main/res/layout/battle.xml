@@ -152,7 +152,7 @@
                             android:layout_marginTop="8dp"
                             android:layout_marginBottom="14dp"
                             android:focusableInTouchMode="true"
-                            android:hint="加入时输入房间号，创建时自动生成"
+                            android:hint="@string/battle_room_code_hint"
                             android:inputType="textCapCharacters"
                             android:maxLength="6" />
 
@@ -168,7 +168,7 @@
                                 android:layout_height="@dimen/button_height"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:text="创建房间"
+                                android:text="@string/battle_create_room"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
@@ -179,7 +179,7 @@
                                 android:layout_height="@dimen/button_height"
                                 android:layout_marginStart="6dp"
                                 android:layout_weight="1"
-                                android:text="加入房间"
+                                android:text="@string/battle_join_room"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
@@ -244,10 +244,10 @@
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:padding="6dp"
+                            android:padding="@dimen/padding_small"
                             android:text="单选题"
                             android:textColor="@color/paper_text_primary"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_size_medium"
                             app:buttonTint="@color/primary_color" />
                         <EditText
                             android:id="@+id/type_count_0"
@@ -263,6 +263,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <CheckBox
@@ -271,10 +272,10 @@
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:padding="6dp"
+                            android:padding="@dimen/padding_small"
                             android:text="多选题"
                             android:textColor="@color/paper_text_primary"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_size_medium"
                             app:buttonTint="@color/primary_color" />
                         <EditText
                             android:id="@+id/type_count_1"
@@ -290,6 +291,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_small"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
                         <CheckBox
@@ -298,10 +300,10 @@
                             android:layout_weight="1"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:padding="6dp"
+                            android:padding="@dimen/padding_small"
                             android:text="判断题"
                             android:textColor="@color/paper_text_primary"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_size_medium"
                             app:buttonTint="@color/primary_color" />
                         <EditText
                             android:id="@+id/type_count_2"
@@ -373,7 +375,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/button_height"
                     android:layout_marginBottom="10dp"
-                    android:text="退出房间"
+                    android:text="@string/battle_leave_room"
                     android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
@@ -621,7 +623,7 @@
                 style="@style/PaperBattleButton"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/button_height_large"
-                android:text="提交答案"
+                android:text="@string/battle_submit_answer"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 

@@ -66,6 +66,9 @@ public class BattleActivity extends AppCompatActivity {
     private static final String PREFS_NAME = "quiz_prefs";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USERNAME = "username";
+    private static final String ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final long ROOM_REQUEST_TIMEOUT_MS = 15000L;
+    private static final String JOIN_TIMEOUT_REASON = "join_timeout";
 
     private DatabaseHelper dbHelper;
     private User currentUser;
@@ -79,7 +82,8 @@ public class BattleActivity extends AppCompatActivity {
     // 题型选择
     private LinearLayout layoutTypeSelect, layoutQuestionCount;
     private CheckBox cbTypeSingle, cbTypeMulti, cbTypeJudge;
-    private View layoutTags, leaveRoomButton;
+    private View layoutTags;
+    private Button leaveRoomButton;
     private QuestionCountFields countFields;
     private final List<Tag> selectedTags = new ArrayList<>();
     private TagAdapter tagAdapter;
@@ -120,6 +124,7 @@ public class BattleActivity extends AppCompatActivity {
     private final java.util.Set<Integer> receipts = new java.util.HashSet<>();
     private MessageProtocol.AnswerData hostReceipt, guestReceipt;
     private boolean goEasyConnected = false;
+    private boolean roomEntered;
     private boolean peerReady;
     private int roundNumber;
     private AlertDialog gameOverDialog;
@@ -137,6 +142,7 @@ public class BattleActivity extends AppCompatActivity {
 
         initViews();
         checkUserLogin();
+        updateRoomActions();
         initGoEasy();
     }
 
@@ -251,8 +257,6 @@ public class BattleActivity extends AppCompatActivity {
     private void initGoEasy() {
         try {
             if (appkey == null || appkey.trim().isEmpty()) {
-                btnCreateRoom.setEnabled(false);
-                btnJoinRoom.setEnabled(false);
                 appendMessage("请配置 GOEASY_APPKEY 后重新构建");
                 updateStatus("联机未配置，请配置 GOEASY_APPKEY 后重新构建");
                 return;
@@ -273,6 +277,7 @@ public class BattleActivity extends AppCompatActivity {
                     runOnUiThread(() -> {
                         if (isFinishing() || isDestroyed()) return;
                         goEasyConnected = true;
+                        updateRoomActions();
                         appendMessage("连接成功");
 
                     });
@@ -280,8 +285,13 @@ public class BattleActivity extends AppCompatActivity {
 
                 @Override
                 public void onFailed(GResult error) {
-                    runOnUiThread(() ->
-                            appendMessage("连接失败: " + error.getData()));
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        goEasyConnected = false;
+                        updateRoomActions();
+                        if (currentRoomId == null) updateStatus("联机服务连接失败");
+                        appendMessage("连接失败: " + error.getData());
+                    });
                 }
 
                 @Override
@@ -305,47 +315,67 @@ public class BattleActivity extends AppCompatActivity {
                 });
             }
             @Override public void onSuccess(GResult result) {
-                runOnUiThread(() -> {
-                    if (!joiningSession.equals(session)) return;
-                    if (isHost) updateStatus("等待玩家加入，房间号 " + roomId);
-                    else send(MessageProtocol.MessageType.JOIN_ROOM, currentUser.getUsername(), null);
-                });
+                runOnUiThread(() -> onRoomSubscribed(joiningSession, roomId));
             }
             @Override public void onFailed(GResult error) {
                 runOnUiThread(() -> {
-                    if (joiningSession.equals(session)) leaveWithStatus("房间订阅失败");
+                    if (joiningSession.equals(session)) backToLobby("房间连接失败，请重试");
                 });
             }
         });
+    }
+
+    private void onRoomSubscribed(String joiningSession, String roomId) {
+        if (!joiningSession.equals(session) || roomEntered || isFinishing() || isDestroyed()) return;
+        if (isHost) {
+            roomHandler.removeCallbacksAndMessages(null);
+            roomEntered = true;
+            setupBattleTags();
+            layoutTypeSelect.setVisibility(View.VISIBLE);
+            layoutQuestionCount.setVisibility(View.VISIBLE);
+            layoutTags.setVisibility(View.VISIBLE);
+            btnStartGame.setVisibility(View.VISIBLE);
+            etRoomId.setText(roomId);
+            updateRoomActions();
+            updateStatus("房间 " + roomId + " · 等待玩家加入");
+            appendRoomLog(currentUser.getUsername() + " 创建了房间");
+        } else {
+            updateStatus("房间 " + roomId + " · 等待房主响应（最长 15 秒）");
+            send(MessageProtocol.MessageType.JOIN_ROOM, currentUser.getUsername(), null);
+        }
     }
 
     private void send(MessageProtocol.MessageType type, Object data, String target) {
         MessageProtocol.GameMessage message = new MessageProtocol.GameMessage(type, currentRoomId, session, data);
         message.setTarget(target);
         if (type.usesRound()) message.setRoundNumber(roundNumber);
-        publishMessage("quiz_room_" + currentRoomId, message.toJson());
+        publishMessage(currentRoomId, message.toJson());
     }
 
     private void handleRoomMessage(String json) {
         try {
             MessageProtocol.GameMessage message = MessageProtocol.GameMessage.fromJson(json);
-            if (message == null) return;
+            if (message == null || session == null) return;
 
             String sender = message.getSender();
             if (sender == null || session.equals(sender) || !currentRoomId.equals(message.getRoomId())) return;
             if (message.getType() == MessageProtocol.MessageType.JOIN_ROOM && isHost) {
+                if (!roomEntered) onRoomSubscribed(session, currentRoomId);
+                String joiningName = (String) message.getData();
                 if (peer != null && !peer.equals(sender)) {
                     send(MessageProtocol.MessageType.JOIN_REJECT, "", sender);
+                    appendRoomLog(joiningName + " 请求加入，房间已满");
                 } else {
                     peer = sender;
-                    peerName = (String) message.getData();
+                    peerName = joiningName;
                     if (!peerReady) {
                         roomHandler.removeCallbacksAndMessages(null);
                         roomHandler.postDelayed(() -> {
-                            send(MessageProtocol.MessageType.LEAVE_ROOM, "", peer);
+                            send(MessageProtocol.MessageType.LEAVE_ROOM, JOIN_TIMEOUT_REASON, peer);
+                            appendRoomLog(peerName + " 加入超时，等待其他玩家");
                             peer = peerName = null;
                             updateStatus("等待玩家加入，房间号 " + currentRoomId);
-                        }, 15000);
+                        }, ROOM_REQUEST_TIMEOUT_MS);
                     }
                     send(MessageProtocol.MessageType.JOIN_ACK, currentUser.getUsername(), peer);
                 }
@@ -356,12 +386,15 @@ public class BattleActivity extends AppCompatActivity {
                 peer = sender;
                 peerName = (String) message.getData();
                 roomHandler.removeCallbacksAndMessages(null);
+                roomEntered = true;
                 send(MessageProtocol.MessageType.PLAYER_READY, "", peer);
-                updateStatus("已加入房间 " + currentRoomId);
+                updateRoomActions();
+                updateStatus("已加入房间 " + currentRoomId + " · 等待房主开始");
+                appendRoomLog(currentUser.getUsername() + " 加入了房间，房主为 " + peerName);
                 return;
             }
             if (message.getType() == MessageProtocol.MessageType.JOIN_REJECT && !isHost && peer == null) {
-                leaveWithStatus("房间已满");
+                backToLobby("房间已满");
                 return;
             }
             if (!sender.equals(peer)) return;
@@ -375,19 +408,24 @@ public class BattleActivity extends AppCompatActivity {
                         roomHandler.removeCallbacksAndMessages(null);
                         btnStartGame.setEnabled(true);
                         updateStatus(peerName + " 已加入，可以开始");
+                        appendRoomLog(peerName + " 加入了房间");
                     }
                     break;
                 case LEAVE_ROOM:
                     if (isHost) {
                         boolean interrupted = gameInProgress;
+                        appendRoomLog(peerName + (peerReady ? " 退出了房间" : " 取消了加入"));
                         peer = peerName = null;
                         peerReady = false;
                         resetRound();
                         if (interrupted) showRoomUI();
                         updateStatus(interrupted ? "对方已退出，本局未结算" : "等待玩家加入，房间号 " + currentRoomId);
                     } else {
+                        String closingHost = peerName;
                         peer = null;
-                        leaveWithStatus("房主已退出房间");
+                        backToLobby(JOIN_TIMEOUT_REASON.equals(message.getData())
+                                ? "加入握手超时，请重新加入"
+                                : "房主 " + closingHost + " 已退出，房间已关闭");
                     }
                     break;
                 case START_GAME: if (!isHost) handleGameStarted(message); break;
@@ -421,28 +459,14 @@ public class BattleActivity extends AppCompatActivity {
             return;
         }
 
-        if (!enterRoom(true, generateShortRoomId())) return;
-
-        setupBattleTags();
-        // 房主显示题型选择和题目数量设置
-        layoutTypeSelect.setVisibility(View.VISIBLE);
-        layoutQuestionCount.setVisibility(View.VISIBLE);
-        layoutTags.setVisibility(View.VISIBLE);
-
-        appendMessage("等待其他玩家加入...");
-
-        btnStartGame.setEnabled(false);
-        btnStartGame.setVisibility(View.VISIBLE);
-
-        etRoomId.setText(currentRoomId);
+        enterRoom(true, generateShortRoomId());
     }
 
     private String generateShortRoomId() {
-        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         Random random = new Random();
         StringBuilder sb = new StringBuilder(4);
         for (int i = 0; i < 4; i++) {
-            sb.append(chars.charAt(random.nextInt(chars.length())));
+            sb.append(ROOM_CODE_CHARS.charAt(random.nextInt(ROOM_CODE_CHARS.length())));
         }
         return sb.toString();
     }
@@ -453,30 +477,67 @@ public class BattleActivity extends AppCompatActivity {
             return;
         }
 
-        String roomId = etRoomId.getText().toString().trim();
-        if (roomId.isEmpty()) {
-            Toast.makeText(this, "请输入房间号", Toast.LENGTH_SHORT).show();
+        String roomId = etRoomId.getText().toString().trim().toUpperCase(java.util.Locale.ROOT);
+        if (!roomId.matches("[" + ROOM_CODE_CHARS + "]{4}")) {
+            etRoomId.setError(getString(R.string.battle_invalid_room_code));
             return;
         }
 
-        enterRoom(false, roomId.toUpperCase(java.util.Locale.ROOT));
+        enterRoom(false, roomId);
     }
 
-    private boolean enterRoom(boolean hostRole, String roomId) {
+    private void enterRoom(boolean hostRole, String roomId) {
         if (!goEasyConnected) {
             Toast.makeText(this, "请先连接联机服务", Toast.LENGTH_SHORT).show();
-            return false;
+            return;
         }
+        if (currentRoomId != null) return;
         currentRoomId = roomId;
         session = java.util.UUID.randomUUID().toString();
         isHost = hostRole;
-        btnCreateRoom.setEnabled(false);
-        btnJoinRoom.setEnabled(false);
-        leaveRoomButton.setVisibility(View.VISIBLE);
-        updateStatus("正在连接房间 " + roomId);
-        if (!isHost) roomHandler.postDelayed(() -> leaveWithStatus("房主未响应，请核对房间号"), 15000);
-        subscribeToRoomChannel(roomId);
-        return true;
+        etRoomId.setError(null);
+        updateRoomActions();
+        btnStartGame.setEnabled(false);
+        updateStatus((hostRole ? "正在创建房间 " : "正在加入房间 ") + roomId);
+        appendRoomLog(currentUser.getUsername() + (hostRole ? " 请求创建房间" : " 请求加入房间"));
+        roomHandler.postDelayed(() -> backToLobby(hostRole
+                ? "创建房间超时，请重试"
+                : "未收到房主响应，加房超时。请核对房间号或确认房主在线"), ROOM_REQUEST_TIMEOUT_MS);
+        try {
+            subscribeToRoomChannel(roomId);
+        } catch (RuntimeException error) {
+            Log.w(TAG, "无法订阅房间", error);
+            backToLobby("房间连接失败，请重试");
+        }
+    }
+
+    private void updateRoomActions() {
+        boolean hasRoom = currentRoomId != null;
+        boolean hosting = hasRoom && isHost;
+        boolean joining = hasRoom && !isHost;
+        updateRoomAction(btnCreateRoom, hosting
+                        ? (roomEntered ? R.string.battle_room_created : R.string.battle_room_creating)
+                        : R.string.battle_create_room,
+                hosting, R.color.paper_battle, R.color.paper_on_battle);
+        updateRoomAction(btnJoinRoom, joining
+                        ? (roomEntered ? R.string.battle_room_joined : R.string.battle_room_joining)
+                        : R.string.battle_join_room,
+                joining, R.color.primary_color, R.color.paper_on_primary);
+        leaveRoomButton.setVisibility(hasRoom ? View.VISIBLE : View.GONE);
+        leaveRoomButton.setText(roomEntered ? R.string.battle_leave_room
+                : isHost ? R.string.battle_cancel_create : R.string.battle_cancel_join);
+    }
+
+    private void updateRoomAction(Button button, int label, boolean active, int accent, int accentText) {
+        boolean enabled = goEasyConnected && currentRoomId == null;
+        int disabledColor = active
+                ? (roomEntered ? R.color.paper_success_soft : R.color.paper_warning_soft)
+                : R.color.paper_border;
+        button.setEnabled(enabled);
+        button.setText(label);
+        button.setBackgroundTintList(ContextCompat.getColorStateList(this, enabled ? accent : disabledColor));
+        button.setTextColor(ContextCompat.getColor(this, enabled ? accentText
+                : active ? R.color.paper_text_primary : R.color.paper_text_secondary));
     }
 
     private void setupBattleTags() {
@@ -640,7 +701,7 @@ public class BattleActivity extends AppCompatActivity {
         battleRecordId = dbHelper.insertBattleRecord(currentRoomId, REMOTE_SEAT, currentUser.getId(),
                 peerName, currentUser.getUsername(), totalQuestions);
         if (battleRecordId <= 0) {
-            leaveWithStatus("无法保存对战记录");
+            backToLobby("无法保存对战记录");
             return;
         }
         questionList = new ArrayList<>(Collections.nCopies(totalQuestions, null));
@@ -717,13 +778,7 @@ public class BattleActivity extends AppCompatActivity {
         }
 
         if (currentQuestionIndex > 0) send(MessageProtocol.MessageType.NEXT_QUESTION, questionData(currentQuestionIndex), peer);
-        btnSubmit.setEnabled(true);
-        displayQuestion(question);
-        questionStartTime = android.os.SystemClock.elapsedRealtime();
-        hasAnsweredCurrentQuestion = false;
-        opponentAnsweredCurrent = false;
-        startTimer();
-
+        beginQuestion(question);
         scheduleAutoNextQuestion();
     }
 
@@ -760,14 +815,7 @@ public class BattleActivity extends AppCompatActivity {
 
             questionList.set(currentQuestionIndex, question);
 
-            displayQuestion(question);
-            questionStartTime = android.os.SystemClock.elapsedRealtime();
-            hasAnsweredCurrentQuestion = false;
-            opponentAnsweredCurrent = false;
-
-            btnSubmit.setEnabled(true);
-
-            startTimer();
+            beginQuestion(question);
         } catch (Exception e) {
             Log.e(TAG, "handleNextQuestion 异常: ", e);
         }
@@ -864,6 +912,14 @@ public class BattleActivity extends AppCompatActivity {
         updateScoreDisplay();
     }
 
+    private void beginQuestion(Question question) {
+        displayQuestion(question);
+        questionStartTime = android.os.SystemClock.elapsedRealtime();
+        setAnswerSubmitted(false);
+        opponentAnsweredCurrent = false;
+        startTimer();
+    }
+
     private void startTimer() {
         if (timerRunnable != null) {
             timerHandler.removeCallbacks(timerRunnable);
@@ -958,9 +1014,18 @@ public class BattleActivity extends AppCompatActivity {
         else finishAnswer(selectedAnswer, elapsed);
     }
 
+    private void setAnswerSubmitted(boolean submitted) {
+        hasAnsweredCurrentQuestion = submitted;
+        btnSubmit.setEnabled(!submitted);
+        btnSubmit.setText(submitted ? R.string.battle_answer_submitted : R.string.battle_submit_answer);
+        btnSubmit.setBackgroundTintList(ContextCompat.getColorStateList(this,
+                submitted ? R.color.paper_success_soft : R.color.paper_battle));
+        btnSubmit.setTextColor(ContextCompat.getColor(this,
+                submitted ? R.color.paper_text_primary : R.color.paper_on_battle));
+    }
+
     private void finishAnswer(String answer, long elapsed) {
-        hasAnsweredCurrentQuestion = true;
-        btnSubmit.setEnabled(false);
+        setAnswerSubmitted(true);
         disableOptions();
         timerHandler.removeCallbacks(timerRunnable);
         Question q = questionList.get(currentQuestionIndex);
@@ -1083,7 +1148,7 @@ public class BattleActivity extends AppCompatActivity {
     }
     private void armPeerTimeout() {
         roomHandler.removeCallbacksAndMessages(null);
-        roomHandler.postDelayed(() -> leaveWithStatus("房主同步超时，本局未结算"), QUESTION_TIME_LIMIT + 15000);
+        roomHandler.postDelayed(() -> backToLobby("房主同步超时，本局未结算"), QUESTION_TIME_LIMIT + ROOM_REQUEST_TIMEOUT_MS);
     }
 
     private void handleOpponentAnswer(MessageProtocol.GameMessage message) {
@@ -1336,19 +1401,18 @@ public class BattleActivity extends AppCompatActivity {
         });
     }
 
-    private void leaveWithStatus(String status) {
-        backToLobby();
-        updateStatus(status);
-    }
-
     private void releaseRoom() {
         if (currentRoomId != null) {
             if (peer != null)
                 send(MessageProtocol.MessageType.LEAVE_ROOM, "", peer);
-            GPubSub.unsubscribe("quiz_room_" + currentRoomId, transportListener);
+            try {
+                GPubSub.unsubscribe("quiz_room_" + currentRoomId, transportListener);
+            } catch (RuntimeException error) {
+                Log.w(TAG, "无法退订房间", error);
+            }
         }
         session = peer = peerName = currentRoomId = null;
-        peerReady = isHost = false;
+        peerReady = isHost = roomEntered = false;
         roundNumber = 0;
         resetRound();
         dismissRoundDialogs();
@@ -1363,7 +1427,8 @@ public class BattleActivity extends AppCompatActivity {
         opponentScore = new ScoringEngine.PlayerScore();
         receipts.clear();
         hostReceipt = guestReceipt = null;
-        hasAnsweredCurrentQuestion = opponentAnsweredCurrent = false;
+        setAnswerSubmitted(false);
+        opponentAnsweredCurrent = false;
         battleRecordId = 0;
         gameInProgress = false;
         btnStartGame.setEnabled(isHost && peerReady);
@@ -1380,20 +1445,31 @@ public class BattleActivity extends AppCompatActivity {
     }
 
     private void backToLobby() {
+        if (currentRoomId == null) {
+            backToLobby("准备就绪");
+            return;
+        }
+        String action = roomEntered
+                ? (isHost ? " 退出，房间已关闭" : " 退出了房间")
+                : (isHost ? " 取消了创建" : " 取消了加入");
+        backToLobby(currentUser.getUsername() + action);
+    }
+
+    private void backToLobby(String status) {
+        String closedRoomId = currentRoomId;
+        if (closedRoomId != null) appendRoomLog(status);
         releaseRoom();
-        btnCreateRoom.setEnabled(true);
-        btnJoinRoom.setEnabled(true);
+        updateRoomActions();
         btnStartGame.setVisibility(View.GONE);
         layoutTypeSelect.setVisibility(View.GONE);
         layoutQuestionCount.setVisibility(View.GONE);
         layoutTags.setVisibility(View.GONE);
-        leaveRoomButton.setVisibility(View.GONE);
         btnStartGame.setText("开始游戏");
         runOnUiThread(() -> {
             if (historyController != null) historyController.hide();
             layoutLobby.setVisibility(View.VISIBLE);
             layoutGame.setVisibility(View.GONE);
-            updateStatus("准备就绪");
+            updateStatus(closedRoomId == null ? status : "房间 " + closedRoomId + " · " + status);
         });
     }
 
@@ -1442,6 +1518,10 @@ public class BattleActivity extends AppCompatActivity {
         });
     }
 
+    private void appendRoomLog(String message) {
+        appendMessage("[" + currentRoomId + "] " + message);
+    }
+
     private void appendMessage(String message) {
         runOnUiThread(() -> {
             if (tvMessages != null) {
@@ -1449,13 +1529,20 @@ public class BattleActivity extends AppCompatActivity {
                 SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
                 String time = sdf.format(new Date());
                 tvMessages.append(time + " " + message + "\n");
+                tvMessages.post(() -> {
+                    int visibleHeight = tvMessages.getHeight() - tvMessages.getTotalPaddingTop()
+                            - tvMessages.getTotalPaddingBottom();
+                    if (visibleHeight > 0 && tvMessages.getLayout() != null) {
+                        tvMessages.scrollTo(0, Math.max(0, tvMessages.getLayout().getHeight() - visibleHeight));
+                    }
+                });
             }
         });
     }
 
-    private void publishMessage(String channel, String content) {
+    private void publishMessage(String roomId, String content) {
         try {
-            GPubSub.publish(channel, content, new GoEasyEventListener() {
+            GPubSub.publish("quiz_room_" + roomId, content, new GoEasyEventListener() {
                 @Override
                 public void onSuccess(GResult gResult) {
                     Log.i(TAG, "消息发送成功");
@@ -1464,8 +1551,7 @@ public class BattleActivity extends AppCompatActivity {
                 @Override
                 public void onFailed(GResult error) {
                     Log.e(TAG, "消息发送失败: " + error.getData());
-                    runOnUiThread(() ->
-                            appendMessage("消息发送失败: " + error.getData()));
+                    appendMessage("[" + roomId + "] 消息发送失败: " + error.getData());
                 }
             });
         } catch (Exception e) {
