@@ -33,6 +33,7 @@ import java.util.Set;
 
 class AiQuestionPickerDialog extends Dialog {
     interface OnQuestionSelected {
+        /** 把已选题目返回给调用页面，用于加入聊天草稿。 */
         void onQuestionSelected(Question question);
     }
 
@@ -50,12 +51,14 @@ class AiQuestionPickerDialog extends Dialog {
     private Dialog detailDialog;
     private final List<Question> results = new ArrayList<>();
 
+    /** 记录宿主与选题回调，准备从本地题库加载可引用题目。 */
     AiQuestionPickerDialog(Context context, DatabaseHelper dbHelper, OnQuestionSelected listener) {
         super(context, R.style.Theme_ExamAPP);
         this.dbHelper = dbHelper;
         this.listener = listener;
     }
 
+    /** 构建包含搜索、题型和标签筛选的选题弹窗。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -88,6 +91,7 @@ class AiQuestionPickerDialog extends Dialog {
         applyFilters();
     }
 
+    /** 为关键词、题型和标签控件绑定筛选操作。 */
     private void setupFilters() {
         findViewById(R.id.ai_question_filters).setVisibility(View.VISIBLE);
         tagFilter = findViewById(R.id.ai_tag_filter);
@@ -131,6 +135,7 @@ class AiQuestionPickerDialog extends Dialog {
         updateTypeButtons();
     }
 
+    /** 按当前题型集合刷新各筛选按钮的选中表现。 */
     private void updateTypeButtons() {
         int selectedColor = ContextCompat.getColor(getContext(), R.color.paper_on_primary);
         int normalColor = ContextCompat.getColor(getContext(), R.color.paper_text_primary);
@@ -144,6 +149,7 @@ class AiQuestionPickerDialog extends Dialog {
         }
     }
 
+    /** 展示标签多选弹窗，并在确认后更新筛选条件。 */
     private void showTagFilter() {
         List<Tag> tags = dbHelper.getQuestionTags();
         String[] names = new String[tags.size()];
@@ -184,6 +190,7 @@ class AiQuestionPickerDialog extends Dialog {
         });
     }
 
+    /** 根据已选标签更新入口按钮文字。 */
     private void updateTagButton() {
         String label;
         if (selectedTags.isEmpty()) {
@@ -196,6 +203,7 @@ class AiQuestionPickerDialog extends Dialog {
         tagFilter.setText(getContext().getString(R.string.ai_picker_tag_filter, label));
     }
 
+    /** 把关键词、标签和题型交给题库查询并更新结果。 */
     private void applyFilters() {
         String keyword = searchInput.getText().toString();
         results.clear();
@@ -208,6 +216,7 @@ class AiQuestionPickerDialog extends Dialog {
                 : getContext().getString(R.string.ai_picker_results, results.size()));
     }
 
+    /** 提交搜索后应用筛选，收起软键盘并清除输入焦点。 */
     private void search() {
         applyFilters();
         InputMethodManager keyboard = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -217,6 +226,7 @@ class AiQuestionPickerDialog extends Dialog {
         searchInput.clearFocus();
     }
 
+    /** 打开所选题的只读详情，方便在引用前检查内容。 */
     void preview(Question question) {
         Dialog details = new Dialog(getContext(), R.style.Theme_ExamAPP);
         detailDialog = details;
@@ -236,6 +246,7 @@ class AiQuestionPickerDialog extends Dialog {
         details.getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
     }
 
+    /** 关闭弹窗并释放由选题弹窗持有的资源。 */
     @Override
     public void dismiss() {
         if (tagDialog != null) {

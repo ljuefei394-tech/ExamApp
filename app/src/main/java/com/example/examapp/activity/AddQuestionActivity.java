@@ -27,6 +27,7 @@ import android.content.ContentValues;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 新建和编辑题目共用的表单。根据题型切换输入区域，将题目字段和标签关系写入本地题库。 */
 public class AddQuestionActivity extends AppCompatActivity {
 
     private static final String TAG = "AddQuestionActivity";
@@ -63,6 +64,7 @@ public class AddQuestionActivity extends AppCompatActivity {
     private long currentTagId = -1;
     private boolean isEditMode = false;
 
+    /** 初始化录题表单，根据传入的题目 ID 进入新建或编辑模式。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -118,6 +120,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         }
     }
 
+    /** 绑定题型、答案、标签和保存等控件，准备填充表单。 */
     private void initViews() {
         Log.d(TAG, "initViews 开始");
         
@@ -169,6 +172,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         Log.d(TAG, "initViews 完成");
     }
 
+    /** 加载标签并按模式填充默认表单或已有题目。 */
     private void initData() {
         Log.d(TAG, "initData 开始");
         dbHelper = new DatabaseHelper(this);
@@ -193,6 +197,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         Log.d(TAG, "initData 完成，选项数量: " + optionInputs.size());
     }
 
+    /** 读取可选标签，建立下拉选项与标签 ID 的对应关系。 */
     private void loadTags() {
         Log.d(TAG, "loadTags 开始");
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -221,6 +226,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         Log.d(TAG, "loadTags 完成");
     }
     
+    /** 读取指定题目的字段和标签并回填；题目已不存在时提示并退出。 */
     private void loadQuestionForEdit() {
         Log.d(TAG, "加载题目进行编辑，ID: " + editQuestionId);
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -329,11 +335,13 @@ public class AddQuestionActivity extends AppCompatActivity {
         db.close();
     }
     
+    /** 带着已有选项文字新增一行，用于回填选择题。 */
     private void addOptionInputWithValue(String value) {
         Log.d(TAG, "addOptionInputWithValue 被调用，值: " + value);
         appendStyledOptionRow(value);
     }
 
+    /** 创建带输入框和删除按钮的选项行，并同步选项序号。 */
     private void appendStyledOptionRow(String initialValue) {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout optionLayout = new LinearLayout(this);
@@ -398,6 +406,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         }
     }
     
+    /** 查询当前题目的标签关联，用于恢复编辑时的标签选择。 */
     private void loadQuestionTags() {
         Log.d(TAG, "加载题目关联的标签");
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -430,11 +439,13 @@ public class AddQuestionActivity extends AppCompatActivity {
         db.close();
     }
 
+    /** 在选择题表单末尾新增一个空选项。 */
     private void addOptionInput() {
         Log.d(TAG, "addOptionInput 被调用，当前选项数: " + optionInputs.size());
         appendStyledOptionRow(null);
     }
 
+    /** 删除或增加选项后按当前顺序重新编号。 */
     private void updateOptionPrefixes() {
         for (int i = 0; i < optionsContainer.getChildCount(); i++) {
             LinearLayout layout = (LinearLayout) optionsContainer.getChildAt(i);
@@ -443,6 +454,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         }
     }
 
+    /** 按选择、判断、填空或问答切换对应的答题控件。 */
     private void updateUIForQuestionType(int questionType) {
         Log.d(TAG, "updateUIForQuestionType: " + questionType);
         // 0:单选 1:多选 2:判断 3:填空 4:问答
@@ -486,6 +498,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         Log.d(TAG, "updateUIForQuestionType 完成");
     }
 
+    /** 绑定增删选项、增标签、保存和退出等表单操作。 */
     private void setupListeners() {
         Log.d(TAG, "setupListeners 开始");
         
@@ -525,6 +538,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         Log.d(TAG, "setupListeners 完成");
     }
     
+    /** 监听新题或编辑题的题型选择，切换可见的表单内容。 */
     private void setupTypeChangeListener() {
         if (typeGroup != null) {
             typeGroup.setOnCheckedChangeListener((group, checkedId) -> {
@@ -559,6 +573,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         }
     }
 
+    /** 在录题页就地创建标签，成功后刷新下拉列表。 */
     private void showAddTagDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("新建标签");
@@ -593,6 +608,10 @@ public class AddQuestionActivity extends AppCompatActivity {
         builder.show();
     }
 
+    /**
+     * 收集并校验当前题型的必填字段，再更新题目和标签关系。编辑保留原题目 ID。
+     * 单选、多选在本表单保存输入的答案文字，导入器才会尝试把选项字母转换成文字。
+     */
     private void saveQuestion() {
         String questionText = questionInput.getText().toString().trim();
         if (questionText.isEmpty()) {
@@ -706,8 +725,6 @@ public class AddQuestionActivity extends AppCompatActivity {
                 } else {
                     Log.e(TAG, "题目更新失败，未找到ID为 " + editQuestionId + " 的题目");
                     Toast.makeText(this, "题目不存在，更新失败", Toast.LENGTH_SHORT).show();
-                    db.endTransaction();
-                    db.close();
                     return;
                 }
             } else {

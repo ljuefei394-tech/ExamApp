@@ -56,6 +56,7 @@ public class PracticeFragment extends Fragment {
 
     private BroadcastReceiver dataChangedReceiver;
 
+    /** 创建练习首页，初始化标签、题量及练习入口。 */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_practice, container, false);
@@ -71,8 +72,10 @@ public class PracticeFragment extends Fragment {
         return view;
     }
 
+    /** 为标签数据变化广播注册页面级监听。 */
     private void registerDataChangedReceiver() {
         dataChangedReceiver = new BroadcastReceiver() {
+            /** 收到题库数据变动通知后刷新标签和可练习题数。 */
             @Override
             public void onReceive(Context context, Intent intent) {
                 if ("TAG_DATA_CHANGED".equals(intent.getAction())) {
@@ -86,6 +89,7 @@ public class PracticeFragment extends Fragment {
         requireContext().registerReceiver(dataChangedReceiver, filter);
     }
 
+    /** 销毁视图时注销练习页的广播监听。 */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -94,6 +98,7 @@ public class PracticeFragment extends Fragment {
         }
     }
 
+    /** 绑定题量、标签、开始练习、AI 和联机入口。 */
     private void initViews(View view) {
         tagRecyclerView = view.findViewById(R.id.tag_recycler_view);
         practiceButton = view.findViewById(R.id.practice_button);
@@ -108,6 +113,7 @@ public class PracticeFragment extends Fragment {
         statTagCount = view.findViewById(R.id.stat_tag_count);
     }
 
+    /** 初始化数据帮助对象和标签显示适配器。 */
     private void initData() {
         dbHelper = new DatabaseHelper(requireContext());
         allTags = new ArrayList<>();
@@ -124,6 +130,7 @@ public class PracticeFragment extends Fragment {
         tagRecyclerView.setAdapter(tagAdapter);
     }
 
+    /** 更新普通标签的多选状态，再重新统计题量。 */
     private void handleNormalTagClick(Tag tag) {
         if (selectedTags.contains(tag)) {
             selectedTags.remove(tag);
@@ -132,6 +139,7 @@ public class PracticeFragment extends Fragment {
         }
     }
 
+    /** 把筛选的标签 ID 加入目标页面需要的 Intent 参数。 */
     private void putSelectedTags(Intent intent) {
         // 如果没有选中任何标签，表示选择全部题目
         if (selectedTags.isEmpty()) {
@@ -148,6 +156,7 @@ public class PracticeFragment extends Fragment {
         }
     }
 
+    /** 将首页按钮连接到练习设置、对战、AI 问答和主题切换。 */
     private void setupListeners() {
         if (themeToggleButton != null) {
             themeToggleButton.setOnClickListener(v -> ThemeManager.toggleDarkMode(requireContext()));
@@ -187,6 +196,7 @@ public class PracticeFragment extends Fragment {
         });
     }
 
+    /** 根据应用当前主题刷新切换按钮的图标和提示。 */
     private void updateThemeToggleUi() {
         if (getContext() == null || themeToggleIcon == null || themeToggleText == null) {
             return;
@@ -198,6 +208,7 @@ public class PracticeFragment extends Fragment {
         themeToggleText.setText(dark ? R.string.theme_toggle_to_light : R.string.theme_toggle_to_dark);
     }
 
+    /** 读取置顶及普通标签，重新建立可选的练习范围。 */
     private void loadTags() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         Cursor cursor = db.query(DatabaseHelper.TABLE_TAGS,
@@ -233,6 +244,7 @@ public class PracticeFragment extends Fragment {
         }
     }
 
+    /** 统计当前标签并集里的可练题目数量并更新首页。 */
     private void updateTotalCount() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         String query;
@@ -274,6 +286,7 @@ public class PracticeFragment extends Fragment {
         }
     }
 
+    /** 回到首页时同步可用题量和主题按钮状态。 */
     @Override
     public void onResume() {
         super.onResume();

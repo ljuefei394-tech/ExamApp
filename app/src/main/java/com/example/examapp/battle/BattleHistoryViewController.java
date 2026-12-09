@@ -54,6 +54,7 @@ class BattleHistoryViewController {
     private AlertDialog activeSubDialog;
     private boolean hasOpenedOnce = false;
 
+    /** 绑定历史面板、统计控件和列表，保存当前用户来源及返回操作。 */
     BattleHistoryViewController(Activity activity, View rootView, DatabaseHelper dbHelper, Runnable onClose) {
         this.activity = activity;
         this.rootView = rootView;
@@ -92,6 +93,7 @@ class BattleHistoryViewController {
         bindFilterClick(filterLoss, BattleHistoryRecord.Filter.LOSS);
     }
 
+    /** 将一个结果筛选按钮和对应的胜负筛选条件关联。 */
     private void bindFilterClick(TextView pill, BattleHistoryRecord.Filter filter) {
         pill.setOnClickListener(v -> {
             if (currentFilter == filter) {
@@ -103,6 +105,7 @@ class BattleHistoryViewController {
         });
     }
 
+    /** 打开历史面板并重新读取当前玩家的本机对战记录。 */
     void show(User user) {
         if (user == null) {
             return;
@@ -117,15 +120,18 @@ class BattleHistoryViewController {
         rootView.setVisibility(View.VISIBLE);
     }
 
+    /** 隐藏历史面板并关闭该面板相关的对话框。 */
     void hide() {
         dismissDialogs();
         rootView.setVisibility(View.GONE);
     }
 
+    /** 判断历史面板当前是否显示。 */
     boolean isShowing() {
         return rootView.getVisibility() == View.VISIBLE;
     }
 
+    /** 关闭历史页持有的结果详情和确认对话框。 */
     void dismissDialogs() {
         if (activeSubDialog != null && activeSubDialog.isShowing()) {
             activeSubDialog.dismiss();
@@ -133,6 +139,7 @@ class BattleHistoryViewController {
         activeSubDialog = null;
     }
 
+    /** 加载当前玩家的历史记录，并根据页面存活状态刷新界面。 */
     private void reload() {
         if (currentUser == null) {
             return;
@@ -157,6 +164,7 @@ class BattleHistoryViewController {
         updateFilterPillStyles();
     }
 
+    /** 按当前筛选条件更新历史列表、统计摘要和空状态。 */
     private void applyFilter() {
         if (currentUser == null) {
             return;
@@ -181,6 +189,7 @@ class BattleHistoryViewController {
         }
     }
 
+    /** 刷新每个筛选入口的选中样式。 */
     private void updateFilterPillStyles() {
         styleFilterPill(filterAll, currentFilter == BattleHistoryRecord.Filter.ALL);
         styleFilterPill(filterWin, currentFilter == BattleHistoryRecord.Filter.WIN);
@@ -188,12 +197,14 @@ class BattleHistoryViewController {
         styleFilterPill(filterLoss, currentFilter == BattleHistoryRecord.Filter.LOSS);
     }
 
+    /** 为指定历史筛选项设置选中或普通状态。 */
     private void styleFilterPill(TextView pill, boolean active) {
         pill.setBackgroundResource(active ? R.drawable.tag_selected_bg : R.drawable.tag_normal_bg);
         pill.setTextColor(ContextCompat.getColor(activity,
                 active ? R.color.paper_on_primary : R.color.paper_text_secondary));
     }
 
+    /** 确认后删除所选对战及其明细，然后刷新历史。 */
     private void confirmDelete(BattleHistoryRecord record) {
         if (!isActivityAlive() || currentUser == null) {
             return;
@@ -211,6 +222,7 @@ class BattleHistoryViewController {
                 .show();
     }
 
+    /** 确认后清理当前用户的对战历史。 */
     private void confirmClearAll() {
         if (!isActivityAlive() || currentUser == null || allRecords.isEmpty()) {
             return;
@@ -228,6 +240,7 @@ class BattleHistoryViewController {
                 .show();
     }
 
+    /** 查询并显示该局的成绩、对手和逐题答案。 */
     private void showDetailDialog(BattleHistoryRecord record) {
         if (!isActivityAlive() || currentUser == null) {
             return;
@@ -346,6 +359,7 @@ class BattleHistoryViewController {
                 .show();
     }
 
+    /** 拼出详情页标题下方的房间、时间等摘要。 */
     private String buildDetailMeta(BattleHistoryRecord record) {
         StringBuilder sb = new StringBuilder();
         String roomId = record.getRoomId();
@@ -371,6 +385,7 @@ class BattleHistoryViewController {
         return sb.toString();
     }
 
+    /** 按界面精度格式化胜率百分比。 */
     private static String formatWinRate(double winRate) {
         if (Math.abs(winRate - Math.rint(winRate)) < 0.05) {
             return String.format(Locale.US, "%.0f%%", winRate);
@@ -378,6 +393,7 @@ class BattleHistoryViewController {
         return String.format(Locale.US, "%.1f%%", winRate);
     }
 
+    /** 检查宿主是否仍可接收异步查询并更新界面。 */
     private boolean isActivityAlive() {
         return !activity.isFinishing() && !activity.isDestroyed();
     }

@@ -60,6 +60,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
                 }
             });
 
+    /** 按传入的标签初始化题目列表、题型筛选和导入导出操作。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -73,6 +74,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         loadQuestions();
     }
 
+    /** 绑定当前标签的搜索、筛选、列表及工具栏控件。 */
     private void initViews() {
         tagNameText = findViewById(R.id.tag_name_text);
         titleText = findViewById(R.id.title_text);
@@ -93,6 +95,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         exportButton.setOnClickListener(v -> startExport());
     }
 
+    /** 结束页面持有的后台任务，释放资源。 */
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -102,6 +105,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 携带当前标签打开题库导入页。 */
     private void openImportActivity() {
         Intent intent = new Intent(this, ImportQuestionsActivity.class);
         if (!"全部".equals(tagName) && tagId > 0) {
@@ -111,6 +115,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         importLauncher.launch(intent);
     }
 
+    /** 根据当前标签启动 JSON 文件保存选择。 */
     private void startExport() {
         String fileBase = "全部".equals(tagName) || tagName == null
                 ? "all"
@@ -118,6 +123,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         exportDocumentLauncher.launch("exam_bank_" + fileBase + ".json");
     }
 
+    /** 读取该标签的题目并在后台输出为可重新导入的 JSON。 */
     private void performExport(Uri uri) {
         final long exportTagId = "全部".equals(tagName) ? -1 : tagId;
         final String exportTagName = tagName;
@@ -140,6 +146,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         });
     }
 
+    /** 初始化题目数据、列表适配器及点击后的详情跳转。 */
     private void initData() {
         dbHelper = new DatabaseHelper(this);
         questionList = new ArrayList<>();
@@ -157,6 +164,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         addTypeFilterButtons();
     }
 
+    /** 创建题型筛选按钮，并绑定点击后的列表刷新。 */
     private void addTypeFilterButtons() {
         String[] types = {"全部", "单选题", "多选题", "判断题", "填空题", "问答题"};
         int[] typeValues = {-1, 0, 1, 2, 3, 4};
@@ -198,6 +206,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 更新启用和未启用题型按钮的显示样式。 */
     private void updateTypeButtonStyle(Button selectedButton, int typeValue) {
         int selectedTextColor = ContextCompat.getColor(this, R.color.paper_on_primary);
         int normalTextColor = ContextCompat.getColor(this, R.color.paper_text_primary);
@@ -214,6 +223,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 读取当前标签下的匹配题目并刷新列表状态。 */
     private void loadQuestions() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
@@ -275,6 +285,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 按搜索词与已选题型更新当前标签中的题目结果。 */
     private void searchQuestions() {
         String keyword = searchInput.getText().toString().trim();
         if (keyword.isEmpty()) {
@@ -327,6 +338,7 @@ public class TagQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 在详情或导入完成后重新读取列表，反映本地题库变动。 */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);

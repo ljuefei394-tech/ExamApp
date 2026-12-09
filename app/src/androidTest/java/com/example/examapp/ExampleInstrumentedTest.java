@@ -17,6 +17,7 @@ import static org.junit.Assert.*;
  */
 @RunWith(AndroidJUnit4.class)
 public class ExampleInstrumentedTest {
+    /** 验证 Android 设备测试可以获得目标应用上下文。 */
     @Test
     public void useAppContext() {
         // Context of the app under test.

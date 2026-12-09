@@ -13,6 +13,7 @@ public class ResultActivity extends AppCompatActivity {
     private TextView resultText;
     private Button backHomeButton;
 
+    /** 读取上游练习结算传入的题量和正确数，显示成绩及返回入口。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

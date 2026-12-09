@@ -28,17 +28,20 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
     private final Context context;
     private final List<AiMessage> messageList;
 
+    /** 保存需要显示的 AI 聊天消息列表。 */
     public AiMessageAdapter(Context context, List<AiMessage> messageList) {
         this.context = context;
         this.messageList = messageList;
     }
 
+    /** 创建单条对话消息的列表行。 */
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_ai_message, parent, false);
         return new ViewHolder(view);
     }
 
+    /** 按角色显示正文和引用题目，并在适用时显示评分。 */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         AiMessage message = messageList.get(position);
@@ -92,6 +95,7 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
         }
     }
 
+    /** 返回可以显示的消息条数。 */
     @Override
     public int getItemCount() {
         return messageList.size();
@@ -105,6 +109,7 @@ public class AiMessageAdapter extends RecyclerView.Adapter<AiMessageAdapter.View
         TextView contentText;
         LinearLayout referencesLayout;
 
+        /** 缓存消息内容、评分和引用容器，供复用列表行使用。 */
         ViewHolder(View itemView) {
             super(itemView);
             rootContainer = itemView.findViewById(R.id.message_root_container);

@@ -25,9 +25,15 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * DeepSeek 接口的统一调用入口，负责读取密钥、发送请求并解析问答、判分和题库整理结果。
+ * 网络请求在工作线程执行，成功和失败均回调到主线程；页面管理自身忙碌状态和生命周期。
+ */
 public class DeepSeekClient {
     public interface Callback<T> {
+        /** 在调用成功时接收解析后的回复、评分或导入数据。 */
         void onSuccess(T result);
+        /** 在配置、网络或解析失败时接收可显示的错误消息。 */
         void onError(String message);
     }
 
@@ -48,9 +54,11 @@ public class DeepSeekClient {
     private final ExecutorService executorService = Executors.newCachedThreadPool();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
+    /** 限制构造，避免每次请求新建线程池和主线程回调器。 */
     private DeepSeekClient() {
     }
 
+    /** 获取进程内共用的 DeepSeek 客户端实例。 */
     public static synchronized DeepSeekClient getInstance() {
         if (instance == null) {
             instance = new DeepSeekClient();
@@ -58,39 +66,46 @@ public class DeepSeekClient {
         return instance;
     }
 
+    /** 保存当前用户填写的 DeepSeek API Key。 */
     public static void saveApiKey(Context context, String apiKey) {
         SharedPreferences preferences = context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         preferences.edit().putString(KEY_API_KEY, apiKey == null ? "" : apiKey.trim()).apply();
     }
 
+    /** 移除本机已保存的 DeepSeek API Key。 */
     public static void clearApiKey(Context context) {
         SharedPreferences preferences = context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         preferences.edit().remove(KEY_API_KEY).apply();
     }
 
+    /** 读取已保存的密钥，供设置状态和请求授权使用。 */
     public static String getApiKey(Context context) {
         SharedPreferences preferences = context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         return preferences.getString(KEY_API_KEY, "");
     }
 
+    /** 判断当前是否有可用于请求的非空密钥。 */
     public static boolean hasApiKey(Context context) {
         String apiKey = getApiKey(context);
         return apiKey != null && !apiKey.trim().isEmpty();
     }
 
+    /** 读取每次请求可携带的历史消息条数。 */
     public static int getHistoryLimit(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getInt(KEY_HISTORY_LIMIT, DEFAULT_HISTORY_LIMIT);
     }
 
+    /** 保存本机的历史消息条数配置。 */
     public static void saveHistoryLimit(Context context, int limit) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit().putInt(KEY_HISTORY_LIMIT, limit).apply();
     }
 
+    /** 后台向 DeepSeek 提交评分请求，解析客观题评分后返回主线程。 */
     public void scoreQuestion(Context context, Question question, String userAnswer, Callback<AiScoreResult> callback) {
         if (!hasApiKey(context)) {
             postError(callback, "未配置 DeepSeek API Key");
@@ -107,6 +122,7 @@ public class DeepSeekClient {
         });
     }
 
+    /** 按配置截取历史并发出问答请求，返回助手文本。 */
     public void askQuestion(Context context, Question question, List<AiMessage> history,
                             String userQuestion, Callback<String> callback) {
         if (!hasApiKey(context)) {
@@ -125,6 +141,7 @@ public class DeepSeekClient {
         });
     }
 
+    /** 使用题库整理专用的输出额度和超时。返回内容交给本地 JSON 解析器校验。 */
     public void parseQuestionsFromText(Context context, String rawText, Callback<ImportParseResult> callback) {
         if (!hasApiKey(context)) {
             postError(callback, "未配置 DeepSeek API Key");
@@ -144,10 +161,15 @@ public class DeepSeekClient {
         });
     }
 
+    /** 使用默认的输出限制和超时发送聊天请求。 */
     private String requestChat(Context context, JSONArray messages, boolean jsonMode) throws Exception {
         return requestChat(context, messages, jsonMode, jsonMode ? 800 : 1200, TIMEOUT_MS);
     }
 
+    /**
+     * 按指定超时和输出额度发送聊天请求，并读取模型的回复正文。
+     * HTTP 错误转换成可供页面使用的异常信息，连接在结束时释放。
+     */
     private String requestChat(Context context, JSONArray messages, boolean jsonMode,
                                int maxTokens, int readTimeoutMs) throws Exception {
         String apiKey = getApiKey(context);
@@ -204,6 +226,7 @@ public class DeepSeekClient {
         return message.optString("content", "").trim();
     }
 
+    /** 从模型 JSON 中构造分数、判定、分析和建议。 */
     private AiScoreResult parseScoreResult(String content) throws Exception {
         JSONObject json = extractJsonObject(content);
         AiScoreResult result = new AiScoreResult();
@@ -215,6 +238,7 @@ public class DeepSeekClient {
         return result;
     }
 
+    /** 提取模型回复中的 JSON 对象，兼容带其他包装文字的输出。 */
     private JSONObject extractJsonObject(String content) throws Exception {
         String value = content == null ? "" : content.trim();
         if (value.startsWith("```")) {
@@ -228,6 +252,7 @@ public class DeepSeekClient {
         return new JSONObject(value);
     }
 
+    /** 将 HTTP 状态及服务错误正文转换为界面可显示的消息。 */
     private String parseErrorMessage(int code, String response) {
         try {
             JSONObject json = new JSONObject(response);
@@ -243,6 +268,7 @@ public class DeepSeekClient {
         return "DeepSeek 请求失败(" + code + ")";
     }
 
+    /** 读取请求响应流为文本，供 JSON 或错误解析使用。 */
     private String readAll(InputStream stream) throws Exception {
         if (stream == null) {
             return "";
@@ -257,10 +283,12 @@ public class DeepSeekClient {
         return builder.toString();
     }
 
+    /** 在主线程调用成功回调，以便页面更新显示。 */
     private <T> void postSuccess(Callback<T> callback, T result) {
         mainHandler.post(() -> callback.onSuccess(result));
     }
 
+    /** 在主线程调用失败回调，以便页面恢复操作。 */
     private <T> void postError(Callback<T> callback, String message) {
         String safeMessage = message == null || message.trim().isEmpty() ? "请求失败，请稍后重试" : message;
         mainHandler.post(() -> callback.onError(safeMessage));

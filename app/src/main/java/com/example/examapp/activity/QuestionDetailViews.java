@@ -10,9 +10,11 @@ import com.example.examapp.R;
 import com.example.examapp.model.Question;
 
 final class QuestionDetailViews {
+    /** 限制直接构造，详情内容由静态绑定方法填充。 */
     private QuestionDetailViews() {
     }
 
+    /** 将题干、选项、答案和解析绑定到题库或 AI 引用的共用详情视图。 */
     static void bind(View root, Question question) {
         TextView type = root.findViewById(R.id.type_text);
         TextView stem = root.findViewById(R.id.question_text);

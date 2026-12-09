@@ -46,9 +46,11 @@ public final class QuestionImportParser {
     private static final Pattern TRAILING_INLINE_ANSWER = Pattern.compile(
             "[（(]\\s*([A-Ha-h,\\s、，]{1,12}|正确|错误|对|错|√|×|✓|✗|True|False|T|F)\\s*[）)]\\s*$");
 
+    /** 限制实例化，文件、文本和 JSON 解析统一使用静态入口。 */
     private QuestionImportParser() {
     }
 
+    /** 优先严格解码 UTF-8 并去除 BOM，解码失败时兼容常见的中文文本编码。 */
     public static String decodeText(byte[] rawBytes) {
         if (rawBytes == null || rawBytes.length == 0) {
             return "";
@@ -82,6 +84,7 @@ public final class QuestionImportParser {
         }
     }
 
+    /** 文件入口负责解码和分派；DOCX 提取正文后复用 TXT 规则，文件名可提供默认标签。 */
     public static ImportParseResult parseFile(String fileName, byte[] rawBytes) {
         String fallbackTag = deriveTagNameFromFileName(fileName);
         if (rawBytes == null || rawBytes.length == 0) {
@@ -124,10 +127,12 @@ public final class QuestionImportParser {
         return parseText(text, fallbackTag);
     }
 
+    /** 解析粘贴或无文件名的文本，使用默认格式识别。 */
     public static ImportParseResult parseText(String rawText) {
         return parseText(rawText, null);
     }
 
+    /** 识别文本内容为 JSON、分隔列文本或普通文本，并透传默认标签。 */
     public static ImportParseResult parseText(String rawText, String fallbackTagName) {
         String text = stripBomChar(rawText == null ? "" : rawText).trim();
         if (text.isEmpty()) {
@@ -145,6 +150,7 @@ public final class QuestionImportParser {
         return parsePlainText(text, fallbackTagName);
     }
 
+    /** 读取题目数组、单题对象和按标签分组的题库，并将各条目送到同一套校验。 */
     public static ImportParseResult parseJson(String jsonText, String fallbackTagName) {
         ImportParseResult result = new ImportParseResult();
         result.setDetectedFormat("JSON");
@@ -223,6 +229,7 @@ public final class QuestionImportParser {
         return result;
     }
 
+    /** 逐条解析数组里的题目，继承标签并保留条目位置用于报错。 */
     private static void parseJsonQuestionArray(JsonArray array, String inheritedTag,
                                                ImportParseResult result, String scopeLabel) {
         for (int i = 0; i < array.size(); i++) {
@@ -236,6 +243,7 @@ public final class QuestionImportParser {
         }
     }
 
+    /** 从单个 JSON 题目兼容字段别名，提取原始字段并进行统一校验。 */
     private static void parseSingleJsonQuestion(JsonObject obj, String inheritedTag,
                                                 ImportParseResult result, String label) {
         String stem = optString(obj, "questionText", "question_text", "question", "stem", "title", "content", "题干", "题目");
@@ -260,6 +268,10 @@ public final class QuestionImportParser {
         normalizeAndAdd(stem, type, options, answer, explanation, knowledgePoint, itemTag, result, label);
     }
 
+    /**
+     * 先识别分隔符和表头，再将每条有效记录的列映射为题目字段。
+     * 逐题调用统一校验规则，并用行号标记无法解析的记录。
+     */
     public static ImportParseResult parseCsv(String csvText, String fallbackTagName) {
         ImportParseResult result = new ImportParseResult();
         result.setDetectedFormat("CSV");
@@ -339,6 +351,7 @@ public final class QuestionImportParser {
         return result;
     }
 
+    /** 将普通文本分成题块、提取字段并逐题收集有效题和错误。 */
     public static ImportParseResult parsePlainText(String text, String fallbackTagName) {
         ImportParseResult result = new ImportParseResult();
         result.setDetectedFormat("TXT");
@@ -393,6 +406,7 @@ public final class QuestionImportParser {
         String tagName;
     }
 
+    /** 先按题号、字段和分隔线定位候选题块，再由 parseTextBlock 识别各字段。 */
     private static List<List<String>> splitTextBlocks(String normalizedText) {
         String[] lines = normalizedText.split("\n", -1);
         List<List<String>> blocks = new ArrayList<>();
@@ -505,6 +519,10 @@ public final class QuestionImportParser {
         return blocks;
     }
 
+    /**
+     * 按当前文本区域区分题干、选项、答案、解析、知识点和标签。
+     * 遇到字段头或行内答案时切换解析状态，最终交给统一校验。
+     */
     private static ParsedTextBlock parseTextBlock(List<String> lines) {
         ParsedTextBlock block = new ParsedTextBlock();
         StringBuilder stemBuilder = new StringBuilder();
@@ -636,6 +654,7 @@ public final class QuestionImportParser {
         return block;
     }
 
+    /** 从带编号的同一行提取选项文字。 */
     private static List<String> extractOptionsFromLine(String line) {
         if (line == null || line.trim().isEmpty()) {
             return Collections.emptyList();
@@ -683,6 +702,10 @@ public final class QuestionImportParser {
         return extracted;
     }
 
+    /**
+     * 各导入格式共用的落库前校验。没有明确题型时尝试推断，歧义和非法答案记入该条目的错误。
+     * 单选和多选可接收选项字母，输出保留选项文字。判断题统一为「正确」或「错误」。
+     */
     private static void normalizeAndAdd(String rawStem, int rawType, List<String> rawOptions,
                                         String rawAnswer, String rawExplanation,
                                         String rawKnowledgePoint, String rawTagName,
@@ -775,6 +798,7 @@ public final class QuestionImportParser {
         result.addQuestion(item);
     }
 
+    /** 在缺少显式题型时，根据选项、答案和题干提示推断题型。 */
     private static int inferQuestionType(String stem, List<String> options, String answer) {
         if ((options.isEmpty() || isTrueFalseOptions(options))
                 && normalizeTrueFalseAnswer(answer) != null) {
@@ -798,6 +822,7 @@ public final class QuestionImportParser {
         return 4;
     }
 
+    /** 识别选项是否构成判断题的真与假两类。 */
     private static boolean isTrueFalseOptions(List<String> options) {
         if (options.size() != 2) {
             return false;
@@ -807,6 +832,7 @@ public final class QuestionImportParser {
         return a != null && b != null && !a.equals(b);
     }
 
+    /** 优先匹配完整选项文字，其次尝试无歧义的大小写匹配和选项字母。 */
     private static String resolveSingleChoiceAnswer(String answer, List<String> options) {
         String trimmed = answer.trim();
         for (String option : options) {
@@ -829,6 +855,7 @@ public final class QuestionImportParser {
         return null;
     }
 
+    /** 检测重复选项，以及含逗号的一个选项可能被解释成多个选项的歧义。 */
     private static boolean hasOverlappingOptions(List<String> options) {
         if (new LinkedHashSet<>(options).size() != options.size()) return true;
         for (String longer : options) {
@@ -846,12 +873,14 @@ public final class QuestionImportParser {
         return false;
     }
 
+    /** 判断是否命中完整选项前缀，并要求在分隔符或文本末端结束。 */
     private static boolean hasOptionPrefix(String text, String option) {
         if (!text.startsWith(option)) return false;
         String rest = text.substring(option.length()).trim();
         return rest.isEmpty() || rest.startsWith(",") || rest.startsWith("，");
     }
 
+    /** 把多选答案解析成合法选项列表，最终统一用英文逗号连接。 */
     private static String resolveMultiChoiceAnswer(String answer, List<String> options) {
         List<String> exactMatched = AnswerOptionMatcher.matchStrictOptions(answer, options);
         if (exactMatched != null && !exactMatched.isEmpty()) {
@@ -868,6 +897,7 @@ public final class QuestionImportParser {
         return null;
     }
 
+    /** 将选项字母解析成从零开始的下标，并检查范围。 */
     private static List<Integer> parseOptionLetters(String rawAnswer, int optionCount) {
         if (rawAnswer == null) {
             return null;
@@ -901,6 +931,10 @@ public final class QuestionImportParser {
         return indices.isEmpty() ? null : new ArrayList<>(indices);
     }
 
+    /**
+     * 将常见的判断题答案别名转换成「正确」或「错误」。
+     * 无法识别时返回 null，由导入校验报告错误。
+     */
     private static String normalizeTrueFalseAnswer(String rawAnswer) {
         if (rawAnswer == null) {
             return null;
@@ -923,6 +957,7 @@ public final class QuestionImportParser {
         return null;
     }
 
+    /** 读取 JSON 中的题型数字或名称，并映射为应用内部编号。 */
     private static int parseQuestionTypeElement(JsonElement element) {
         if (element == null || element.isJsonNull()) {
             return -1;
@@ -937,6 +972,7 @@ public final class QuestionImportParser {
         return -2;
     }
 
+    /** 解析文本中的题型别名或编号，以便后续识别和校验。 */
     private static int parseTypeString(String raw) {
         if (raw == null) {
             return -1;
@@ -963,6 +999,7 @@ public final class QuestionImportParser {
         return -2;
     }
 
+    /** 读取 JSON 题目的数组或文本形式选项，并归一为字符串列表。 */
     private static List<String> extractJsonOptions(JsonObject obj) {
         List<String> options = new ArrayList<>();
         JsonElement optsEl = optElement(obj, "options", "choices", "选项");
@@ -992,6 +1029,7 @@ public final class QuestionImportParser {
         return options;
     }
 
+    /** 读取 JSON 中的答案字段，兼容多项答案数组。 */
     private static String extractJsonAnswer(JsonObject obj) {
         JsonElement ansEl = optElement(obj, "answer", "correctAnswer", "correct_answer", "答案", "正确答案", "参考答案");
         if (ansEl == null || ansEl.isJsonNull()) {
@@ -1012,6 +1050,7 @@ public final class QuestionImportParser {
         return ansEl.getAsString().trim();
     }
 
+    /** 从文本选项字段中识别选项前缀及各种分隔方式。 */
     private static List<String> splitStringOptions(String raw) {
         if (raw == null) {
             return Collections.emptyList();
@@ -1058,6 +1097,7 @@ public final class QuestionImportParser {
         return out;
     }
 
+    /** 去除空选项和多余空白，保留有意义的选项文字。 */
     private static List<String> cleanOptions(List<String> rawOptions) {
         if (rawOptions == null) {
             return new ArrayList<>();
@@ -1075,6 +1115,7 @@ public final class QuestionImportParser {
         return cleaned;
     }
 
+    /** 通过可能的分隔符和表头判断文本是否为 CSV 或 TSV。 */
     private static boolean looksLikeCsv(String text) {
         String[] lines = text.replace("\r\n", "\n").replace('\r', '\n').split("\n");
         String firstLine = "";
@@ -1096,6 +1137,7 @@ public final class QuestionImportParser {
         return mapped.containsKey("STEM") && mapped.containsKey("ANSWER");
     }
 
+    /** 根据文本中的列分隔情况选择 CSV 或 TSV 的分隔字符。 */
     private static char detectCsvDelimiter(String text) {
         int newline = text.indexOf('\n');
         String firstLine = newline >= 0 ? text.substring(0, newline) : text;
@@ -1117,6 +1159,7 @@ public final class QuestionImportParser {
         return (commas == 0 && tabs >= 1) ? '\t' : ',';
     }
 
+    /** 逐字符识别分隔符和引号，保留引号字段内的逗号、换行和成对引号。 */
     private static List<List<String>> parseDelimitedRows(String text, char delimiter) {
         String normalized = text.replace("\r\n", "\n").replace('\r', '\n');
         List<List<String>> rows = new ArrayList<>();
@@ -1160,6 +1203,7 @@ public final class QuestionImportParser {
         return rows;
     }
 
+    /** 将中文或英文字段名称转换为列位置，保留题干等后续校验所需字段。 */
     private static Map<String, Integer> mapCsvHeader(List<String> header) {
         Map<String, Integer> map = new HashMap<>();
         for (int i = 0; i < header.size(); i++) {
@@ -1200,6 +1244,7 @@ public final class QuestionImportParser {
         return map;
     }
 
+    /** 判断一行是否没有可用于导入的内容。 */
     private static boolean isRowEmpty(List<String> row) {
         if (row == null) {
             return true;
@@ -1212,6 +1257,7 @@ public final class QuestionImportParser {
         return true;
     }
 
+    /** 按可用的列索引读取单元格，缺失位置返回空文本。 */
     private static String cellAt(List<String> row, Integer index) {
         if (index == null || index < 0 || index >= row.size()) {
             return "";
@@ -1226,6 +1272,7 @@ public final class QuestionImportParser {
         int number = -1;
     }
 
+    /** 识别普通文本中的题目编号及可能附带的题型提示。 */
     private static HeaderMatch matchQuestionHeader(String line) {
         HeaderMatch hm = new HeaderMatch();
         Matcher m = QUESTION_NUMBER_PREFIX.matcher(line);
@@ -1246,16 +1293,19 @@ public final class QuestionImportParser {
         return hm;
     }
 
+    /** 辨认文本中单独用来分隔题目的装饰行。 */
     private static boolean isSeparatorLine(String trimmed) {
         return trimmed.length() >= 3 && trimmed.matches("[-_=*—]{3,}");
     }
 
+    /** 检查输入是否具有 ZIP 文件头，辅助识别 DOCX。 */
     private static boolean isZipMagic(byte[] bytes) {
         return bytes.length >= 4
                 && bytes[0] == 'P' && bytes[1] == 'K'
                 && bytes[2] == 0x03 && bytes[3] == 0x04;
     }
 
+    /** 从文件名去除路径和扩展名后推导默认标签。 */
     private static String deriveTagNameFromFileName(String fileName) {
         if (fileName == null || fileName.trim().isEmpty()) {
             return null;
@@ -1272,6 +1322,7 @@ public final class QuestionImportParser {
         return sanitizeTagName(name);
     }
 
+    /** 修整标签名称，过滤无效值并限制长度。 */
     private static String sanitizeTagName(String tagName) {
         if (tagName == null) {
             return null;
@@ -1283,6 +1334,7 @@ public final class QuestionImportParser {
         return trimmed;
     }
 
+    /** 按别名顺序取第一个存在且有值的 JSON 字段。 */
     private static JsonElement optElement(JsonObject obj, String... keys) {
         for (String key : keys) {
             if (obj.has(key) && !obj.get(key).isJsonNull()) {
@@ -1292,6 +1344,7 @@ public final class QuestionImportParser {
         return null;
     }
 
+    /** 按别名读取第一个可用的 JSON 数组字段。 */
     private static JsonArray optArray(JsonObject obj, String... keys) {
         for (String key : keys) {
             if (obj.has(key) && obj.get(key).isJsonArray()) {
@@ -1301,6 +1354,7 @@ public final class QuestionImportParser {
         return null;
     }
 
+    /** 检查 JSON 对象是否含任一字段别名。 */
     private static boolean hasAnyKey(JsonObject obj, String... keys) {
         for (String key : keys) {
             if (obj.has(key)) {
@@ -1310,6 +1364,7 @@ public final class QuestionImportParser {
         return false;
     }
 
+    /** 按字段别名读取可转换成文本的 JSON 值。 */
     private static String optString(JsonObject obj, String... keys) {
         JsonElement el = optElement(obj, keys);
         if (el == null || !el.isJsonPrimitive()) {
@@ -1319,6 +1374,7 @@ public final class QuestionImportParser {
         return val == null ? "" : val.trim();
     }
 
+    /** 移除文本开头的字节顺序标记字符。 */
     private static String stripBomChar(String text) {
         if (text != null && !text.isEmpty() && text.charAt(0) == '\uFEFF') {
             return text.substring(1);
@@ -1326,6 +1382,7 @@ public final class QuestionImportParser {
         return text;
     }
 
+    /** 用英文逗号连接列表元素，形成题库答案表示。 */
     private static String joinComma(List<String> items) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < items.size(); i++) {
@@ -1337,6 +1394,7 @@ public final class QuestionImportParser {
         return sb.toString();
     }
 
+    /** 缩短过长的题干以便在导入错误提示中定位。 */
     private static String abbreviate(String text) {
         String singleLine = text.replace("\n", " ").trim();
         return singleLine.length() > 16 ? singleLine.substring(0, 16) + "..." : singleLine;

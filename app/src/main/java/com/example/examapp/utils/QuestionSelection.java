@@ -5,10 +5,16 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** 从普通练习的候选题中按题型配额抽取题目。 */
 public final class QuestionSelection {
-    private QuestionSelection() {}
+    /** 限制直接构造，抽题由静态方法执行。 */
+    private QuestionSelection() {
+    }
 
-    /** The candidates arrive sorted by ID. A single pass preserves that order when requested. */
+    /**
+     * counts 的下标为题型编号。顺序模式保留输入顺序，随机模式先打乱副本再抽取。
+     * 候选题不足时结果可能少于配额总和，调用方据此决定是否要求重新设置。
+     */
     public static List<Question> selectByType(List<Question> candidates, int[] counts, boolean random) {
         List<Question> ordered = candidates;
         if (random) {

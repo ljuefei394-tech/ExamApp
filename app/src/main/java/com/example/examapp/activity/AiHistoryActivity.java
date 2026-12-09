@@ -33,6 +33,7 @@ public class AiHistoryActivity extends AppCompatActivity {
     private List<AiSession> sessionList;
     private AiHistoryAdapter adapter;
 
+    /** 初始化 AI 会话历史页，绑定列表及会话打开和管理功能。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,18 +44,21 @@ public class AiHistoryActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /** 返回历史页时重新读取会话列表。 */
     @Override
     protected void onResume() {
         super.onResume();
         loadHistory();
     }
 
+    /** 绑定历史列表、空状态和返回按钮。 */
     private void initViews() {
         backButton = findViewById(R.id.back_button);
         historyRecyclerView = findViewById(R.id.history_recycler_view);
         emptyText = findViewById(R.id.empty_text);
     }
 
+    /** 初始化数据库和会话适配器。 */
     private void initData() {
         dbHelper = new DatabaseHelper(this);
         sessionList = new ArrayList<>();
@@ -66,10 +70,12 @@ public class AiHistoryActivity extends AppCompatActivity {
         historyRecyclerView.setAdapter(adapter);
     }
 
+    /** 绑定历史页的返回按钮；会话行的操作由适配器回调处理。 */
     private void setupListeners() {
         backButton.setOnClickListener(v -> finish());
     }
 
+    /** 为指定会话显示重命名与删除选项。 */
     private void showSessionActions(View anchor, AiSession session) {
         PopupMenu menu = new PopupMenu(this, anchor);
         menu.getMenu().add("重命名").setOnMenuItemClickListener(item -> {
@@ -93,6 +99,7 @@ public class AiHistoryActivity extends AppCompatActivity {
         menu.show();
     }
 
+    /** 校验新标题，写入会话后刷新列表。 */
     private void renameSession(AiSession session) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
@@ -121,6 +128,7 @@ public class AiHistoryActivity extends AppCompatActivity {
         });
     }
 
+    /** 加载本地 AI 会话，更新历史列表及空状态。 */
     private void loadHistory() {
         if (dbHelper == null || sessionList == null) {
             return;

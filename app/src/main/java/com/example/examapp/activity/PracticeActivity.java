@@ -34,6 +34,10 @@ import com.example.examapp.utils.AnswerOptionMatcher;
 import com.example.examapp.utils.QuestionSelection;
 import java.util.Set;
 
+/**
+ * 处理普通练习和选定错题后的复练。按出题条件加载题目，逐题保存答案、判定和 AI 面板状态。
+ * 本地判题先给出反馈，客观题可请求 AI 重新评分，最后用各题的判定生成成绩并记录错题。
+ */
 public class PracticeActivity extends AppCompatActivity {
 
     private TextView questionNumberText;
@@ -65,6 +69,7 @@ public class PracticeActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
     private DeepSeekClient deepSeekClient;
     private List<Question> questionList;
+    // 以下三个列表和 feedback 与 questionList 使用相同下标；切题只移动 currentIndex。
     private List<String> userAnswers;
     private List<Boolean> isCorrectList;
     private List<Long> aiSessionIds;
@@ -90,11 +95,13 @@ public class PracticeActivity extends AppCompatActivity {
         String retry;
         String draft = "";
 
+        /** 把新的问答或评分文字追加到该题的反馈记录。 */
         void append(String message) {
             conversation = conversation.isEmpty() ? message : conversation + "\n\n" + message;
         }
     }
 
+    /** 读取练习设置或复练题目 ID，初始化页面并显示第一题。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -137,6 +144,7 @@ public class PracticeActivity extends AppCompatActivity {
         displayCurrentQuestion();
     }
 
+    /** 绑定答题、翻题、结算和 AI 操作所需的控件及监听。 */
     private void initViews() {
         questionNumberText = findViewById(R.id.question_number);
         questionText = findViewById(R.id.question_text);
@@ -230,6 +238,7 @@ public class PracticeActivity extends AppCompatActivity {
         });
     }
 
+    /** 将单选题的复选框限制为互斥选择，避免回显时反复触发监听。 */
     private void setupOptionListeners() {
         singleChoiceOptionListener = (buttonView, isChecked) -> {
             if (isUpdatingOptionChecks || !isChecked || questionList == null || questionList.isEmpty()) {
@@ -251,6 +260,7 @@ public class PracticeActivity extends AppCompatActivity {
         };
     }
 
+    /** 创建数据库和 AI 客户端，初始化各题的答题状态容器。 */
     private void initData() {
         dbHelper = new DatabaseHelper(this);
         deepSeekClient = DeepSeekClient.getInstance();
@@ -260,6 +270,10 @@ public class PracticeActivity extends AppCompatActivity {
         aiSessionIds = new ArrayList<>();
     }
 
+    /**
+     * 复练按传入的题目 ID 取题；普通练习按标签和题型筛选，再按配额、随机或顺序选题。
+     * 按题型配额练习时会再次核对实际题量，避免题库变化后误用一套题量不足的题目。
+     */
     private void loadQuestions() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         StringBuilder query = new StringBuilder();
@@ -348,6 +362,10 @@ public class PracticeActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 按当前题号显示题干及题型对应的答题控件，并还原已保存的答案。
+     * 同时恢复该题的 AI 草稿和提交反馈，避免把上一题的状态带到新题。
+     */
     private void displayCurrentQuestion() {
         Question q = questionList.get(currentIndex);
         isAnswerShown = false;
@@ -457,10 +475,12 @@ public class PracticeActivity extends AppCompatActivity {
         else updateNavigationButtons();
     }
 
+    /** 在离开当前题前保存 AI 输入框草稿。 */
     private void rememberDraft() {
         feedback.get(currentIndex).draft = aiQuestionInput.getText().toString();
     }
 
+    /** 将当前控件内容转换为题库答案的比较格式，保存并做一次本地判定。 */
     private void saveCurrentAnswer() {
         Question q = questionList.get(currentIndex);
         int questionType = q.getQuestionType();
@@ -506,10 +526,12 @@ public class PracticeActivity extends AppCompatActivity {
         isCorrectList.set(currentIndex, isCorrect);
     }
 
+    /** 返回当前题参与作答和样式处理的选项控件。 */
     private List<CheckBox> getOptionCheckBoxes() {
         return optionCheckBoxes;
     }
 
+    /** 展示本题的判定、参考答案和解析，并刷新 AI 面板和导航。 */
     private void showAnswerFeedback() {
         Question q = questionList.get(currentIndex);
         boolean isObjective = isObjectiveQuestion(q.getQuestionType());
@@ -536,6 +558,7 @@ public class PracticeActivity extends AppCompatActivity {
         updateNavigationButtons();
     }
 
+    /** 清除上一题或上一次作答留下的选项颜色。 */
     private void resetOptionStyles() {
         for (CheckBox cb : getOptionCheckBoxes()) {
             cb.setBackgroundResource(R.drawable.bg_paper_option_selector);
@@ -544,6 +567,7 @@ public class PracticeActivity extends AppCompatActivity {
         judgeFalse.setBackgroundResource(R.drawable.bg_paper_option_selector);
     }
 
+    /** 按题型和标准答案给正确选项、已选错误项添加反馈样式。 */
     private void applyFeedbackOptionStyles(Question q) {
         int type = q.getQuestionType();
         String answer = safeText(q.getAnswer());
@@ -578,11 +602,13 @@ public class PracticeActivity extends AppCompatActivity {
         }
     }
 
+    /** 根据当前判定给答题结果文字设置颜色。 */
     private void updateResultBannerColor(boolean correct) {
         answerResultText.setTextColor(ContextCompat.getColor(
                 this, correct ? R.color.paper_success : R.color.paper_battle));
     }
 
+    /** 按当前题位置和评分状态控制上一题、下一题及结算按钮。 */
     private void updateNavigationButtons() {
         boolean enabled = !feedback.get(currentIndex).scoring;
         prevButton.setEnabled(enabled && currentIndex > 0);
@@ -594,6 +620,7 @@ public class PracticeActivity extends AppCompatActivity {
         submitButton.setText(isAnswerShown ? "\u63d0\u4ea4" : "\u67e5\u770b\u7b54\u6848");
     }
 
+    /** 统一启用或禁用选择题、判断题和文本答案输入。 */
     private void setAnswerInputsEnabled(boolean enabled) {
         for (CheckBox cb : optionCheckBoxes) {
             cb.setEnabled(enabled);
@@ -604,14 +631,17 @@ public class PracticeActivity extends AppCompatActivity {
         essayAnswerInput.setEnabled(enabled);
     }
 
+    /** 把可空字段转换为可直接显示的文本。 */
     private String safeText(String value) {
         return value == null ? "" : value;
     }
 
+    /** 按题型和本题 AI 状态渲染开关、提示、回复及重试按钮。 */
     private void setupAiPanel(boolean objective) {
         FeedbackState state = feedback.get(currentIndex);
         aiPanel.setVisibility(View.VISIBLE);
         aiEnableSwitch.setText(objective ? "启用 AI 评分/解析" : "启用 AI 解析");
+        // 回显开关状态也会触发监听器，用此标记区分回显与用户主动打开开关。
         renderingAi = true;
         aiEnableSwitch.setChecked(state.aiEnabled);
         renderingAi = false;
@@ -627,14 +657,17 @@ public class PracticeActivity extends AppCompatActivity {
         aiRetryButton.setVisibility(state.retry == null ? View.GONE : View.VISIBLE);
     }
 
+    /** 仅当异步结果仍对应屏幕上的题目时刷新反馈。 */
     private void refreshFeedback(int index) {
         if (index == currentIndex) showAnswerFeedback();
     }
 
+    /** 判断题型是否支持客观题的 AI 重新评分。 */
     private boolean isObjectiveQuestion(int questionType) {
         return questionType == 0 || questionType == 1 || questionType == 2;
     }
 
+    /** 客观题 AI 判分可覆盖前面的本地判定，缺少密钥或请求失败时保留本地规则。 */
     private void requestAiScore(int questionIndex) {
         Question question = questionList.get(questionIndex);
         String userAnswer = userAnswers.get(questionIndex);
@@ -662,6 +695,7 @@ public class PracticeActivity extends AppCompatActivity {
         answerResultText.setTextColor(ContextCompat.getColor(this, R.color.paper_ai));
 
         deepSeekClient.scoreQuestion(this, question, userAnswer, new DeepSeekClient.Callback<AiScoreResult>() {
+            /** 把模型判定写回指定题目及会话，并刷新仍在屏幕上的反馈。 */
             @Override
             public void onSuccess(AiScoreResult result) {
                 isCorrectList.set(questionIndex, result.isCorrect());
@@ -674,6 +708,7 @@ public class PracticeActivity extends AppCompatActivity {
                 refreshFeedback(questionIndex);
             }
 
+            /** 请求失败时恢复本地判题，将失败信息和重试入口写入该题状态。 */
             @Override
             public void onError(String message) {
                 boolean localCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType(), question.getOptions());
@@ -692,6 +727,7 @@ public class PracticeActivity extends AppCompatActivity {
         });
     }
 
+    /** 读取并校验当前追问文字，交给带参数的发送入口。 */
     private void sendPracticeAiQuestion() {
         String question = aiQuestionInput.getText().toString().trim();
         if (question.isEmpty()) {
@@ -702,6 +738,7 @@ public class PracticeActivity extends AppCompatActivity {
         aiQuestionInput.setText("");
     }
 
+    /** 为发起时的题目保存用户追问和历史，然后发起异步请求。 */
     private void sendPracticeAiQuestion(String userQuestion) {
         FeedbackState state = feedback.get(currentIndex);
         if (state.scoring || state.asking) {
@@ -714,6 +751,7 @@ public class PracticeActivity extends AppCompatActivity {
             return;
         }
 
+        // 回调写回请求发起时的题目和会话；刷新方法只在用户仍停留该题时更新控件。
         int questionIndex = currentIndex;
         Question question = questionList.get(questionIndex);
         long sessionId = ensurePracticeAiSession(questionIndex);
@@ -726,6 +764,7 @@ public class PracticeActivity extends AppCompatActivity {
         refreshFeedback(questionIndex);
 
         deepSeekClient.askQuestion(this, question, history, userQuestion, new DeepSeekClient.Callback<String>() {
+            /** 将回复写进对应题目的会话，并清理该题的等待状态。 */
             @Override
             public void onSuccess(String result) {
                 dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, result, null, null);
@@ -735,6 +774,7 @@ public class PracticeActivity extends AppCompatActivity {
                 refreshFeedback(questionIndex);
             }
 
+            /** 保存失败提示和重试状态，结束该题的等待。 */
             @Override
             public void onError(String message) {
                 String errorText = "AI 请求失败：" + message;
@@ -748,6 +788,7 @@ public class PracticeActivity extends AppCompatActivity {
         });
     }
 
+    /** 获取该题已关联的练习会话，首次追问或评分时新建。 */
     private long ensurePracticeAiSession(int questionIndex) {
         long sessionId = aiSessionIds.get(questionIndex);
         if (sessionId > 0) {
@@ -760,6 +801,7 @@ public class PracticeActivity extends AppCompatActivity {
         return sessionId;
     }
 
+    /** 处理换行并限制标题长度，长文本尾部追加省略号。 */
     private String shorten(String value, int maxLength) {
         if (value == null) {
             return "";
@@ -768,6 +810,7 @@ public class PracticeActivity extends AppCompatActivity {
         return text.length() > maxLength ? text.substring(0, maxLength) + "..." : text;
     }
 
+    /** 按题型比较作答与题库答案；多选比较集合，填空逐空比较。 */
     private boolean checkAnswer(String userAnswer, String correctAnswer, int questionType, List<String> options) {
         if (userAnswer == null || userAnswer.isEmpty() || correctAnswer == null) {
             return false;
@@ -780,7 +823,7 @@ public class PracticeActivity extends AppCompatActivity {
             // 多选题 - 比较选项集合（兼容含逗号选项文本）
             return AnswerOptionMatcher.isMultiChoiceCorrect(userAnswer, correctAnswer, options);
         } else if (questionType == 3) {
-            // 填空题 - 简单包含检查（可以根据需要改进）
+            // 中英文逗号统一为分隔符，空数必须相同，每空按原顺序比较并忽略大小写。
             String normalizedUserAnswer = userAnswer.replace("，", ",");
             String normalizedCorrectAnswer = correctAnswer.replace("，", ",");
             String[] userAnswers = normalizedUserAnswer.split(",");
@@ -797,13 +840,14 @@ public class PracticeActivity extends AppCompatActivity {
             }
             return true;
         } else if (questionType == 4) {
-            // 问答题 - 只要填写了就算对（或者可以设置为总是返回true让用户自己判断）
+            // 现有本地结算把非空问答作答记为正确，这一分支只检查是否作答。
             return !userAnswer.trim().isEmpty();
         }
         
         return false;
     }
 
+    /** 结算读取每题当前的判定，累加错题次数，再把答对数和总题数交给结果页。 */
     private void calculateResults() {
         int correctCount = 0;
         for (Boolean correct : isCorrectList) {

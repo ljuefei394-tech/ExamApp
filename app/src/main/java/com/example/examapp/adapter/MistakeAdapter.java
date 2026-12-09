@@ -17,21 +17,25 @@ public class MistakeAdapter extends RecyclerView.Adapter<MistakeAdapter.ViewHold
     private OnMistakeClickListener listener;
 
     public interface OnMistakeClickListener {
+        /** 将用户点击的错题记录回调给错题详情入口。 */
         void onMistakeClick(MistakeRecord record);
     }
 
+    /** 保存列表数据和单条错题点击回调。 */
     public MistakeAdapter(Context context, List<MistakeRecord> mistakeList, OnMistakeClickListener listener) {
         this.context = context;
         this.mistakeList = mistakeList;
         this.listener = listener;
     }
 
+    /** 创建错题列表行并绑定布局。 */
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_mistake, parent, false);
         return new ViewHolder(view);
     }
 
+    /** 显示错题及错误次数，并将点击事件传回页面。 */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         MistakeRecord record = mistakeList.get(position);
@@ -52,6 +56,7 @@ public class MistakeAdapter extends RecyclerView.Adapter<MistakeAdapter.ViewHold
         });
     }
 
+    /** 返回当前列表的错题条数。 */
     @Override
     public int getItemCount() {
         return mistakeList.size();
@@ -63,6 +68,7 @@ public class MistakeAdapter extends RecyclerView.Adapter<MistakeAdapter.ViewHold
         TextView mistakeCountText;
         TextView contentText;
 
+        /** 缓存显示题目和错题统计的行控件。 */
         ViewHolder(View itemView) {
             super(itemView);
             questionText = itemView.findViewById(R.id.question_text);

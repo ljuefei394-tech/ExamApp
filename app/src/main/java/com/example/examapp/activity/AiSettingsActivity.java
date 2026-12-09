@@ -24,6 +24,7 @@ public class AiSettingsActivity extends AppCompatActivity {
     private ImageView backButton;
     private SwitchMaterial darkModeSwitch;
 
+    /** 打开 DeepSeek 设置，初始化当前密钥状态和历史消息上限。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,6 +36,7 @@ public class AiSettingsActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /** 绑定密钥、历史条数输入和状态显示控件。 */
     private void initViews() {
         apiKeyInput = findViewById(R.id.api_key_input);
         historyLimitInput = findViewById(R.id.history_limit_input);
@@ -49,6 +51,7 @@ public class AiSettingsActivity extends AppCompatActivity {
         }
     }
 
+    /** 绑定保存密钥、清除密钥、保存历史上限和返回操作。 */
     private void setupListeners() {
         backButton.setOnClickListener(v -> finish());
         if (darkModeSwitch != null) {
@@ -75,12 +78,14 @@ public class AiSettingsActivity extends AppCompatActivity {
         });
     }
 
+    /** 读取本机已保存密钥并刷新展示状态。 */
     private void loadSavedKey() {
         String apiKey = DeepSeekClient.getApiKey(this);
         apiKeyInput.setText(apiKey);
         updateStatus(apiKey);
     }
 
+    /** 校验历史条数范围并保存请求携带条数。 */
     private void saveHistoryLimit() {
         int limit;
         try {
@@ -97,6 +102,7 @@ public class AiSettingsActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.ai_history_limit_saved, Toast.LENGTH_SHORT).show();
     }
 
+    /** 显示当前密钥是否已配置及其遮盖后的摘要。 */
     private void updateStatus(String apiKey) {
         if (apiKey == null || apiKey.trim().isEmpty()) {
             statusText.setText("当前未配置 DeepSeek API Key");
@@ -105,6 +111,7 @@ public class AiSettingsActivity extends AppCompatActivity {
         }
     }
 
+    /** 遮盖密钥主体，只留下用于辨识的短片段。 */
     private String maskKey(String apiKey) {
         String value = apiKey.trim();
         if (value.length() <= 8) {

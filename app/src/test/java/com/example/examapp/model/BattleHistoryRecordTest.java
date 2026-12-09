@@ -12,6 +12,7 @@ import static org.junit.Assert.*;
 
 public class BattleHistoryRecordTest {
 
+    /** 创建包含明确座位、结果和分数的历史记录，用于对照计算。 */
     private static BattleHistoryRecord makeRecord(long id, int p1Id, int p2Id, String p1Name, String p2Name,
                                                   Integer winnerId, int p1Score, int p2Score,
                                                   double p1Acc, double p2Acc) {
@@ -33,6 +34,7 @@ public class BattleHistoryRecordTest {
         return r;
     }
 
+    /** 验证同一场对战在房主和客方视角下得到正确的角色及胜负。 */
     @Test
     public void outcomeAndPerspectiveForHostAndGuest() {
         int localUserId = 1;
@@ -86,6 +88,7 @@ public class BattleHistoryRecordTest {
         assertEquals("", legacyAmbiguous.getRoleLabel(1));
     }
 
+    /** 验证未结算对战不会计入胜率统计，筛选按结果工作。 */
     @Test
     public void statsAndFilteringIgnoreUnsettledInWinRate() {
         int uid = 1;
@@ -117,6 +120,7 @@ public class BattleHistoryRecordTest {
         assertEquals(0.0, emptyStats.winRate, 0.01);
     }
 
+    /** 验证逐题答案展示和耗时格式化对输入的处理。 */
     @Test
     public void detailAnswerAndDurationFormatting() {
         List<String> options = Arrays.asList("选项A", "选项B,含逗号", "选项C");

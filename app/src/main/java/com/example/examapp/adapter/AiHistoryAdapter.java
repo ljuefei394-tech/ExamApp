@@ -26,13 +26,16 @@ public class AiHistoryAdapter extends RecyclerView.Adapter<AiHistoryAdapter.View
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MM-dd HH:mm", Locale.CHINA);
 
     public interface OnSessionClickListener {
+        /** 回调用户选中的历史会话，供上游打开聊天。 */
         void onSessionClick(AiSession session);
     }
 
     public interface OnManageSessionListener {
+        /** 回调长按会话和对应锚点，供页面弹出管理菜单。 */
         void onManageSession(View anchor, AiSession session);
     }
 
+    /** 保存会话列表和打开、管理会话的事件回调。 */
     public AiHistoryAdapter(Context context, List<AiSession> sessionList, OnSessionClickListener listener,
                             OnManageSessionListener manageListener) {
         this.context = context;
@@ -41,12 +44,14 @@ public class AiHistoryAdapter extends RecyclerView.Adapter<AiHistoryAdapter.View
         this.manageListener = manageListener;
     }
 
+    /** 创建历史会话行并绑定布局。 */
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_ai_session, parent, false);
         return new ViewHolder(view);
     }
 
+    /** 显示会话标题、来源和时间，传递该行的点击及长按操作。 */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         AiSession session = sessionList.get(position);
@@ -61,6 +66,7 @@ public class AiHistoryAdapter extends RecyclerView.Adapter<AiHistoryAdapter.View
         holder.manageButton.setOnClickListener(v -> manageListener.onManageSession(v, session));
     }
 
+    /** 返回可绑定的会话行数。 */
     @Override
     public int getItemCount() {
         return sessionList.size();
@@ -72,6 +78,7 @@ public class AiHistoryAdapter extends RecyclerView.Adapter<AiHistoryAdapter.View
         TextView timeText;
         Button manageButton;
 
+        /** 缓存会话行的标题、来源和时间等视图引用。 */
         ViewHolder(View itemView) {
             super(itemView);
             titleText = itemView.findViewById(R.id.session_title_text);

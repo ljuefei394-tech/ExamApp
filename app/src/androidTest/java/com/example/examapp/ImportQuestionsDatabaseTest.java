@@ -27,11 +27,13 @@ import static org.junit.Assert.assertTrue;
 @RunWith(AndroidJUnit4.class)
 public class ImportQuestionsDatabaseTest {
 
+    /** 验证三种重复策略、多标签关联以及含逗号选项在数据库中可正常保存。 */
     @Test
     public void batchImportSupportsAllDuplicateStrategiesMultiTagAndCommaOptions() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File dbFile = File.createTempFile("examapp-import-test-", ".db", app.getCacheDir());
         Context isolatedContext = new ContextWrapper(app) {
+            /** 让被测帮助对象使用测试专用数据库文件。 */
             @Override
             public File getDatabasePath(String name) {
                 return dbFile;
@@ -137,6 +139,7 @@ public class ImportQuestionsDatabaseTest {
         }
     }
 
+    /** 验证读取选项时保留 JSON 选项中的逗号和括号，并兼容旧文本。 */
     @Test
     public void parseOptionsHandlesCommasBracketsAndLegacyFallback() {
         List<String> parsedJson = DatabaseHelper.parseOptions("[\"A, B\",\"C [1]\",\"D \\\"quoted\\\"\"]");
