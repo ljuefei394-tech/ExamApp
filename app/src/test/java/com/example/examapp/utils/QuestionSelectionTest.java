@@ -8,6 +8,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class QuestionSelectionTest {
+    /** 构造可区分 ID 和题型的候选题。 */
     private Question question(int id, int type) {
         Question question = new Question();
         question.setId(id);
@@ -15,6 +16,7 @@ public class QuestionSelectionTest {
         return question;
     }
 
+    /** 验证顺序抽题满足各类配额，并保留候选题的总体 ID 顺序。 */
     @Test public void quotasInSequentialModeKeepOverallIdOrder() {
         Question judge = question(1, 2);
         Question single = question(2, 0);
@@ -26,6 +28,7 @@ public class QuestionSelectionTest {
         assertEquals(Arrays.asList(judge, single), selected);
     }
 
+    /** 验证随机抽题排除未选题型，并且同一道题不会重复出现。 */
     @Test public void randomQuotasExcludeUnrequestedTypesAndPreventDuplicates() {
         Question single = question(1, 0);
         Question firstJudge = question(2, 2);

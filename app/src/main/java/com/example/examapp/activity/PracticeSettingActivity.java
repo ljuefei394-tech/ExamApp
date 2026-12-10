@@ -14,6 +14,7 @@ import com.example.examapp.utils.QuestionCountFields;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 根据首页选中的标签配置抽题顺序和题量，将题型、配额与随机选项传给练习页。 */
 public class PracticeSettingActivity extends AppCompatActivity {
 
     private EditText questionCountInput;
@@ -25,6 +26,7 @@ public class PracticeSettingActivity extends AppCompatActivity {
     private int totalCount;
     private String selectedTags;
 
+    /** 加载练习配置页面，恢复标签范围并初始化题量和题型输入。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -37,12 +39,14 @@ public class PracticeSettingActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /** 保存手动输入的总题量，供界面重建后恢复。 */
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putString("manual_question_count", countFields.getManualTotal());
     }
 
+    /** 还原手动总量并重新计算题量组件的显示状态。 */
     @Override
     protected void onRestoreInstanceState(Bundle state) {
         super.onRestoreInstanceState(state);
@@ -50,6 +54,7 @@ public class PracticeSettingActivity extends AppCompatActivity {
         if (manualTotal != null) countFields.restoreManualTotal(manualTotal);
     }
 
+    /** 绑定题数、题型和出题顺序的控件，建立共用题量输入组件。 */
     private void initViews() {
         questionCountInput = findViewById(R.id.question_count_input);
         typeSingle = findViewById(R.id.type_single);
@@ -72,6 +77,7 @@ public class PracticeSettingActivity extends AppCompatActivity {
         backButton.setOnClickListener(v -> finish());
     }
 
+    /** 校验当前练习设置并将题型、配额、标签和顺序传给答题页。 */
     private void setupListeners() {
         enterButton.setOnClickListener(v -> {
             int[] typeCounts;
@@ -122,6 +128,7 @@ public class PracticeSettingActivity extends AppCompatActivity {
         });
     }
 
+    /** 把已勾选的题型控件转换为数据库使用的题型编号。 */
     private List<Integer> getSelectedQuestionTypes() {
         List<Integer> types = new ArrayList<>();
         if (typeSingle.isChecked()) {

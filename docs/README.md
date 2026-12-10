@@ -4,6 +4,19 @@ ExamApp 是一个 Java 原生 Android 刷题应用，只有一个应用模块 `:
 
 本文按工程目录介绍各文件的用途。表格中的文件名可以直接打开源码。页面与列表项的布局放在对应 Java 文件旁，便于同时定位界面和行为。
 
+日常开发约定见[编码规范](CODING-STANDARDS.md)。查功能改动可先看下表，再沿类注释和关键方法进入实现。
+
+## 常用功能从哪里读代码
+
+| 功能 | 从入口沿调用顺序阅读 |
+| --- | --- |
+| 练习、结算与记错题 | [PracticeFragment](../app/src/main/java/com/example/examapp/fragment/PracticeFragment.java) 传标签 → [PracticeSettingActivity](../app/src/main/java/com/example/examapp/activity/PracticeSettingActivity.java) 传题型和配额 → [PracticeActivity](../app/src/main/java/com/example/examapp/activity/PracticeActivity.java) 加载、判题及结算 → `ResultActivity` 显示结果。 |
+| 导入题库 | [LibraryFragment](../app/src/main/java/com/example/examapp/fragment/LibraryFragment.java) → [ImportQuestionsActivity](../app/src/main/java/com/example/examapp/activity/ImportQuestionsActivity.java) 选文件或粘贴 → [QuestionImportParser](../app/src/main/java/com/example/examapp/importer/QuestionImportParser.java) 解析校验 → 预览、勾选、确认 → [DatabaseHelper](../app/src/main/java/com/example/examapp/database/DatabaseHelper.java) 按重复策略写入。 |
+| 导出题库 | [LibraryFragment](../app/src/main/java/com/example/examapp/fragment/LibraryFragment.java) 选择范围 → `DatabaseHelper` 查询题库 → [QuestionBankExporter](../app/src/main/java/com/example/examapp/importer/QuestionBankExporter.java) 生成可重新导入的 JSON。 |
+| 批量错题复练或删除 | [MistakeFragment](../app/src/main/java/com/example/examapp/fragment/MistakeFragment.java) → [MistakeSelectActivity](../app/src/main/java/com/example/examapp/activity/MistakeSelectActivity.java) 选择错题。复练传题目 ID 给 `PracticeActivity`，删除使用错题记录 ID。 |
+| 首页问 AI | [AiChatActivity](../app/src/main/java/com/example/examapp/activity/AiChatActivity.java) 保存消息和题目引用 → [AiPromptBuilder](../app/src/main/java/com/example/examapp/ai/AiPromptBuilder.java) 组织消息 → [DeepSeekClient](../app/src/main/java/com/example/examapp/ai/DeepSeekClient.java) 发请求并回调 → 保存响应。 |
+| 双人对战 | [BattleActivity](../app/src/main/java/com/example/examapp/battle/BattleActivity.java) 处理房间握手和逐题同步。消息由 [MessageProtocol](../app/src/main/java/com/example/examapp/battle/MessageProtocol.java) 定义，房主调用 [ScoringEngine](../app/src/main/java/com/example/examapp/battle/ScoringEngine.java) 判分，两端各自保存本地记录。 |
+
 ## 目录总览
 
 ```text
@@ -21,6 +34,7 @@ ExamApp/
 │     │  │  ├─ ai/             DeepSeek 请求、提示词和响应处理
 │     │  │  ├─ battle/         联机对战页面、通信协议与计分
 │     │  │  ├─ database/       SQLite 表结构、初始数据与部分读写方法
+│     │  │  ├─ importer/       文件解析、题目校验、导入模板与 JSON 导出
 │     │  │  ├─ model/          题目、标签、错题、用户与 AI 数据对象
 │     │  │  └─ utils/          共用常量
 │     │  └─ res/               布局、菜单、图标、样式和系统配置
@@ -39,7 +53,7 @@ ExamApp/
 | [gradle.properties](../gradle.properties) | 配置 Gradle 内存、AndroidX、资源类及联网代理。仓库的代理端口为 `65532`，开发机可根据本地代理配置调整。 |
 | [gradlew](../gradlew) | 在 macOS 和 Linux 上启动工程指定版本的 Gradle。 |
 | [gradlew.bat](../gradlew.bat) | Windows 对应的启动脚本。在工程根目录运行 `.\gradlew.bat :app:assembleDebug` 可构建调试 APK。 |
-| [.env.example](../.env.example) | GoEasy 对战配置样例。需要联调时复制为根目录 `.env`，填写 `GOEASY_HOST`、`GOEASY_APPKEY`，构建时读取。DeepSeek 密钥另在应用内设置。 |
+| [.env.example](../.env) | GoEasy 对战配置样例。需要联调时复制为根目录 `.env`，填写 `GOEASY_HOST`、`GOEASY_APPKEY`，构建时读取。DeepSeek 密钥另在应用内设置。 |
 | [.gitignore](../.gitignore) | 排除本机 SDK 路径、`.env`、构建输出和部分 IDE 文件。 |
 | [libs.versions.toml](../gradle/libs.versions.toml) | 集中声明插件和依赖的版本及别名，Android Gradle Plugin 为 `9.0.0`。模块也直接声明了部分依赖。 |
 | [gradle-daemon-jvm.properties](../gradle/gradle-daemon-jvm.properties) | 指定 Gradle 后台进程使用 Java 21，并提供各平台的工具链下载地址。 |
@@ -80,6 +94,7 @@ ExamApp/
 | [QuestionDetailActivity.java](../app/src/main/java/com/example/examapp/activity/QuestionDetailActivity.java) | [activity_question_detail.xml](../app/src/main/res/layout/activity_question_detail.xml) | 展示题干、选项、答案、解析、知识点。编辑会打开录题页，删除会一并清理该题的标签关联和错题记录。 |
 | [QuestionDetailViews.java](../app/src/main/java/com/example/examapp/activity/QuestionDetailViews.java) | [activity_question_detail.xml](../app/src/main/res/layout/activity_question_detail.xml) | 将题目内容填入详情布局，供题库详情和 AI 只读预览共用。 |
 | [AddQuestionActivity.java](../app/src/main/java/com/example/examapp/activity/AddQuestionActivity.java) | [activity_add_question.xml](../app/src/main/res/layout/activity_add_question.xml) | 新建与编辑题目共用的表单。按五种题型切换选项或答案控件，保存题目和标签关系，也能就地新增标签。 |
+| [ImportQuestionsActivity.java](../app/src/main/java/com/example/examapp/activity/ImportQuestionsActivity.java) | [activity_import_questions.xml](../app/src/main/res/layout/activity_import_questions.xml) | 从文件、粘贴或 AI 整理得到题目预览，按用户勾选、标签和重复策略写入题库。 |
 | [AddTagActivity.java](../app/src/main/java/com/example/examapp/activity/AddTagActivity.java) | [activity_add_tag.xml](../app/src/main/res/layout/activity_add_tag.xml) | 校验并保存新标签，成功后发出 `TAG_DATA_CHANGED` 通知相关页面刷新。 |
 | [SearchActivity.java](../app/src/main/java/com/example/examapp/activity/SearchActivity.java) | [activity_search.xml](../app/src/main/res/layout/activity_search.xml) | 根据搜索模式查询题干、答案、解析和知识点，也按标签名查找关联题目，点击结果打开详情。 |
 | [MistakeDetailActivity.java](../app/src/main/java/com/example/examapp/activity/MistakeDetailActivity.java) | [activity_mistake_detail.xml](../app/src/main/res/layout/activity_mistake_detail.xml) | 展示单条错题的题目、答案、解析与错误次数。「AI答疑」将当前题目带入聊天草稿，用户点发送后才提交。 |
@@ -110,9 +125,9 @@ ExamApp/
 | [BattleActivity.java](../app/src/main/java/com/example/examapp/battle/BattleActivity.java) | 管理用户名、GoEasy 连接与频道订阅、建房和入房、同步题目、倒计时、提交答案与结算，保存对战明细并展示历史。 |
 | [GoEasyConfig.java](../app/src/main/java/com/example/examapp/battle/GoEasyConfig.java) | 从模块生成的 `BuildConfig` 取出 GoEasy 服务地址与 AppKey，供对战页连接使用。 |
 | [MessageProtocol.java](../app/src/main/java/com/example/examapp/battle/MessageProtocol.java) | 定义房间、开局、题目、答案、分数与结束消息的数据格式，使用 Gson 在 Java 对象和 JSON 之间转换。 |
-| [ScoringEngine.java](../app/src/main/java/com/example/examapp/battle/ScoringEngine.java) | 计算答题得分、累计分数及正确率。总分相同时比较累计耗时，两者均相同则平局。 |
+| [ScoringEngine.java](../app/src/main/java/com/example/examapp/battle/ScoringEngine.java) | 计算答题得分、累计分数及正确率。单题分包含时间奖励，最终按总分决定胜负，同分为平局。 |
 
-对战主界面使用 [battle.xml](../app/src/main/res/layout/battle.xml)，在同一布局中切换大厅、答题区和历史区。输入对战用户名的弹窗单独使用 [dialog_username.xml](../app/src/main/res/layout/dialog_username.xml)。房主开局时发送本局题目 ID，加入方按这些 ID 从自己的本地题库取题，联调自建题目时需关注两端 ID 对应的内容。
+对战主界面使用 [battle.xml](../app/src/main/res/layout/battle.xml)，在同一布局中切换大厅、答题区和历史区。输入对战用户名的弹窗单独使用 [dialog_username.xml](../app/src/main/res/layout/dialog_username.xml)。房主开局发送本局题目 ID 顺序和首题的题干、题型、选项，后续题目逐题发送。加入方按房主发来的题目作答，并按房主回执更新分数。关联本机错题前会核对题目 ID 和内容。
 
 普通练习的 AI 开关按题型区分功能。单选、多选和判断题可以请求 AI 重新评分并解析，缺少密钥或请求失败时使用本地判题结果，填空和问答题提供 AI 解析与追问。相关界面逻辑集中在 `PracticeActivity`。
 
@@ -120,7 +135,7 @@ ExamApp/
 
 ## 本地数据库、内置题库与数据对象
 
-[DatabaseHelper.java](../app/src/main/java/com/example/examapp/database/DatabaseHelper.java) 管理 `exam_app.db`（版本 4）。首次建库时创建表、写入默认标签和代码内的示例题，再导入资源题库。版本 3 升级时为现有消息表添加题目引用字段，旧消息的引用为空。更早版本按需导入资源题库或创建 AI 表。
+[DatabaseHelper.java](../app/src/main/java/com/example/examapp/database/DatabaseHelper.java) 管理 `exam_app.db`（版本 6）。首次建库时创建表、写入默认标签和代码内的示例题，再导入两份资源题库。旧库按版本补齐资源题库和 AI 表。涉及历史消息表的迁移会检查 `question_references` 字段，已有列保留，缺失列使用 `[]` 作为默认值。
 
 | 数据用途 | SQLite 表 | 去哪里看读写 |
 | --- | --- | --- |
@@ -129,7 +144,7 @@ ExamApp/
 | 联机对战 | `user`、`battle_record`、`battle_detail` | 保存本机对战用户、每局结果及逐题作答记录。查找调用入口可从 `BattleActivity` 开始。 |
 | AI 历史 | `ai_sessions`、`ai_messages` | 会话保存来源、标题和旧版关联题目。消息保存角色、内容、题目引用快照及可选的判分数据。首页聊天和练习内问答共用。 |
 
-[xi_question_bank.json](../app/src/main/assets/xi_question_bank.json) 是随包分发的「习概选择题库」，包含 85 道单选和 85 道判断题。顶层的 `tagName` 指定导入标签，`questions` 保存题目数组。维护内置题库时要同时看 `insertAssetQuestionBank` 及其调用时机。已有版本 3 数据库的设备再次启动时不会自动重导修改后的 JSON。
+[xi_question_bank.json](../app/src/main/assets/xi_question_bank.json) 是随包分发的「习概选择题库」，包含 85 道单选和 85 道判断题。顶层的 `tagName` 指定导入标签，`questions` 保存题目数组。维护内置题库时要同时看 `insertAssetQuestionBank` 及其调用时机。[default_tag_questions.json](../app/src/main/assets/default_tag_questions.json) 以 `tagBanks` 分组保存默认标签的题目，用于新建库及符合条件的版本 6 升级。
 
 **`model/` 和 `utils/`**
 
@@ -164,7 +179,7 @@ ExamApp/
 | [dimens.xml](../app/src/main/res/values/dimens.xml) | 间距、字号、按钮高度和圆角等尺寸资源。 |
 | [strings.xml](../app/src/main/res/values/strings.xml) | 应用名、练习、题库和错题等界面文案。部分页面也在布局或 Java 中直接写文案。 |
 | [styles.xml](../app/src/main/res/values/styles.xml) | 定义 `AppTheme` 以及标签、标题、按钮和输入框样式。 |
-| [themes.xml](../app/src/main/res/values/themes.xml) | 定义 `Base.Theme.ExamAPP` 与 `Theme.ExamAPP`。当前清单直接指定 `Theme.AppCompat.Light.DarkActionBar`，调整全局主题时还需核对清单。 |
+| [themes.xml](../app/src/main/res/values/themes.xml) | 定义 `Base.Theme.ExamAPP` 与 `Theme.ExamAPP`。应用清单使用 `Theme.ExamAPP`，主题选择由 `ThemeManager` 配合 `AppCompatDelegate` 应用。 |
 | [themes.xml](../app/src/main/res/values-night/themes.xml) | 夜间资源限定目录下的 `Base.Theme.ExamAPP` 定义。 |
 | [backup_rules.xml](../app/src/main/res/xml/backup_rules.xml) | 旧式自动备份范围模板，当前清单未显式引用。 |
 | [data_extraction_rules.xml](../app/src/main/res/xml/data_extraction_rules.xml) | 云备份与设备迁移规则模板，当前清单未显式引用。 |

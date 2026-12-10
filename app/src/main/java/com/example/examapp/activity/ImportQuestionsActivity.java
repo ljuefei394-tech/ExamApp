@@ -48,6 +48,10 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * 题库导入页面。选择文件、粘贴文本或用 AI 整理后，先显示可勾选预览及解析错误。
+ * 用户确认后才批量落库。文件读取和数据库操作放在后台线程，界面状态在主线程更新。
+ */
 public class ImportQuestionsActivity extends AppCompatActivity {
 
     public static final String EXTRA_TAG_ID = "tag_id";
@@ -97,6 +101,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 }
             });
 
+    /** 初始化文件选择和导入预览界面，加载可用标签并绑定操作入口。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -116,6 +121,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         updatePreviewState();
     }
 
+    /** 销毁页面时把数据库关闭排在既有导入任务之后，然后停止接受新任务。 */
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -123,6 +129,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         ioExecutor.shutdown();
     }
 
+    /** 绑定输入区、解析预览、标签选择和导入确认相关控件。 */
     private void initViews() {
         backButton = findViewById(R.id.back_button);
         templateButton = findViewById(R.id.template_button);
@@ -154,6 +161,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         previewRecyclerView.setAdapter(previewAdapter);
     }
 
+    /** 绑定文件选择、粘贴解析、全选和确认导入等操作。 */
     private void setupListeners() {
         backButton.setOnClickListener(v -> finish());
         templateButton.setOnClickListener(v -> showTemplateDialog());
@@ -171,11 +179,13 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         createTagButton.setOnClickListener(v -> showCreateTagDialog());
 
         targetTagSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            /** 目标标签变化时更新预览列表中的默认标签展示。 */
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 refreshAdapterDefaultDisplayTag();
             }
 
+            /** 实现标签下拉框的回调接口，空选择状态无需触发额外操作。 */
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
             }
@@ -186,6 +196,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         confirmImportButton.setOnClickListener(v -> commitSelectedQuestions());
     }
 
+    /** 重新查询可用标签，按传入 ID 尝试恢复当前选择。 */
     private void loadTargetTags(long selectTagId) {
         tagList.clear();
         tagList.addAll(dbHelper.getQuestionTags());
@@ -209,6 +220,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         refreshAdapterDefaultDisplayTag();
     }
 
+    /** 把解析结果中的默认标签名转换为下拉栏的自动标签提示。 */
     private String buildAutoTagLabel() {
         String defaultTag = lastParseResult == null ? null : lastParseResult.getDefaultTagName();
         if (defaultTag != null && !defaultTag.isEmpty()) {
@@ -217,6 +229,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         return "自动归类（按文件/文本内标签）";
     }
 
+    /** 更新下拉列表的自动标签文案并保留当前选择。 */
     private void refreshSpinnerAutoLabel() {
         if (!spinnerLabels.isEmpty()) {
             spinnerLabels.set(0, buildAutoTagLabel());
@@ -227,6 +240,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         refreshAdapterDefaultDisplayTag();
     }
 
+    /** 把当前目标标签或自动标签信息同步给预览适配器。 */
     private void refreshAdapterDefaultDisplayTag() {
         int pos = targetTagSpinner.getSelectedItemPosition();
         if (pos > 0 && pos - 1 < tagList.size()) {
@@ -241,16 +255,19 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         previewAdapter.notifyDataSetChanged();
     }
 
+    /** 通过系统文档选择器返回的 URI 读取文件，再按文件名和内容选择解析方式。 */
     private void handleSelectedFile(Uri uri) {
         String displayName = queryDisplayName(uri);
         fileStatusText.setText(displayName == null || displayName.isEmpty() ? "已选择文件" : displayName);
         setBusy(true, "正在读取并解析文件...");
 
+        // 后台读文件、解析和标记疑似重复，避免阻塞导入页面。
         ioExecutor.execute(() -> {
             try {
                 byte[] bytes = readUriBytes(uri);
                 ImportParseResult parsed = QuestionImportParser.parseFile(displayName, bytes);
                 flagDuplicates(parsed);
+                // 回到主线程后检查页面状态，再填充预览。确认导入时才写库。
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) {
                         return;
@@ -270,6 +287,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         });
     }
 
+    /** 后台解析粘贴文字和重复题干，结束后更新预览。 */
     private void parsePastedTextLocally() {
         if (isBusy) {
             return;
@@ -294,6 +312,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         });
     }
 
+    /** AI 返回的 JSON 仍走本地解析和校验，结果先进入同一套导入预览。 */
     private void parsePastedTextWithAi() {
         if (isBusy) {
             return;
@@ -319,6 +338,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
 
         setBusy(true, "AI 正在整理题目，请稍候...");
         DeepSeekClient.getInstance().parseQuestionsFromText(this, raw, new DeepSeekClient.Callback<ImportParseResult>() {
+            /** 收到 AI 整理结果后标记疑似重复题，再交给预览显示。 */
             @Override
             public void onSuccess(ImportParseResult parsed) {
                 if (isFinishing() || isDestroyed() || ioExecutor.isShutdown()) return;
@@ -334,6 +354,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 });
             }
 
+            /** 恢复导入页的交互状态并提示 AI 整理失败原因。 */
             @Override
             public void onError(String message) {
                 if (isFinishing() || isDestroyed()) {
@@ -345,6 +366,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         });
     }
 
+    /** 按题干给预览标出可能重复项。提交时由数据库按更完整的匹配条件和所选策略处理。 */
     private void flagDuplicates(ImportParseResult parsed) {
         if (parsed == null || parsed.getQuestions().isEmpty()) {
             return;
@@ -363,6 +385,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 更新本次解析结果、预览条目和输入区折叠状态。 */
     private void onParseSuccess(ImportParseResult parsed, boolean collapseInputOnSuccess) {
         lastParseResult = parsed;
         previewItems.clear();
@@ -387,6 +410,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 根据有效题、错误和重复数量刷新预览区域及操作入口。 */
     private void updatePreviewState() {
         boolean hasItems = !previewItems.isEmpty();
         boolean hasErrors = lastParseResult != null && !lastParseResult.getErrors().isEmpty();
@@ -433,6 +457,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         updateSelectionCounts();
     }
 
+    /** 统计当前勾选题量，更新全选控件和确认按钮。 */
     private void updateSelectionCounts() {
         int selectedCount = 0;
         for (ImportedQuestion item : previewItems) {
@@ -446,6 +471,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         toggleSelectAllButton.setText(allSelected ? "取消全选" : "全选");
     }
 
+    /** 根据当前状态选中全部预览题或清空勾选。 */
     private void toggleSelectAll() {
         if (previewItems.isEmpty()) {
             return;
@@ -464,10 +490,12 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         updateSelectionCounts();
     }
 
+    /** 在提交前捕获本次选择的题目、标签和重复策略，再交给后台事务处理。 */
     private void commitSelectedQuestions() {
         if (isBusy) {
             return;
         }
+        // 确认导入只收集当前勾选的预览题。
         List<ImportedQuestion> selected = new ArrayList<>();
         for (ImportedQuestion item : previewItems) {
             if (item.isSelected()) {
@@ -479,6 +507,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
             return;
         }
 
+        // 固定本次提交的标签和重复策略，再把它们传给后台。
         int spinnerPos = targetTagSpinner.getSelectedItemPosition();
         final Long overrideTagId = (spinnerPos > 0 && spinnerPos - 1 < tagList.size())
                 ? tagList.get(spinnerPos - 1).getId()
@@ -490,6 +519,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         ioExecutor.execute(() -> {
             DatabaseHelper.ImportCommitSummary summary =
                     dbHelper.importQuestionsBatch(selected, overrideTagId, fallbackTagName, strategy);
+            // 按事务返回的结果更新页面，并通知题库刷新标签。
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
@@ -502,6 +532,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         });
     }
 
+    /** 把重复处理的单选项转换为数据库导入策略。 */
     private DatabaseHelper.DuplicateStrategy getSelectedDuplicateStrategy() {
         int checkedId = duplicateStrategyGroup.getCheckedRadioButtonId();
         if (checkedId == R.id.strategy_link) {
@@ -513,6 +544,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         return DatabaseHelper.DuplicateStrategy.SKIP;
     }
 
+    /** 根据事务返回的统计显示导入结果，并提供相应的题库入口。 */
     private void showCommitSummaryDialog(DatabaseHelper.ImportCommitSummary summary) {
         StringBuilder message = new StringBuilder();
         message.append("新增题目：").append(summary.getInsertedCount()).append(" 道\n");
@@ -544,6 +576,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 导入后重新检查当前预览中的重复项，更新列表提示。 */
     private void flagCurrentPreviewAfterCommit() {
         ioExecutor.execute(() -> {
             flagDuplicates(lastParseResult);
@@ -556,6 +589,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         });
     }
 
+    /** 从导入页新建目标标签，成功后刷新并定位该标签。 */
     private void showCreateTagDialog() {
         final EditText input = new EditText(this);
         input.setHint("输入新标签名称");
@@ -584,6 +618,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 显示本次解析错误，帮助用户定位需要修改的输入。 */
     private void showErrorsDialog() {
         if (lastParseResult == null || lastParseResult.getErrors().isEmpty()) {
             return;
@@ -603,6 +638,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 显示该预览题的题干、选项、答案和导入提示。 */
     private void showQuestionDetailDialog(ImportedQuestion item) {
         StringBuilder sb = new StringBuilder();
         sb.append("题型：").append(item.getTypeString()).append("\n");
@@ -635,14 +671,13 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 模板预览跟随 RadioGroup 的选中项。填入和复制直接读取预览文字，使用同一份内容。 */
     private void showTemplateDialog() {
         final String[] templates = {
                 ImportTemplates.TXT_TEMPLATE,
                 ImportTemplates.CSV_TEMPLATE,
                 ImportTemplates.JSON_TEMPLATE
         };
-        final int[] currentIndex = {0};
-
         float density = getResources().getDisplayMetrics().density;
         int pad = (int) (16 * density);
 
@@ -658,11 +693,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
             rb.setId(View.generateViewId());
             rb.setText(shortNames[i]);
             rb.setTextSize(13);
-            if (i == 0) {
-                rb.setChecked(true);
-            }
-            final int idx = i;
-            rb.setOnClickListener(v -> currentIndex[0] = idx);
+            rb.setTag(templates[i]);
             formatGroup.addView(rb);
         }
         container.addView(formatGroup);
@@ -678,24 +709,29 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         codeView.setTypeface(Typeface.MONOSPACE);
         codeView.setTextSize(12);
         codeView.setTextIsSelectable(true);
-        codeView.setText(templates[0]);
         scrollView.addView(codeView);
         container.addView(scrollView);
 
-        formatGroup.setOnCheckedChangeListener((group, checkedId) -> codeView.setText(templates[currentIndex[0]]));
+        formatGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            View selected = group.findViewById(checkedId);
+            if (selected != null) {
+                codeView.setText((String) selected.getTag());
+            }
+        });
+        formatGroup.check(formatGroup.getChildAt(0).getId());
 
         new AlertDialog.Builder(this)
                 .setTitle("示例模板")
                 .setView(container)
                 .setPositiveButton("填入粘贴框", (d, w) -> {
                     setInputCollapsed(false);
-                    pasteInput.setText(templates[currentIndex[0]]);
+                    pasteInput.setText(codeView.getText().toString());
                     Toast.makeText(this, "已填入模板，点击「本地规则解析」即可预览", Toast.LENGTH_SHORT).show();
                 })
                 .setNeutralButton("复制模板", (d, w) -> {
                     ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                     if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("ExamAPP模板", templates[currentIndex[0]]));
+                        cm.setPrimaryClip(ClipData.newPlainText("ExamAPP模板", codeView.getText().toString()));
                         Toast.makeText(this, "模板已复制到剪贴板", Toast.LENGTH_SHORT).show();
                     }
                 })
@@ -703,12 +739,14 @@ public class ImportQuestionsActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 控制文件和粘贴输入区的折叠状态及按钮文字。 */
     private void setInputCollapsed(boolean collapsed) {
         inputCollapsed = collapsed;
         inputBody.setVisibility(collapsed ? View.GONE : View.VISIBLE);
         toggleInputButton.setText(collapsed ? "展开" : "收起");
     }
 
+    /** 导入处理期间锁定相关操作，刷新进度和当前状态提示。 */
     private void setBusy(boolean busy, String statusMessage) {
         isBusy = busy;
         loadingBar.setVisibility(busy ? View.VISIBLE : View.GONE);
@@ -727,6 +765,10 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         updateSelectionCounts();
     }
 
+    /**
+     * 通过内容解析器从系统文档 URI 读取文件。
+     * 读取过程中累计字节数，超过 15 MiB 时抛出异常并关闭输入流。
+     */
     private byte[] readUriBytes(Uri uri) throws IOException {
         try (InputStream is = getContentResolver().openInputStream(uri)) {
             if (is == null) {
@@ -747,6 +789,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         }
     }
 
+    /** 查询系统文档的显示名称，供格式识别和默认标签推断。 */
     private String queryDisplayName(Uri uri) {
         if ("file".equalsIgnoreCase(uri.getScheme())) {
             return uri.getLastPathSegment();

@@ -19,13 +19,16 @@ public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHo
     private final OnQuestionClickListener previewListener;
 
     public interface OnQuestionClickListener {
+        /** 将被点击的题目传给页面处理。 */
         void onQuestionClick(Question question);
     }
 
+    /** 构建只有主点击操作的题目列表适配器。 */
     public QuestionAdapter(Context context, List<Question> questionList, OnQuestionClickListener listener) {
         this(context, questionList, listener, null);
     }
 
+    /** 构建题目列表，并按需启用独立的预览点击。 */
     public QuestionAdapter(Context context, List<Question> questionList, OnQuestionClickListener listener,
                            OnQuestionClickListener previewListener) {
         this.context = context;
@@ -34,12 +37,14 @@ public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHo
         this.previewListener = previewListener;
     }
 
+    /** 创建题目列表行。 */
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(context).inflate(R.layout.item_question, parent, false);
         return new ViewHolder(view);
     }
 
+    /** 显示当前题型和题干，按入口配置分别绑定主点击及预览。 */
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Question question = questionList.get(position);
@@ -65,6 +70,7 @@ public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHo
         });
     }
 
+    /** 返回待显示的题目数量。 */
     @Override
     public int getItemCount() {
         return questionList.size();
@@ -76,6 +82,7 @@ public class QuestionAdapter extends RecyclerView.Adapter<QuestionAdapter.ViewHo
         TextView contentText;
         Button previewButton;
 
+        /** 缓存题型、题干及可选预览控件。 */
         ViewHolder(View itemView) {
             super(itemView);
             questionText = itemView.findViewById(R.id.question_text);

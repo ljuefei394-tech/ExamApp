@@ -22,10 +22,12 @@ import java.util.Locale;
 public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdapter.ViewHolder> {
 
     public interface OnRecordClickListener {
+        /** 通知宿主打开指定对战的历史详情。 */
         void onRecordClick(BattleHistoryRecord record);
     }
 
     public interface OnDeleteClickListener {
+        /** 通知宿主对指定历史记录发起删除确认。 */
         void onDeleteClick(BattleHistoryRecord record);
     }
 
@@ -35,6 +37,7 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
     private final OnRecordClickListener recordClickListener;
     private final OnDeleteClickListener deleteClickListener;
 
+    /** 保存对战历史列表和查看、删除操作的回调。 */
     public BattleHistoryAdapter(Context context, List<BattleHistoryRecord> records,
                                 int currentUserId,
                                 OnRecordClickListener recordClickListener,
@@ -46,10 +49,12 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
         this.deleteClickListener = deleteClickListener;
     }
 
+    /** 设置当前本机用户，以便用其视角显示胜负和比分。 */
     public void setCurrentUserId(int currentUserId) {
         this.currentUserId = currentUserId;
     }
 
+    /** 创建一行对战历史卡片。 */
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -57,6 +62,7 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
         return new ViewHolder(view);
     }
 
+    /** 填充双方比分、对手、时间和胜负样式，并绑定操作按钮。 */
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BattleHistoryRecord record = records.get(position);
@@ -96,11 +102,13 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
         });
     }
 
+    /** 返回历史列表中可显示的对战记录数。 */
     @Override
     public int getItemCount() {
         return records.size();
     }
 
+    /** 按本机视角的胜负、平局或未知结果应用徽标样式。 */
     private void styleBadge(TextView badge, BattleHistoryRecord.Outcome outcome) {
         int bgRes;
         int colorRes;
@@ -128,6 +136,7 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
         badge.setTextColor(ContextCompat.getColor(context, colorRes));
     }
 
+    /** 把房间等元信息转换为历史卡片的摘要文字。 */
     private String buildRoomMeta(BattleHistoryRecord record) {
         StringBuilder meta = new StringBuilder();
         String roomId = record.getRoomId();
@@ -146,6 +155,7 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
         return meta.toString();
     }
 
+    /** 将时间戳转换为历史卡片可显示的日期时间。 */
     private static String formatTimestamp(long timestamp) {
         if (timestamp <= 1000000000000L) {
             return "未知时间";
@@ -166,6 +176,7 @@ public class BattleHistoryAdapter extends RecyclerView.Adapter<BattleHistoryAdap
         final TextView opponentAccuracy;
         final MaterialButton deleteButton;
 
+        /** 缓存对战卡片内的双方数据、结果及操作控件。 */
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             resultBadge = itemView.findViewById(R.id.tv_result_badge);

@@ -19,9 +19,11 @@ public final class QuestionBankExporter {
             .disableHtmlEscaping()
             .create();
 
+    /** 限制直接构造，导出通过静态方法完成。 */
     private QuestionBankExporter() {
     }
 
+    /** 将单个标签及其题目导出为可直接重新导入的 JSON。 */
     public static String exportSingleTag(String tagName, List<Question> questions) {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("tagName", tagName == null || tagName.trim().isEmpty() ? "导出题库" : tagName.trim());
@@ -29,6 +31,7 @@ public final class QuestionBankExporter {
         return GSON.toJson(root);
     }
 
+    /** 按标签输出题库，未分类题放在顶层 questions。属于多个标签的题可出现在多个分组中。 */
     public static String exportAllTags(Map<String, List<Question>> tagBanks, List<Question> untaggedQuestions) {
         Map<String, Object> root = new LinkedHashMap<>();
         List<Map<String, Object>> bankList = new ArrayList<>();
@@ -54,6 +57,7 @@ public final class QuestionBankExporter {
         return GSON.toJson(root);
     }
 
+    /** 按题库文件字段名将题目转换成有序的 JSON 属性集合。 */
     private static List<Map<String, Object>> serializeQuestions(List<Question> questions) {
         List<Map<String, Object>> list = new ArrayList<>();
         if (questions == null) {
@@ -75,6 +79,7 @@ public final class QuestionBankExporter {
         return list;
     }
 
+    /** 把可空文本字段转换为空字符串，便于导入端读取。 */
     private static String safe(String value) {
         return value == null ? "" : value;
     }

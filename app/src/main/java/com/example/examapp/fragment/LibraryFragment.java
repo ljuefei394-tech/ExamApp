@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/** 题库首页，负责标签分组、标签批量操作和题库导入导出的页面入口。 */
 public class LibraryFragment extends Fragment {
 
     private RecyclerView topTagRecyclerView;
@@ -81,6 +82,7 @@ public class LibraryFragment extends Fragment {
                 }
             });
 
+    /** 在题库标签页恢复上次的导出选择等已保存状态。 */
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -90,6 +92,7 @@ public class LibraryFragment extends Fragment {
         }
     }
 
+    /** 记录待处理的导出范围，供系统文件选择返回时恢复。 */
     @Override
     public void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
@@ -97,6 +100,7 @@ public class LibraryFragment extends Fragment {
         state.putString("export_tag_name", pendingExportTagName);
     }
 
+    /** 创建标签列表及题库操作区，绑定观察和点击行为。 */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_library, container, false);
@@ -110,8 +114,10 @@ public class LibraryFragment extends Fragment {
         return view;
     }
     
+    /** 为页面注册题目和标签数据变化广播。 */
     private void registerDataChangedReceiver() {
         dataChangedReceiver = new BroadcastReceiver() {
+            /** 收到外部题库变动时重新计算标签和题量。 */
             @Override
             public void onReceive(Context context, Intent intent) {
                 if ("TAG_DATA_CHANGED".equals(intent.getAction())) {
@@ -124,6 +130,7 @@ public class LibraryFragment extends Fragment {
         requireContext().registerReceiver(dataChangedReceiver, filter);
     }
 
+    /** 注销页面广播接收器，释放与当前视图关联的状态。 */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -133,12 +140,14 @@ public class LibraryFragment extends Fragment {
         }
     }
 
+    /** 释放该 Fragment 持有的数据资源并停止后台导出任务队列。 */
     @Override
     public void onDestroy() {
         super.onDestroy();
         ioExecutor.shutdownNow();
     }
 
+    /** 绑定置顶和普通标签列表、批量操作区以及导入导出入口。 */
     private void initViews(View view) {
         topTagRecyclerView = view.findViewById(R.id.top_tag_recycler_view);
         tagRecyclerView = view.findViewById(R.id.tag_recycler_view);
@@ -152,6 +161,7 @@ public class LibraryFragment extends Fragment {
         addQuestionButton = view.findViewById(R.id.add_question_button);
     }
 
+    /** 初始化数据库、标签适配器及标签打开和长按选择行为。 */
     private void initData() {
         dbHelper = new DatabaseHelper(requireContext());
         topTagList = new ArrayList<>();
@@ -232,6 +242,7 @@ public class LibraryFragment extends Fragment {
         tagRecyclerView.setAdapter(tagAdapter);
     }
 
+    /** 连接搜索、录题、导入、导出和标签批量操作。 */
     private void setupListeners() {
         addTagButton.setOnClickListener(v -> {
             Intent intent = new Intent(getContext(), AddTagActivity.class);
@@ -276,6 +287,7 @@ public class LibraryFragment extends Fragment {
         });
     }
 
+    /** 让用户选择导出单个标签或完整题库，并发起保存文档请求。 */
     private void showExportDialog() {
         if (getContext() == null) {
             return;
@@ -306,6 +318,7 @@ public class LibraryFragment extends Fragment {
                 .show();
     }
 
+    /** 在后台读取选定范围并导出为题库 JSON，写入系统文档选择器指定的 URI。 */
     private void performExport(Uri uri) {
         Context context = getContext();
         if (context == null) {
@@ -337,6 +350,7 @@ public class LibraryFragment extends Fragment {
         });
     }
 
+    /** 根据当前标签选中状态显示批量操作工具栏。 */
     private void showSelectionActionBar() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("选择操作");
@@ -364,6 +378,7 @@ public class LibraryFragment extends Fragment {
         builder.show();
     }
 
+    /** 让用户修改指定标签名称，并在成功后刷新两组标签。 */
     private void editTag(Tag tag) {
         if ("全部".equals(tag.getTagName())) {
             Toast.makeText(getContext(), "不能编辑'全部'标签", Toast.LENGTH_SHORT).show();
@@ -407,6 +422,7 @@ public class LibraryFragment extends Fragment {
         builder.show();
     }
 
+    /** 对选中的标签切换置顶状态并更新列表。 */
     private void toggleTopForTags() {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         for (Tag tag : selectedTags) {
@@ -433,6 +449,7 @@ public class LibraryFragment extends Fragment {
         exitSelectionMode();
     }
 
+    /** 确认并删除选中标签及其关联题目、错题和标签关系。 */
     private void deleteSelectedTags() {
         StringBuilder message = new StringBuilder("确定要删除选中的 " + selectedTags.size() + " 个标签吗？\n");
         message.append("警告：删除标签会同时删除该标签下的所有题目！此操作不可恢复。");
@@ -449,6 +466,7 @@ public class LibraryFragment extends Fragment {
                 .setTitle("确认删除")
                 .setMessage(message.toString())
                 .setPositiveButton("确定", (dialog, which) -> {
+                    // 确认后在一个事务中处理所选标签和关联记录。
                     SQLiteDatabase db = dbHelper.getWritableDatabase();
                     db.beginTransaction();
                     
@@ -460,7 +478,7 @@ public class LibraryFragment extends Fragment {
                             
                             long tagId = tag.getId();
                             
-                            // 1. 先查询该标签关联的所有题目ID
+                            // 先找出该标签关联的所有题目。
                             Cursor cursor = db.query(DatabaseHelper.TABLE_QUESTION_TAG,
                                     new String[]{"question_id"},
                                     "tag_id=?",
@@ -473,25 +491,22 @@ public class LibraryFragment extends Fragment {
                             }
                             cursor.close();
                             
-                            // 2. 删除这些题目（会自动级联删除错题记录和题目-标签关联）
+                            // 显式删除错题和题目的全部标签关系，再删除题目。多标签题目也会一并删除。
                             for (Long questionId : questionIdsToDelete) {
-                                // 删除错题记录
                                 db.delete(DatabaseHelper.TABLE_MISTAKES,
                                         "question_id=?",
                                         new String[]{String.valueOf(questionId)});
                                 
-                                // 删除题目的所有标签关联
                                 db.delete(DatabaseHelper.TABLE_QUESTION_TAG,
                                         "question_id=?",
                                         new String[]{String.valueOf(questionId)});
                                 
-                                // 删除题目本身
                                 db.delete(DatabaseHelper.TABLE_QUESTIONS,
                                         "_id=?",
                                         new String[]{String.valueOf(questionId)});
                             }
                             
-                            // 3. 删除标签本身
+                            // 清理该标签关联的数据后，再删除标签本身。
                             db.delete(DatabaseHelper.TABLE_TAGS,
                                     "_id=?",
                                     new String[]{String.valueOf(tagId)});
@@ -510,17 +525,15 @@ public class LibraryFragment extends Fragment {
                         // 不要关闭数据库，让SQLiteOpenHelper管理
                     }
                     
-                    // 事务结束后再发送广播和刷新
+                    // 事务结束后刷新题库标签，并通知其他相关页面。
                     Context context = getContext();
                     if (context != null) {
                         Toast.makeText(context, "删除成功", Toast.LENGTH_SHORT).show();
                         
-                        // 发送广播通知所有Fragment标签数据已改变
                         Intent intent = new Intent("TAG_DATA_CHANGED");
                         context.sendBroadcast(intent);
                     }
                     
-                    // 刷新当前页面
                     loadTags();
                     exitSelectionMode();
                 })
@@ -528,6 +541,7 @@ public class LibraryFragment extends Fragment {
                 .show();
     }
 
+    /** 清除当前勾选并恢复普通浏览模式。 */
     private void exitSelectionMode() {
         isSelectionMode = false;
         selectedTags.clear();
@@ -613,6 +627,7 @@ public class LibraryFragment extends Fragment {
         Log.d("LibraryFragment", "=== 标签加载完成 ===");
     }
 
+    /** 向适配器同步置顶及普通标签数据并刷新可见列表。 */
     private void updateAdapters() {
         topTagAdapter.notifyDataSetChanged();
         tagAdapter.notifyDataSetChanged();
@@ -634,6 +649,7 @@ public class LibraryFragment extends Fragment {
         }
     }
 
+    /** 当录题或标签页面返回成功结果时刷新题库。 */
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -642,6 +658,7 @@ public class LibraryFragment extends Fragment {
         }
     }
 
+    /** 返回题库标签页时重新载入标签及题量。 */
     @Override
     public void onResume() {
         super.onResume();

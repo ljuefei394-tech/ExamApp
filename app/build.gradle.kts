@@ -10,12 +10,14 @@ if (envFile.exists()) {
     envFile.inputStream().use { envProperties.load(it) }
 }
 
+/** 按根目录 .env、进程环境变量、调用方默认值的顺序读取构建配置。 */
 fun envValue(name: String, defaultValue: String = ""): String {
     return envProperties.getProperty(name)
         ?: System.getenv(name)
         ?: defaultValue
 }
 
+/** 转义字符串字面量中的反斜杠和引号，供 Gradle 生成 BuildConfig 字段。 */
 fun String.asBuildConfigString(): String {
     return "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }

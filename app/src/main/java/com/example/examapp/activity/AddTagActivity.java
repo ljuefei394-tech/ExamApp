@@ -17,6 +17,7 @@ public class AddTagActivity extends AppCompatActivity {
     private Button saveButton, cancelButton;
     private DatabaseHelper dbHelper;
 
+    /** 创建新增标签页面，并初始化视图和写入所需的数据对象。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,16 +28,19 @@ public class AddTagActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /** 绑定标签名称输入和保存、取消按钮。 */
     private void initViews() {
         tagNameInput = findViewById(R.id.tag_name_input);
         saveButton = findViewById(R.id.save_button);
         cancelButton = findViewById(R.id.cancel_button);
     }
 
+    /** 初始化本地数据库帮助对象。 */
     private void initData() {
         dbHelper = new DatabaseHelper(this);
     }
 
+    /** 将保存按钮连到标签校验，取消直接关闭页面。 */
     private void setupListeners() {
         saveButton.setOnClickListener(v -> saveTag());
         cancelButton.setOnClickListener(v -> finish());
@@ -46,6 +50,7 @@ public class AddTagActivity extends AppCompatActivity {
         }
     }
 
+    /** 校验标签名称并写入本地题库，再通知相关页面更新。 */
     private void saveTag() {
         String tagName = tagNameInput.getText().toString().trim();
         if (tagName.isEmpty()) {

@@ -36,6 +36,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 管理本地 SQLite 表结构、内置题库和增量迁移，并提供导入、对战、AI 会话的读写入口。
+ * 部分页面也会直接查询本类声明的表。修改列或题目格式时，需要同时核对这些页面和历史数据库。
+ */
 public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "DatabaseHelper";
     private static final String DATABASE_NAME = "exam_app.db";
@@ -148,6 +152,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     "FOREIGN KEY(session_id) REFERENCES " + TABLE_AI_SESSIONS + "(_id)" +
                     ")";
 
+    /** 使用应用上下文绑定该项目的数据库文件和当前版本。 */
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
         appContext = context.getApplicationContext();
@@ -187,9 +192,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             COLUMN_ANSWER_TIME + " INTEGER DEFAULT 0, " +
             COLUMN_TIME_COST + " INTEGER DEFAULT 0)";
 
-
-    // 插入示例题目
-
+    /** 新建数据库时先创建所有表，再填充默认标签、示例题和资源题库。 */
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(CREATE_TABLE_QUESTIONS);
@@ -208,11 +211,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         insertDefaultTagQuestions(db);
     }
 
+    /** 创建 AI 会话表和消息表，供建库和旧库升级复用。 */
     private void createAiTables(SQLiteDatabase db) {
         db.execSQL(CREATE_TABLE_AI_SESSIONS);
         db.execSQL(CREATE_TABLE_AI_MESSAGES);
     }
 
+    /** 写入预置题库分类，为首次启动准备默认标签。 */
     private void insertDefaultTags(SQLiteDatabase db) {
         String[] defaultTags = {"全部", "Java", "Android", "算法", "数据结构"};
         for (String tag : defaultTags) {
@@ -223,6 +228,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 写入代码内置的示例题目并建立题目与分类的关联。 */
     private void insertSampleQuestions(SQLiteDatabase db) {
         // ==================== 单选题 (5道) ====================
         
@@ -510,6 +516,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert(TABLE_QUESTIONS, null, aq5);
     }
 
+    /** 读取习概 JSON 资源，按文件内标签和题目列表导入。 */
     private void insertAssetQuestionBank(SQLiteDatabase db) {
         try {
             JSONObject payload = new JSONObject(readAssetText(QUESTION_BANK_ASSET));
@@ -520,6 +527,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 读取按标签分组的默认题库资源并依次导入。 */
     private void insertDefaultTagQuestions(SQLiteDatabase db) {
         try {
             JSONObject payload = new JSONObject(readAssetText(DEFAULT_TAG_QUESTIONS_ASSET));
@@ -540,6 +548,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 按题干匹配资源题目，写入缺失题目并补充目标标签关联。 */
     private void importQuestionBankForTag(SQLiteDatabase db, String tagName, JSONArray questions) {
         if (tagName == null || tagName.isEmpty() || questions == null) {
             return;
@@ -578,6 +587,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 将 APK assets 中指定的资源文件读取为文本。 */
     private String readAssetText(String assetName) throws Exception {
         StringBuilder builder = new StringBuilder();
         try (InputStream inputStream = appContext.getAssets().open(assetName);
@@ -591,6 +601,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return builder.toString();
     }
 
+    /** 查找指定名称的标签，缺少时创建并返回 ID。 */
     private long getOrCreateTag(SQLiteDatabase db, String tagName) {
         long tagId = getTagIdByName(db, tagName);
         if (tagId != -1) {
@@ -603,6 +614,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_TAGS, null, values);
     }
 
+    /** 按精确标签名查找主键，缺少时返回 -1。 */
     private long getTagIdByName(SQLiteDatabase db, String tagName) {
         Cursor cursor = db.query(TABLE_TAGS, new String[]{"_id"},
                 "tag_name=?", new String[]{tagName}, null, null, null, "1");
@@ -613,6 +625,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 按精确题干查找已入库题目，缺少时返回 -1。 */
     private long getQuestionIdByText(SQLiteDatabase db, String questionText) {
         Cursor cursor = db.query(TABLE_QUESTIONS, new String[]{"_id"},
                 "question_text=?", new String[]{questionText}, null, null, null, "1");
@@ -623,6 +636,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 仅在题目与标签尚未关联时插入对应关系。 */
     private void insertQuestionTagIfAbsent(SQLiteDatabase db, long questionId, long tagId) {
         Cursor cursor = db.query(TABLE_QUESTION_TAG, new String[]{"_id"},
                 "question_id=? AND tag_id=?",
@@ -692,6 +706,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return counts;
     }
 
+    /** 读取对战等入口用于筛选的标签及各标签题目数量。 */
     public List<Tag> getSelectableTags() {
         List<Tag> tags = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().query(TABLE_TAGS,
@@ -708,10 +723,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return tags;
     }
 
+    /** 基于题型随机抽题并返回游标，由调用方关闭。 */
     public Cursor getRandomQuestions(int count, String typeFilter) {
         return getRandomQuestions(count, typeFilter, null);
     }
 
+    /** 按题型和标签限制候选题，在数据库中随机抽取指定数量。 */
     public Cursor getRandomQuestions(int count, String typeFilter, String tagFilter) {
         String types = typeFilter == null || typeFilter.isEmpty() ? "0,1,2" : typeFilter;
         if (!types.matches("[012](,[012])*")) throw new IllegalArgumentException("Invalid question types");
@@ -720,6 +737,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(count)});
     }
 
+    /** 把已选标签 ID 转成题目必须关联任一标签的 SQL 限制。 */
     private String questionTagFilter(String tagFilter) {
         if (tagFilter == null || tagFilter.isEmpty()) return "";
         if (!tagFilter.matches("[0-9]+(,[0-9]+)*")) throw new IllegalArgumentException("Invalid tag ids");
@@ -803,6 +821,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(userId), String.valueOf(userId)});
     }
 
+    /** 读取指定本机玩家的历史对战，并组装可展示的双方成绩。 */
     public List<BattleHistoryRecord> getBattleHistoryRecords(int userId) {
         List<BattleHistoryRecord> records = new ArrayList<>();
         try (Cursor cursor = getBattleRecordsByUserId(userId)) {
@@ -846,6 +865,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return records;
     }
 
+    /**
+     * 查询指定对战的逐题记录，按当前本机玩家和对手分别填充。
+     * 题面从本地题库补充，历史的原始答案仍来自记录。
+     */
     public List<BattleDetailItem> getBattleDetailItems(long battleRecordId, int currentUserId) {
         Map<Integer, BattleDetailItem> itemsByQuestion = new LinkedHashMap<>();
         SQLiteDatabase db = getReadableDatabase();
@@ -900,6 +923,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return new ArrayList<>(itemsByQuestion.values());
     }
 
+    /** 在事务内删除指定对战记录及其逐题明细，返回是否删除成功。 */
     public boolean deleteBattleRecord(long recordId) {
         SQLiteDatabase db = getWritableDatabase();
         String[] args = {String.valueOf(recordId)};
@@ -914,6 +938,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 清理指定本机玩家的全部对战历史与对应明细。 */
     public int clearBattleHistory(int userId) {
         SQLiteDatabase db = getWritableDatabase();
         String uid = String.valueOf(userId);
@@ -936,10 +961,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ======================== AI问答历史相关方法 ========================
 
+    /** 创建一条 AI 会话，返回其数据库 ID。 */
     public long insertAiSession(String source, long questionId, String title) {
         return insertAiSession(getWritableDatabase(), source, questionId, title);
     }
 
+    /** 向已有数据库连接写入会话，便于与首条消息在同一事务保存。 */
     private long insertAiSession(SQLiteDatabase db, String source, long questionId, String title) {
         long now = System.currentTimeMillis();
         ContentValues values = new ContentValues();
@@ -951,11 +978,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_AI_SESSIONS, null, values);
     }
 
+    /** 对指定会话刷新最近更新时间。 */
     public void touchAiSession(long sessionId) {
         SQLiteDatabase db = getWritableDatabase();
         touchAiSession(db, sessionId);
     }
 
+    /** 把角色、正文和可选评分包装成消息，再保存到指定会话。 */
     public long insertAiMessage(long sessionId, String role, String content, Integer score, Boolean isCorrect) {
         AiMessage message = new AiMessage();
         message.setRole(role == null ? AiMessage.ROLE_USER : role);
@@ -965,6 +994,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return insertAiMessage(sessionId, message);
     }
 
+    /** 在事务内确认会话存在并追加消息，返回新消息 ID 或 -1。 */
     public long insertAiMessage(long sessionId, AiMessage message) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -986,6 +1016,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 首条消息和新会话使用同一事务，避免写入消息失败时留下空会话。 */
     public long createAiSessionWithMessage(String title, AiMessage message) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -1001,6 +1032,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 用已有连接写入消息、引用快照和评分字段，并维护更新时间。 */
     private long insertAiMessage(SQLiteDatabase db, long sessionId, AiMessage message) {
         ContentValues values = new ContentValues();
         values.put("session_id", sessionId);
@@ -1017,6 +1049,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return id;
     }
 
+    /** 更新会话的显示标题，返回是否更新到记录。 */
     public boolean renameAiSession(long sessionId, String title) {
         ContentValues values = new ContentValues();
         values.put("title", safeTitle(title));
@@ -1024,6 +1057,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(sessionId)}) > 0;
     }
 
+    /** 在同一事务删除指定会话和它的消息。 */
     public boolean deleteAiSession(long sessionId) {
         SQLiteDatabase db = getWritableDatabase();
         String[] args = {String.valueOf(sessionId)};
@@ -1038,6 +1072,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 按主键读取一条 AI 会话，查不到时返回 null。 */
     public AiSession getAiSession(long sessionId) {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.query(TABLE_AI_SESSIONS,
@@ -1053,6 +1088,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return null;
     }
 
+    /** 按最近更新时间读取本机 AI 会话列表。 */
     public List<AiSession> getAiSessionsList() {
         SQLiteDatabase db = getReadableDatabase();
         List<AiSession> sessions = new ArrayList<>();
@@ -1069,6 +1105,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return sessions;
     }
 
+    /**
+     * 读取指定会话中的消息，包括题目引用快照、文字及可选评分。
+     * 按创建时间和消息 ID 排序，供历史展示和请求上下文复用。
+     */
     public List<AiMessage> getAiMessagesList(long sessionId) {
         SQLiteDatabase db = getReadableDatabase();
         List<AiMessage> messages = new ArrayList<>();
@@ -1095,6 +1135,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return messages;
     }
 
+    /** 按题目 ID 查询完整题目信息，供详情和引用等场景使用。 */
     public Question getQuestionById(long questionId) {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.query(TABLE_QUESTIONS,
@@ -1110,6 +1151,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return null;
     }
 
+    /** 读取题库标签列表，供选题和导入导出的标签选择使用。 */
     public List<Tag> getQuestionTags() {
         SQLiteDatabase db = getReadableDatabase();
         List<Tag> tags = new ArrayList<>();
@@ -1125,6 +1167,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return tags;
     }
 
+    /** 标签和题型各自命中任一已选项即可，两个筛选组与关键词之间取交集。 */
     public List<Question> findQuestions(String keyword, Collection<Long> tagIds, Collection<Integer> questionTypes) {
         SQLiteDatabase db = getReadableDatabase();
         StringBuilder query = new StringBuilder("SELECT q._id, q.question_text, q.question_type, q.options, ")
@@ -1162,6 +1205,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return results;
     }
 
+    /**
+     * 为 SQL 查询添加与筛选值数量对应的占位符，同时累积参数。
+     * 调用方按相同顺序把参数传给 SQLite，以保持条件和值一一对应。
+     */
     private void appendFilterValues(StringBuilder query, List<String> args, Collection<? extends Number> values) {
         query.append("(").append(TextUtils.join(",", Collections.nCopies(values.size(), "?"))).append(")");
         for (Number value : values) {
@@ -1169,12 +1216,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 用调用方的数据库连接更新指定会话的活跃时间。 */
     private void touchAiSession(SQLiteDatabase db, long sessionId) {
         ContentValues values = new ContentValues();
         values.put("update_time", System.currentTimeMillis());
         db.update(TABLE_AI_SESSIONS, values, "_id=?", new String[]{String.valueOf(sessionId)});
     }
 
+    /** 将当前游标行转换为会话对象，供单条及列表查询复用。 */
     private AiSession readAiSession(Cursor cursor) {
         AiSession session = new AiSession();
         session.setId(cursor.getLong(0));
@@ -1186,6 +1235,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return session;
     }
 
+    /** 从当前游标行读取题干、题型、选项、答案、解析和知识点。 */
     private Question readQuestion(Cursor cursor) {
         Question question = new Question();
         question.setId(cursor.getLong(0));
@@ -1213,35 +1263,43 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         private long primaryTagId = -1;
         private String primaryTagName;
 
+        /** 返回本批次成功新增的题目数。 */
         public int getInsertedCount() {
             return insertedCount;
         }
 
+        /** 返回本批次按策略覆盖的题目数。 */
         public int getOverwrittenCount() {
             return overwrittenCount;
         }
 
+        /** 返回本批次按仅关联标签策略处理的题目数。 */
         public int getLinkedOnlyCount() {
             return linkedOnlyCount;
         }
 
+        /** 返回本批次按跳过策略忽略的重复题目数。 */
         public int getSkippedDuplicateCount() {
             return skippedDuplicateCount;
         }
 
+        /** 返回本批次新建的标签名称。 */
         public List<String> getCreatedTags() {
             return createdTags;
         }
 
+        /** 返回结果页可直接进入的主要标签 ID，无法确定时为缺省值。 */
         public long getPrimaryTagId() {
             return primaryTagId;
         }
 
+        /** 返回主要标签名称，供导入完成提示使用。 */
         public String getPrimaryTagName() {
             return primaryTagName;
         }
     }
 
+    /** 批量返回已存在的题干供预览提示，实际导入还会比较题型、选项和答案。 */
     public Set<String> findExistingQuestionTexts(Collection<String> questionTexts) {
         Set<String> existing = new HashSet<>();
         if (questionTexts == null || questionTexts.isEmpty()) {
@@ -1279,6 +1337,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return existing;
     }
 
+    /**
+     * 在同一事务内处理勾选的题目和标签关系。优先使用指定标签，其次用来源标签或默认标签。
+     * 已有题目依策略跳过、仅关联标签或覆盖。批次内已插入的同题可继续关联其他标签。
+     */
     public ImportCommitSummary importQuestionsBatch(List<ImportedQuestion> items,
                                                     Long overrideTagId,
                                                     String fallbackTagName,
@@ -1293,6 +1355,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
+            // 预扫待导入题目，同一题干、题型与选项可能对应多个答案。
             Map<String, Long> tagIdCache = new HashMap<>();
             Set<Long> insertedInBatch = new HashSet<>();
             Map<String, Set<String>> batchAnswers = new HashMap<>();
@@ -1324,6 +1387,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     continue;
                 }
 
+                // 目标标签按手动指定、题目来源、批次默认值的顺序选择。
                 long tagId = -1;
                 String resolvedTagName = null;
                 if (overrideTagId != null && overrideTagId > 0) {
@@ -1363,9 +1427,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     }
                 }
 
+                // 一批有同题干、题型、选项但答案不同的题时，仅匹配答案也相同的已有记录。
                 boolean allowAnswerChange = effectiveStrategy != DuplicateStrategy.SKIP
                         && batchAnswers.get(importShape(item)).size() == 1;
                 long existingQuestionId = findImportMatch(db, item, allowAnswerChange);
+                // 本批已新增的同题只补标签关联；库中已有的旧题按用户策略处理。
                 if (insertedInBatch.contains(existingQuestionId)) {
                     if (tagId != -1) insertQuestionTagIfAbsent(db, existingQuestionId, tagId);
                     continue;
@@ -1404,6 +1470,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 }
             }
 
+            // 能确定唯一的结果标签时，将它交给导入结果页。
             if (overrideTagId != null && overrideTagId > 0) {
                 summary.primaryTagId = overrideTagId;
                 summary.primaryTagName = overrideTagName;
@@ -1420,11 +1487,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return summary;
     }
 
+    /** 生成用于比较本批同结构题目的键，将答案留给单独匹配。 */
     private String importShape(ImportedQuestion item) {
         return new JSONArray().put(item.getQuestionText().trim()).put(item.getQuestionType())
                 .put(new JSONArray(item.getOptions())).toString();
     }
 
+    /** 优先采用答案相同的记录；允许变更答案时，也只接受唯一的同题候选。 */
     private long findImportMatch(SQLiteDatabase db, ImportedQuestion item, boolean allowAnswerChange) {
         long candidate = -1;
         int candidates = 0;
@@ -1442,6 +1511,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return allowAnswerChange && candidates == 1 ? candidate : -1;
     }
 
+    /** 规范化外部提交的标签名后查询或创建标签。 */
     public long createOrGetTag(String tagName) {
         String sanitized = sanitizeTagName(tagName);
         if (sanitized == null) {
@@ -1450,6 +1520,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getOrCreateTag(getWritableDatabase(), sanitized);
     }
 
+    /** 按标签 ID 查询它关联的完整题目集合。 */
     public List<Question> getQuestionsByTagId(long tagId) {
         List<Question> results = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().rawQuery(
@@ -1465,6 +1536,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return results;
     }
 
+    /** 按可见标签收集题目列表，用于导出带标签分组的题库。 */
     public LinkedHashMap<String, List<Question>> getAllTaggedQuestionsGrouped() {
         LinkedHashMap<String, List<Question>> grouped = new LinkedHashMap<>();
         for (Tag tag : getQuestionTags()) {
@@ -1476,6 +1548,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return grouped;
     }
 
+    /** 查询未建立标签关联的题目，用于完整导出的顶层题目列表。 */
     public List<Question> getUntaggedQuestions() {
         List<Question> results = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().rawQuery(
@@ -1491,6 +1564,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return results;
     }
 
+    /** 把导入题目映射为 SQLite 写入字段，并编码选项数组。 */
     private ContentValues toQuestionValues(ImportedQuestion item, String questionText, String answer, long timestamp) {
         ContentValues values = new ContentValues();
         values.put("question_text", questionText);
@@ -1503,6 +1577,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return values;
     }
 
+    /** 在当前数据库连接上新增标签并返回 SQLite 行 ID。 */
     private long insertNewTag(SQLiteDatabase db, String tagName, long timestamp) {
         ContentValues values = new ContentValues();
         values.put("tag_name", tagName);
@@ -1510,6 +1585,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_TAGS, null, values);
     }
 
+    /** 按标签 ID 查询名称，供确认导入目标是否仍然存在。 */
     private String queryTagNameById(SQLiteDatabase db, long tagId) {
         try (Cursor cursor = db.query(TABLE_TAGS, new String[]{"tag_name"},
                 "_id=?", new String[]{String.valueOf(tagId)}, null, null, null, "1")) {
@@ -1517,6 +1593,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 清除标签名称首尾空白并处理无效或过长的输入。 */
     private String sanitizeTagName(String tagName) {
         if (tagName == null) {
             return null;
@@ -1528,6 +1605,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return trimmed;
     }
 
+    /** 优先读 JSON 数组以保留选项内的逗号，解析失败时按旧数据格式拆分。 */
     public static List<String> parseOptions(String optionsStr) {
         List<String> options = new ArrayList<>();
         if (optionsStr == null || optionsStr.trim().isEmpty()) {
@@ -1550,6 +1628,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return options;
     }
 
+    /** 清理会话标题，空标题使用默认值并限制展示长度。 */
     private String safeTitle(String title) {
         if (title == null || title.trim().isEmpty()) {
             return "AI 问答";
@@ -1558,7 +1637,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return value.length() > 40 ? value.substring(0, 40) + "..." : value;
     }
 
-    // Both earlier v4 builds exist: only the AI build added question_references.
+    // 历史上有两种 v4 数据库；只有带 AI 题目引用的版本已有这一列。
+    /** 检查历史消息表是否已有题目引用字段，避免重复迁移。 */
     private boolean hasQuestionReferences(SQLiteDatabase db) {
         try (Cursor columns = db.rawQuery("PRAGMA table_info(" + TABLE_AI_MESSAGES + ")", null)) {
             int name = columns.getColumnIndexOrThrow("name");
@@ -1569,6 +1649,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 查询数据库中是否存在指定表，供旧版迁移检查使用。 */
     private boolean hasTable(SQLiteDatabase db, String tableName) {
         try (Cursor cursor = db.rawQuery(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name=? LIMIT 1",
@@ -1577,6 +1658,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** 逐段补齐旧库缺失的表、引用字段和资源题库，以保留原有用户数据。 */
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL(createUserTable);
@@ -1585,12 +1667,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             insertAssetQuestionBank(db);
         }
+        // 旧库补齐 AI 表。历史上同版本可能已有引用字段，先查列再决定是否新增。
         if (oldVersion < 3) {
             createAiTables(db);
         } else if (oldVersion < 5 && !hasQuestionReferences(db)) {
             db.execSQL("ALTER TABLE " + TABLE_AI_MESSAGES +
                     " ADD COLUMN question_references TEXT NOT NULL DEFAULT '[]'");
         }
+        // 只有题库相关表已存在时，才补导按标签分组的默认题目。
         if (oldVersion < 6
                 && hasTable(db, TABLE_TAGS)
                 && hasTable(db, TABLE_QUESTIONS)

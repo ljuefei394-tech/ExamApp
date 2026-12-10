@@ -7,6 +7,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class BattleProtocolTest {
+    /** 验证开局消息经过 JSON 往返后仍保留首题与发送会话。 */
     @Test public void firstQuestionAndSessionSurviveRoundTrip() {
         MessageProtocol.StartGameData start = new MessageProtocol.StartGameData();
         start.setQuestionIds(Arrays.asList(14, 3));
@@ -27,6 +28,7 @@ public class BattleProtocolTest {
         assertEquals(Arrays.asList("A", "B"), data.firstQuestion.getOptions());
     }
 
+    /** 验证即使耗时不同，总分相同也判定为平局。 */
     @Test public void equalScoresAreDrawsEvenWithDifferentTimes() {
         ScoringEngine.PlayerScore host = new ScoringEngine.PlayerScore();
         ScoringEngine.PlayerScore guest = new ScoringEngine.PlayerScore();
@@ -40,6 +42,7 @@ public class BattleProtocolTest {
         assertEquals("draw", ScoringEngine.determineWinner(host, guest));
     }
 
+    /** 验证上一局迟到的消息无法匹配下一局。 */
     @Test public void lateRoundMessagesDoNotMatchTheNextRound() {
         for (MessageProtocol.MessageType type : Arrays.asList(
                 MessageProtocol.MessageType.NEXT_QUESTION, MessageProtocol.MessageType.SUBMIT_ANSWER,
@@ -54,6 +57,7 @@ public class BattleProtocolTest {
         }
     }
 
+    /** 验证多选判题支持选项文本自带逗号。 */
     @Test public void multiChoicePreservesCommasInsideOptionLabels() {
         List<String> options = Arrays.asList("a,b", "c", "d");
         assertTrue(ScoringEngine.checkAnswer("0,2", "d，a,b", Constants.TYPE_MULTI_CHOICE, options));

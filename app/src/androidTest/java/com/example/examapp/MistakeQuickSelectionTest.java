@@ -35,6 +35,7 @@ import java.util.UUID;
 
 @RunWith(AndroidJUnit4.class)
 public class MistakeQuickSelectionTest {
+    /** 验证手选、题型全选相互同步，并且复练只接收勾选的题目。 */
     @Test
     public void manualAndTypeSelectionSynchronizeAndPracticeUsesCheckedQuestions() {
         Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
@@ -103,6 +104,7 @@ public class MistakeQuickSelectionTest {
         }
     }
 
+    /** 验证批量删除只移除当前标签范围内被勾选的错题类型。 */
     @Test
     public void deleteOnlyRemovesTheCheckedTypeWithinCurrentTags() {
         try (Fixture fixture = new Fixture();
@@ -134,18 +136,21 @@ public class MistakeQuickSelectionTest {
         final Mistake third = addMistake(2, secondTag);
         final Mistake outside = addMistake(0);
 
+        /** 构造带测试标签及选择用途的错题选择页 Intent。 */
         Intent selectionIntent(String mode) {
             return new Intent(context, MistakeSelectActivity.class)
                     .putExtra("mode", mode)
                     .putStringArrayListExtra("tag_names", new ArrayList<>(Arrays.asList(tagA, tagB)));
         }
 
+        /** 插入用于隔离测试范围的唯一标签。 */
         long insertTag(String name) {
             ContentValues tag = new ContentValues();
             tag.put("tag_name", name);
             return db.insertOrThrow(DatabaseHelper.TABLE_TAGS, null, tag);
         }
 
+        /** 创建带指定标签的题目和错题，并记下需要清理的测试数据。 */
         Mistake addMistake(int type, long... tags) {
             ContentValues question = new ContentValues();
             question.put("question_text", "回归测试题 " + UUID.randomUUID());
@@ -167,11 +172,13 @@ public class MistakeQuickSelectionTest {
             return row;
         }
 
+        /** 检查给定测试错题是否仍保存在数据库里。 */
         boolean hasMistake(Mistake row) {
             return DatabaseUtils.longForQuery(db, "SELECT COUNT(*) FROM mistakes WHERE _id=?",
                     new String[]{String.valueOf(row.id)}) != 0;
         }
 
+        /** 删除本夹具建立的测试错题、题目及标签关系。 */
         @Override
         public void close() {
             for (Mistake row : seeded) {
@@ -190,6 +197,7 @@ public class MistakeQuickSelectionTest {
         final long id;
         final long questionId;
 
+        /** 同时记录错题记录 ID 和题目 ID，供断言与清理选择使用。 */
         Mistake(long id, long questionId) {
             this.id = id;
             this.questionId = questionId;

@@ -19,6 +19,7 @@ public class QuestionDetailActivity extends AppCompatActivity {
     private long questionId;
     private long tagId;
 
+    /** 加载题目详情，绑定编辑、删除和关闭操作。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -33,12 +34,14 @@ public class QuestionDetailActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /** 绑定详情页的编辑、删除及返回按钮。 */
     private void initViews() {
         editButton = findViewById(R.id.edit_button);
         deleteButton = findViewById(R.id.delete_button);
         backButton = findViewById(R.id.back_button);
     }
 
+    /** 按传入 ID 加载题目模型，并复用详情视图绑定方法。 */
     private void loadQuestionDetail() {
         Question question = dbHelper.getQuestionById(questionId);
         if (question != null) {
@@ -46,6 +49,7 @@ public class QuestionDetailActivity extends AppCompatActivity {
         }
     }
 
+    /** 将题目和标签 ID 传给编辑页，或发起删除确认。 */
     private void setupListeners() {
         editButton.setOnClickListener(v -> {
             Intent intent = new Intent(QuestionDetailActivity.this, AddQuestionActivity.class);
@@ -57,6 +61,7 @@ public class QuestionDetailActivity extends AppCompatActivity {
         backButton.setOnClickListener(v -> finish());
     }
 
+    /** 编辑成功后重新读取本题，并向上游报告内容已更新。 */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -69,6 +74,7 @@ public class QuestionDetailActivity extends AppCompatActivity {
         }
     }
 
+    /** 在删除题目和关联记录前显示用户确认。 */
     private void confirmDelete() {
         new AlertDialog.Builder(this)
                 .setTitle("确认删除")
@@ -78,6 +84,7 @@ public class QuestionDetailActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 显式删除题目对应的标签关系、错题记录和题目本身。 */
     private void deleteQuestion() {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
 

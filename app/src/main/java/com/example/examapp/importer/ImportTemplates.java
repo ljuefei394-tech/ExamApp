@@ -5,6 +5,7 @@ package com.example.examapp.importer;
  */
 public final class ImportTemplates {
 
+    /** 限制直接构造，示例模板由静态常量提供。 */
     private ImportTemplates() {
     }
 

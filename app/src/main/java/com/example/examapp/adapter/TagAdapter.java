@@ -29,13 +29,16 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
     private boolean showTopIndicator = false;
 
     public interface OnTagClickListener {
+        /** 将标签点击交给宿主，宿主决定打开题库还是切换选择。 */
         void onTagClick(Tag tag);
     }
 
     public interface OnTagLongClickListener {
+        /** 将长按标签交给宿主，并返回事件是否已处理。 */
         boolean onTagLongClick(Tag tag);
     }
 
+    /** 保存标签数据、显示模式和点击回调。 */
     public TagAdapter(Context context, List<Tag> tagList, boolean isPracticeMode, OnTagClickListener listener) {
         this.context = context;
         this.tagList = tagList;
@@ -43,10 +46,12 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
         this.listener = listener;
     }
 
+    /** 设置由宿主提供的长按处理逻辑。 */
     public void setOnItemLongClickListener(OnTagLongClickListener listener) {
         this.longClickListener = listener;
     }
 
+    /** 设置标签项是否显示批量选择状态。 */
     public void setSelectionMode(boolean selectionMode) {
         isSelectionMode = selectionMode;
         if (!selectionMode) {
@@ -55,16 +60,19 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
         notifyDataSetChanged();
     }
 
+    /** 更新适配器显示的当前勾选标签集合。 */
     public void setSelectedTags(List<Tag> selectedTags) {
         this.selectedTags = selectedTags != null ? selectedTags : new ArrayList<>();
         notifyDataSetChanged();
     }
 
+    /** 设置是否显示置顶标记。 */
     public void setShowTopIndicator(boolean show) {
         showTopIndicator = show;
         notifyDataSetChanged();
     }
 
+    /** 创建适用于标签列表的可复用行。 */
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -72,6 +80,7 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
         return new ViewHolder(view);
     }
 
+    /** 根据标签、选择模式和置顶配置绑定该行样式、题量与点击。 */
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Tag tag = tagList.get(position);
@@ -121,6 +130,7 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
         });
     }
 
+    /** 返回要渲染的标签数量。 */
     @Override
     public int getItemCount() {
         return tagList.size();
@@ -130,6 +140,7 @@ public class TagAdapter extends RecyclerView.Adapter<TagAdapter.ViewHolder> {
         TextView tagNameText;
         TextView questionCountText;
 
+        /** 缓存标签文字和状态相关视图。 */
         ViewHolder(View itemView) {
             super(itemView);
             tagNameText = itemView.findViewById(R.id.tag_name);

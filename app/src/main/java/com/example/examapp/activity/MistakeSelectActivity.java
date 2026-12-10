@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+/** 错题的批量选择页面。按同一勾选结果启动复练或删除错题记录。 */
 public class MistakeSelectActivity extends AppCompatActivity {
     private static final String STATE_CHECKED_IDS = "checked_mistake_ids";
 
@@ -46,6 +47,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
     private boolean practiceMode;
 
+    /** 读入目标标签和选择用途，展示可批量处理的错题。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -77,6 +79,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         confirmButton.setEnabled(!empty);
     }
 
+    /** 保存当前勾选的错题记录 ID，用于重建时恢复。 */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -88,21 +91,25 @@ public class MistakeSelectActivity extends AppCompatActivity {
         outState.putLongArray(STATE_CHECKED_IDS, ids);
     }
 
+    /** 释放批量选择页持有的数据库资源。 */
     @Override
     protected void onDestroy() {
         dbHelper.close();
         super.onDestroy();
     }
 
+    /** 按来源标签查找错题，用去重查询防止多标签题重复出现。 */
     private void loadMistakes(List<String> tagNames) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         StringBuilder query = new StringBuilder();
+        // 关联错题与原题，使用 DISTINCT 避免同一题命中多个标签时重复显示。
         query.append("SELECT DISTINCT m._id, m.question_id, m.mistake_count, m.last_mistake_time, ")
                 .append("q.question_text, q.question_type ")
                 .append("FROM ").append(DatabaseHelper.TABLE_MISTAKES).append(" m ")
                 .append("INNER JOIN ").append(DatabaseHelper.TABLE_QUESTIONS).append(" q ")
                 .append("ON m.question_id = q._id ");
 
+        // 传入标签时仅加载这些标签的错题，空标签范围表示浏览全部错题。
         if (tagNames != null && !tagNames.isEmpty()) {
             query.append("INNER JOIN ").append(DatabaseHelper.TABLE_QUESTION_TAG).append(" qt ")
                     .append("ON q._id = qt.question_id ")
@@ -119,6 +126,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
         query.append(" ORDER BY m.last_mistake_time DESC");
 
+        // 把查询行还原成带原题信息的错题记录，供勾选和复练使用。
         String[] args = tagNames == null ? null : tagNames.toArray(new String[0]);
         try (Cursor cursor = db.rawQuery(query.toString(), args)) {
             while (cursor.moveToNext()) {
@@ -138,6 +146,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
     }
 
+    /** 为错题生成行和选择控件，并恢复之前的勾选状态。 */
     private void displayMistakeList(Bundle savedInstanceState) {
         Set<Long> savedSelection = new HashSet<>();
         long[] savedIds = savedInstanceState == null ? null : savedInstanceState.getLongArray(STATE_CHECKED_IDS);
@@ -211,6 +220,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
     }
 
+    /** 总全选和按题型全选都直接修改各题复选框，按钮状态从实际勾选情况计算。 */
     private void setupQuickSelection() {
         selectAllButton.setEnabled(!checkBoxes.isEmpty());
         selectAllButton.setOnClickListener(v -> toggleSelection(checkBoxes.values()));
@@ -225,6 +235,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         updateQuickButtons();
     }
 
+    /** 按一组复选框当前是否全部勾选决定清空或全选。 */
     private void toggleSelection(Iterable<CheckBox> boxes) {
         boolean shouldCheck = !allChecked(boxes);
         for (CheckBox checkBox : boxes) {
@@ -233,6 +244,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         updateQuickButtons();
     }
 
+    /** 根据真实勾选结果刷新总全选和各题型按钮的样式。 */
     private void updateQuickButtons() {
         boolean allSelected = !checkBoxes.isEmpty() && allChecked(checkBoxes.values());
         selectAllButton.setText(allSelected ? R.string.clear_all_selection : R.string.select_all);
@@ -242,6 +254,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
     }
 
+    /** 检查传入的所有复选框是否已勾选。 */
     private boolean allChecked(Iterable<CheckBox> boxes) {
         for (CheckBox checkBox : boxes) {
             if (!checkBox.isChecked()) {
@@ -251,6 +264,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         return true;
     }
 
+    /** 把题型编号显示成分组标题。 */
     private String getQuestionTypeString(int questionType) {
         switch (questionType) {
             case 0: return "单选";
@@ -262,6 +276,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
     }
 
+    /** 按当前复选框状态返回已选的错题记录。 */
     private List<MistakeRecord> getSelectedMistakes() {
         List<MistakeRecord> selected = new ArrayList<>();
         for (MistakeRecord record : mistakeList) {
@@ -272,6 +287,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         return selected;
     }
 
+    /** 校验至少勾选一题，并依据页面用途发起复练或批量删除。 */
     private void confirmSelection() {
         List<MistakeRecord> selected = getSelectedMistakes();
         if (selected.isEmpty()) {
@@ -285,6 +301,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
     }
 
+    /** 复练传题目 ID，删除时使用错题记录自己的 ID。 */
     private void practiceSelectedMistakes(List<MistakeRecord> selected) {
         List<Long> questionIds = new ArrayList<>();
         for (MistakeRecord record : selected) {
@@ -300,6 +317,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         finish();
     }
 
+    /** 按所选错题记录 ID 事务删除，然后返回更新结果。 */
     private void deleteSelectedMistakes(List<MistakeRecord> selected) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         int deleted = 0;

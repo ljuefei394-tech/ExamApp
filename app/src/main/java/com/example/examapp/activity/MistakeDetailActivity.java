@@ -28,6 +28,7 @@ public class MistakeDetailActivity extends AppCompatActivity {
     private Question question;
     private int mistakeCount;
 
+    /** 读取错题记录和题目 ID，初始化详情并绑定操作。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,6 +42,7 @@ public class MistakeDetailActivity extends AppCompatActivity {
         loadMistakeDetail();
     }
 
+    /** 绑定题目详情、错题次数、AI 答疑和移除操作控件。 */
     private void initViews() {
         questionText = findViewById(R.id.question_text);
         typeText = findViewById(R.id.type_text);
@@ -63,11 +65,13 @@ public class MistakeDetailActivity extends AppCompatActivity {
         });
     }
 
+    /** 创建本地数据库帮助对象和用于展示的题目对象。 */
     private void initData() {
         dbHelper = new DatabaseHelper(this);
         question = new Question();
     }
 
+    /** 读取错题发生次数及关联题目信息，再渲染详情。 */
     private void loadMistakeDetail() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
@@ -118,6 +122,7 @@ public class MistakeDetailActivity extends AppCompatActivity {
         db.close();
     }
 
+    /** 显示题型、题干、标准答案和解析等字段。 */
     private void displayQuestionDetail() {
         questionText.setText(question.getQuestionText());
 
@@ -148,6 +153,7 @@ public class MistakeDetailActivity extends AppCompatActivity {
         }
     }
 
+    /** 仅删除本条错题记录，成功后返回并通知列表更新。 */
     private void deleteMistake() {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         int deleted = db.delete(DatabaseHelper.TABLE_MISTAKES, "_id=?", new String[]{String.valueOf(mistakeId)});

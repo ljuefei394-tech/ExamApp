@@ -10,6 +10,7 @@ import java.util.Set;
  */
 public final class AnswerOptionMatcher {
 
+    /** 限制直接构造，选项匹配由静态方法提供。 */
     private AnswerOptionMatcher() {
     }
 
@@ -100,6 +101,7 @@ public final class AnswerOptionMatcher {
         return new java.util.ArrayList<>(extracted);
     }
 
+    /** 练习按选项文字集合比较多选答案，作答顺序不影响判定。 */
     public static boolean isMultiChoiceCorrect(String userAnswer, String correctAnswer, List<String> options) {
         List<String> safeOptions = options == null ? Collections.<String>emptyList() : options;
         Set<String> correctSet = extractMatchedOptions(correctAnswer, safeOptions);
@@ -110,6 +112,7 @@ public final class AnswerOptionMatcher {
         return correctSet.equals(userSet);
     }
 
+    /** 将无法作为完整选项识别的文字按中英文逗号拆分，忽略空项。 */
     private static void appendSplitTokens(String value, Set<String> out) {
         String[] parts = value.replace("，", ",").split(",");
         for (String part : parts) {
@@ -120,6 +123,7 @@ public final class AnswerOptionMatcher {
         }
     }
 
+    /** 返回下一个中英文逗号的位置，没有分隔位置时返回 -1。 */
     private static int findNextSeparatorIndex(String value) {
         int en = value.indexOf(',');
         int zh = value.indexOf('，');

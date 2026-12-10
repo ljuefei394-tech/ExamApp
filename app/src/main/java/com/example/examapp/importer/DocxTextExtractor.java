@@ -22,9 +22,11 @@ public final class DocxTextExtractor {
 
     private static final int MAX_DOCUMENT_XML_BYTES = 20 * 1024 * 1024;
 
+    /** 限制直接构造，统一从字节或流入口提取 DOCX 正文。 */
     private DocxTextExtractor() {
     }
 
+    /** 从 DOCX 文件字节读取可用于 TXT 导入的正文。 */
     public static String extractText(byte[] docxBytes) throws IOException {
         if (docxBytes == null || docxBytes.length == 0) {
             throw new IOException("DOCX 文件为空");
@@ -32,6 +34,7 @@ public final class DocxTextExtractor {
         return extractText(new ByteArrayInputStream(docxBytes));
     }
 
+    /** 从流提取压缩包内正文 XML，再还原段落文本。 */
     public static String extractText(InputStream inputStream) throws IOException {
         if (inputStream == null) {
             throw new IOException("无法读取 DOCX 输入流");
@@ -43,6 +46,7 @@ public final class DocxTextExtractor {
         return parseDocumentXml(documentXmlBytes);
     }
 
+    /** 只从压缩包读取正文 XML，并按解压后的字节数限制读取量。 */
     private static byte[] readDocumentXmlBytes(InputStream inputStream) throws IOException {
         try (ZipInputStream zip = new ZipInputStream(inputStream)) {
             ZipEntry entry;
@@ -66,6 +70,7 @@ public final class DocxTextExtractor {
         return null;
     }
 
+    /** 解析 Word 正文 XML，将文字、换行和制表符转换为纯文本。 */
     private static String parseDocumentXml(byte[] xmlBytes) throws IOException {
         try {
             SAXParserFactory factory = SAXParserFactory.newInstance();
@@ -84,11 +89,13 @@ public final class DocxTextExtractor {
             final boolean[] inTextNode = {false};
 
             DefaultHandler handler = new DefaultHandler() {
+                /** 拦截 XML 外部实体，避免解析时访问外部内容。 */
                 @Override
                 public InputSource resolveEntity(String publicId, String systemId) {
                     return new InputSource(new StringReader(""));
                 }
 
+                /** 根据 Word XML 元素记录文本、换行或制表符的处理状态。 */
                 @Override
                 public void startElement(String uri, String localName, String qName, Attributes attributes) {
                     String name = effectiveName(localName, qName);
@@ -101,6 +108,7 @@ public final class DocxTextExtractor {
                     }
                 }
 
+                /** 把目前处于文本区域的字符添加到正文。 */
                 @Override
                 public void characters(char[] ch, int start, int length) {
                     if (inTextNode[0]) {
@@ -108,6 +116,7 @@ public final class DocxTextExtractor {
                     }
                 }
 
+                /** 在段落等元素结束时更新文本状态并补齐分隔换行。 */
                 @Override
                 public void endElement(String uri, String localName, String qName) {
                     String name = effectiveName(localName, qName);
@@ -140,6 +149,7 @@ public final class DocxTextExtractor {
         }
     }
 
+    /** 优先取 XML 局部名，必要时从带前缀的名称中提取。 */
     private static String effectiveName(String localName, String qName) {
         if (localName != null && !localName.isEmpty()) {
             return localName;

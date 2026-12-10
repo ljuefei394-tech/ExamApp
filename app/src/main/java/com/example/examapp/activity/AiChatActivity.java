@@ -38,6 +38,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * 首页 AI 聊天页面。管理当前会话、未发送草稿及引用题目，并把已发送内容放进本地会话历史。
+ * 正在进行的请求由 ChatRequest 保存，Activity 重建后可以继续观察结果。
+ */
 public class AiChatActivity extends AppCompatActivity {
     static final String EXTRA_DRAFT_QUESTION_ID = "draft_question_id";
     private static final long NO_SESSION = -1L;
@@ -76,6 +80,7 @@ public class AiChatActivity extends AppCompatActivity {
     private ChatRequest request;
     private OnBackPressedCallback busyBack;
 
+    /** 初始化会话、草稿区和请求状态观察，恢复重建前的页面状态。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -98,6 +103,7 @@ public class AiChatActivity extends AppCompatActivity {
         chatRecyclerView.setAdapter(messageAdapter);
 
         busyBack = new OnBackPressedCallback(false) {
+            /** 请求进行中处理返回动作，避免误退出当前问答。 */
             @Override
             public void handleOnBackPressed() {
                 Toast.makeText(AiChatActivity.this, "AI 正在回答，请稍等", Toast.LENGTH_SHORT).show();
@@ -142,18 +148,21 @@ public class AiChatActivity extends AppCompatActivity {
         });
     }
 
+    /** 页面重新可见时刷新密钥和请求状态的提示。 */
     @Override
     protected void onResume() {
         super.onResume();
         renderRequestStatus();
     }
 
+    /** 销毁聊天页面时关闭选题弹窗。 */
     @Override
     protected void onDestroy() {
         questionPicker.dismiss();
         super.onDestroy();
     }
 
+    /** 保存当前会话 ID、草稿题目及需要恢复的输入状态。 */
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -165,6 +174,7 @@ public class AiChatActivity extends AppCompatActivity {
         outState.putLongArray(STATE_DRAFT_QUESTIONS, questionIds);
     }
 
+    /** 将所选题目加入未发送草稿，并避免同题重复引用。 */
     private void addDraftQuestion(Question question) {
         for (Question existing : draftQuestions) {
             if (existing.getId() == question.getId()) {
@@ -177,6 +187,7 @@ public class AiChatActivity extends AppCompatActivity {
         draftReferences.post(() -> draftReferences.smoothScrollTo(draftReferenceRow.getWidth(), 0));
     }
 
+    /** 把当前草稿题目显示为引用条目，并绑定移除或预览操作。 */
     private void renderDraftReferences() {
         draftReferenceRow.removeAllViews();
         draftReferences.setVisibility(draftQuestions.isEmpty() ? View.GONE : View.VISIBLE);
@@ -226,7 +237,9 @@ public class AiChatActivity extends AppCompatActivity {
         }
     }
 
+    /** 把引用题目转成消息快照并先保存，再清空草稿。历史列表在保存本次消息前截取。 */
     private void sendQuestion() {
+        // 先确认当前可发送。正在等待回复、草稿为空或缺少密钥时均不发请求。
         if (request.status.getValue() == null) {
             return;
         }
@@ -240,6 +253,7 @@ public class AiChatActivity extends AppCompatActivity {
             return;
         }
 
+        // 保存发送时的题目文字快照，历史引用随本条消息保存。
         List<String> references = new ArrayList<>();
         for (Question question : draftQuestions) {
             references.add(AiPromptBuilder.buildQuestionContext(question, null));
@@ -249,6 +263,7 @@ public class AiChatActivity extends AppCompatActivity {
         message.setContent(text.isEmpty() ? "请讲解引用的题目。" : text);
         message.setQuestionReferences(references);
 
+        // 先取旧消息，再保存本次提问，避免同一条提问重复进入请求。
         List<AiMessage> history = new ArrayList<>(chatMessages);
         if (currentSessionId == NO_SESSION) {
             String title = text.isEmpty() ? draftQuestions.get(0).getQuestionText() : text;
@@ -261,15 +276,18 @@ public class AiChatActivity extends AppCompatActivity {
             showSaveFailure();
             return;
         }
+        // 本地保存成功后才清空草稿并发起异步问答。
         clearDraft();
         refreshSession();
         request.send(getApplicationContext(), dbHelper, currentSessionId, history, message);
     }
 
+    /** 提示会话或消息写入失败，保留草稿供重试。 */
     private void showSaveFailure() {
         Toast.makeText(this, "消息保存失败，请重试", Toast.LENGTH_SHORT).show();
     }
 
+    /** 当草稿包含未提交内容时，等待确认后再执行切换操作。 */
     private void confirmDiscardDraft(Runnable action) {
         if (draftQuestions.isEmpty() && questionInput.getText().toString().trim().isEmpty()) {
             action.run();
@@ -283,18 +301,21 @@ public class AiChatActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 清空已处理的输入文字和题目引用，并重新渲染草稿区。 */
     private void clearDraft() {
         draftQuestions.clear();
         questionInput.setText("");
         renderDraftReferences();
     }
 
+    /** 切换到用户选择的会话并重新加载其消息。 */
     private void switchSession(long sessionId) {
         clearDraft();
         currentSessionId = sessionId;
         request.status.setValue("");
     }
 
+    /** 读取当前会话消息，补齐旧引用显示并刷新聊天列表。 */
     private void refreshSession() {
         AiSession session = currentSessionId == NO_SESSION ? null : dbHelper.getAiSession(currentSessionId);
         if (session == null) {
@@ -312,6 +333,7 @@ public class AiChatActivity extends AppCompatActivity {
         }
     }
 
+    /** 兼容只保存题目 ID 的旧会话，从现有题库补充首条消息的显示内容。 */
     private void restoreLegacyReference(AiSession session) {
         if (session.getQuestionId() <= 0 || chatMessages.isEmpty()) {
             return;
@@ -328,6 +350,7 @@ public class AiChatActivity extends AppCompatActivity {
         }
     }
 
+    /** 根据请求状态刷新按钮可用性和等待、失败或密钥提示。 */
     private void renderRequestStatus() {
         String status = request.status.getValue();
         boolean waiting = status == null;
@@ -345,21 +368,24 @@ public class AiChatActivity extends AppCompatActivity {
         }
     }
 
-    // Retains the in-flight request when Android recreates the page.
+    /** null 表示请求中，空字符串表示空闲或成功，其他内容为失败提示。 */
     public static class ChatRequest extends ViewModel {
         private final MutableLiveData<String> status = new MutableLiveData<>("");
 
+        /** 启动异步问答，绑定发起时的会话和历史以便回包写入。 */
         private void send(Context context, DatabaseHelper dbHelper, long sessionId,
                           List<AiMessage> history, AiMessage message) {
             status.setValue(null);
             DeepSeekClient.getInstance().askQuestion(context, null, history,
                     AiPromptBuilder.buildMessageContent(message), new DeepSeekClient.Callback<String>() {
+                        /** 将助手回复写入当前请求对应的会话，并通知页面刷新。 */
                         @Override
                         public void onSuccess(String result) {
                             long id = dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_ASSISTANT, result, null, null);
                             status.setValue(id == -1 ? "回复保存失败" : "");
                         }
 
+                        /** 通过可观察状态公布请求失败信息，恢复页面的发送入口。 */
                         @Override
                         public void onError(String error) {
                             status.setValue("AI 请求失败：" + error);

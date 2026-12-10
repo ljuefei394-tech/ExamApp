@@ -35,6 +35,7 @@ public class SearchActivity extends AppCompatActivity {
     private String mode; // "global" 或 "tag"
     private long tagId;
 
+    /** 创建题库搜索页，初始化输入模式、结果列表和搜索操作。 */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -48,6 +49,7 @@ public class SearchActivity extends AppCompatActivity {
         setupListeners();
     }
 
+    /** 绑定搜索输入、查询模式切换及结果控件。 */
     private void initViews() {
         searchInput = findViewById(R.id.search_input);
         searchButton = findViewById(R.id.search_button);
@@ -58,6 +60,7 @@ public class SearchActivity extends AppCompatActivity {
         backButton.setOnClickListener(v -> finish());
     }
 
+    /** 初始化题库查询和列表点击后打开题目详情的行为。 */
     private void initData() {
         dbHelper = new DatabaseHelper(this);
         searchResults = new ArrayList<>();
@@ -71,6 +74,7 @@ public class SearchActivity extends AppCompatActivity {
         resultRecyclerView.setAdapter(adapter);
     }
 
+    /** 绑定返回、搜索按钮及输入法提交搜索动作。 */
     private void setupListeners() {
         searchButton.setOnClickListener(v -> performSearch());
 
@@ -81,6 +85,7 @@ public class SearchActivity extends AppCompatActivity {
         });
     }
 
+    /** 按当前模式执行本地题库查询并显示匹配的题目。 */
     private void performSearch() {
         String keyword = searchInput.getText().toString().trim();
         if (keyword.isEmpty()) {

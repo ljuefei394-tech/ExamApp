@@ -10,6 +10,7 @@ import static org.junit.Assert.*;
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
 public class ExampleUnitTest {
+    /** 以简单算术断言验证 JVM 测试环境可以执行。 */
     @Test
     public void addition_isCorrect() {
         assertEquals(4, 2 + 2);

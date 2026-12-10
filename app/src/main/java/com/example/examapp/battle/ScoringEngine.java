@@ -3,6 +3,7 @@ package com.example.examapp.battle;
 import com.example.examapp.utils.Constants;
 import java.util.List;
 
+/** 对战判题与计分。房主调用本类计算结果，加入方消费房主回传的判分回执。 */
 public class ScoringEngine {
 
     private static final int BASE_SCORE = 100;
@@ -15,6 +16,7 @@ public class ScoringEngine {
         public int totalAnswered = 0;
         public long totalTimeCost = 0;
 
+        /** 累计本题耗时、作答数、答对数和计算出的对战得分。 */
         public void recordAnswer(boolean correct, long elapsed, int limit) {
             totalTimeCost += elapsed;
             totalAnswered++;
@@ -22,10 +24,12 @@ public class ScoringEngine {
             totalScore += calculateScore(correct, elapsed, limit);
         }
 
+        /** 将答对题数换算为百分比，尚未作答时返回 0。 */
         public double getAccuracy() {
             return totalAnswered > 0 ? (double) correctCount / totalAnswered * 100 : 0;
         }
 
+        /** 为房间结算消息生成带玩家标识的当前分数快照。 */
         public MessageProtocol.ScoreData toScoreData(String playerName, int playerId) {
             MessageProtocol.ScoreData data = new MessageProtocol.ScoreData();
             data.setPlayerName(playerName);
@@ -38,6 +42,7 @@ public class ScoringEngine {
         }
     }
 
+    /** 对战多选提交逗号分隔的零基选项位置，先映射回选项文字，再与题库答案比较。 */
     static boolean checkAnswer(String userAnswer, String correctAnswer, int questionType, List<String> options) {
         if (userAnswer == null || userAnswer.isEmpty() || correctAnswer == null) {
             return false;
@@ -77,6 +82,7 @@ public class ScoringEngine {
         return false;
     }
 
+    /** 答错为 0 分；答对得基础分，剩余时间按比例换算成最多 50 分的奖励。 */
     public static int calculateScore(boolean isCorrect, long timeCost, int timeLimit) {
         if (!isCorrect) {
             return 0;
@@ -93,6 +99,7 @@ public class ScoringEngine {
         return baseScore + timeBonus;
     }
 
+    /** 以总分决定胜负，比分相同归为平局。 */
     public static String determineWinner(PlayerScore player1, PlayerScore player2) {
         if (player1.totalScore > player2.totalScore) return "player1";
         if (player2.totalScore > player1.totalScore) return "player2";

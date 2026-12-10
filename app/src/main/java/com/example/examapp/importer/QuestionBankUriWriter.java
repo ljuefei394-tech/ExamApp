@@ -19,9 +19,11 @@ import java.util.Set;
  */
 public final class QuestionBankUriWriter {
 
+    /** 限制直接构造，文件写入使用静态入口。 */
     private QuestionBankUriWriter() {
     }
 
+    /** 将生成的题库 JSON 以 UTF-8 写到系统文档 URI。 */
     public static int exportToUri(Context context, DatabaseHelper dbHelper,
                                   long tagId, String tagName, Uri uri) throws IOException {
         if (context == null || dbHelper == null || uri == null) {

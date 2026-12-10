@@ -39,11 +39,13 @@ import java.util.function.Predicate;
 
 @RunWith(AndroidJUnit4.class)
 public class AiChatRegressionTest {
+    /** 验证旧库升级保留历史，并能在一条消息中保存多道题的引用快照。 */
     @Test
     public void upgradingPreservesHistoryAndStoresMultipleQuestionSnapshots() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File file = File.createTempFile("examapp-history-", ".db", app.getCacheDir());
         Context isolatedDatabase = new ContextWrapper(app) {
+            /** 把迁移测试使用的数据库文件映射到独立的临时路径。 */
             @Override
             public File getDatabasePath(String name) {
                 return file;
@@ -97,6 +99,7 @@ public class AiChatRegressionTest {
         }
     }
 
+    /** 验证选题后保持草稿，打开历史再返回时仍处于原会话。 */
     @Test
     public void selectingQuestionsKeepsDraftAndHistoryReturnsToSameChat() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -152,6 +155,7 @@ public class AiChatRegressionTest {
         }
     }
 
+    /** 验证打开错题 AI 答疑仅生成一条待发送的题目引用。 */
     @Test
     public void mistakeDetailOpensChatWithAnUnsentQuestionReference() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -182,6 +186,7 @@ public class AiChatRegressionTest {
         }
     }
 
+    /** 验证选题弹窗默认可浏览，并能组合题型、标签和关键词。 */
     @Test
     public void questionPickerBrowsesWithoutKeywordAndCombinesFilters() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -245,12 +250,14 @@ public class AiChatRegressionTest {
         }
     }
 
+    /** 为测试题库插入一条标签并返回 ID。 */
     private static long insertTag(SQLiteDatabase db, String name) {
         ContentValues tag = new ContentValues();
         tag.put("tag_name", name);
         return db.insertOrThrow(DatabaseHelper.TABLE_TAGS, null, tag);
     }
 
+    /** 为选题测试插入指定题型的题目，并写入其标签关系。 */
     private static long insertQuestion(SQLiteDatabase db, String text, int type, long... tagIds) {
         ContentValues question = new ContentValues();
         question.put("question_text", text);
@@ -266,6 +273,7 @@ public class AiChatRegressionTest {
         return questionId;
     }
 
+    /** 获取用于读取控件树和执行操作的设备自动化对象。 */
     private static UiAutomation uiAutomation() {
         UiAutomation ui = InstrumentationRegistry.getInstrumentation().getUiAutomation();
         AccessibilityServiceInfo info = ui.getServiceInfo();
@@ -274,18 +282,21 @@ public class AiChatRegressionTest {
         return ui;
     }
 
+    /** 在选题界面输入关键词并提交搜索。 */
     private void searchForQuestion(UiAutomation ui, String query) {
         click(findId(ui, "select_question_button"));
         setText(findId(ui, "search_input"), query);
         click(findId(ui, "search_button"));
     }
 
+    /** 用无障碍动作设置指定输入框的文字。 */
     private static void setText(AccessibilityNodeInfo node, String value) {
         Bundle args = new Bundle();
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value);
         assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args));
     }
 
+    /** 对指定无障碍节点执行点击操作。 */
     private static void click(AccessibilityNodeInfo node) {
         while (node != null && !node.isClickable()) {
             node = node.getParent();
@@ -294,18 +305,22 @@ public class AiChatRegressionTest {
         assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK));
     }
 
+    /** 从节点读取可供断言的显示文字。 */
     private static String text(AccessibilityNodeInfo node) {
         return node.getText() == null ? "" : node.getText().toString();
     }
 
+    /** 构造按资源 ID 匹配控件的查找条件。 */
     private static Predicate<AccessibilityNodeInfo> viewId(String id) {
         return node -> node.getViewIdResourceName() != null && node.getViewIdResourceName().endsWith(":id/" + id);
     }
 
+    /** 等待并查找具有指定资源 ID 的控件。 */
     private static AccessibilityNodeInfo findId(UiAutomation ui, String id) {
         return await(ui, viewId(id));
     }
 
+    /** 轮询当前界面控件树，等待符合条件的元素出现。 */
     private static AccessibilityNodeInfo await(UiAutomation ui, Predicate<AccessibilityNodeInfo> predicate) {
         long deadline = SystemClock.uptimeMillis() + 5000;
         do {
@@ -318,6 +333,7 @@ public class AiChatRegressionTest {
         throw new AssertionError("Expected visible view in active window");
     }
 
+    /** 递归从当前节点及其子节点中查找匹配项。 */
     private static AccessibilityNodeInfo find(AccessibilityNodeInfo node, Predicate<AccessibilityNodeInfo> predicate) {
         if (node == null || node.isVisibleToUser() && predicate.test(node)) {
             return node;

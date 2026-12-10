@@ -33,6 +33,7 @@ public class DefaultTagQuestionsAssetTest {
     private static final Pattern SAMPLE_QUESTION_TEXT_PATTERN =
             Pattern.compile("put\\(\"question_text\",\\s*\"([^\"]+)\"\\)");
 
+    /** 校验内置默认题库的分组、字段、题目数量和答案约束。 */
     @Test
     public void defaultTagQuestionsJsonMatchesSchemaAndConstraints() throws Exception {
         String defaultJson = readAppFile("src/main/assets/default_tag_questions.json");
@@ -99,6 +100,7 @@ public class DefaultTagQuestionsAssetTest {
         assertEquals(125, seenNewTexts.size());
     }
 
+    /** 按单选、多选、判断、填空或问答分别校验选项和答案。 */
     private void validateByType(String tagName, String questionText, int type, JsonArray options, String answer) {
         assertNotNull("options array missing for " + questionText, options);
         if (type == 0 || type == 1) {
@@ -145,6 +147,7 @@ public class DefaultTagQuestionsAssetTest {
         }
     }
 
+    /** 收集其他内置题库中的题干，以检查默认题库内容是否冲突。 */
     private Set<String> loadExistingQuestionTexts() throws IOException {
         Set<String> existing = new HashSet<>();
         String xiJson = readAppFile("src/main/assets/xi_question_bank.json");
@@ -161,6 +164,7 @@ public class DefaultTagQuestionsAssetTest {
         return existing;
     }
 
+    /** 以应用模块为根读取测试所需的源码或资源文件。 */
     private String readAppFile(String relativeToApp) throws IOException {
         File direct = new File(relativeToApp);
         File underApp = new File("app", relativeToApp);

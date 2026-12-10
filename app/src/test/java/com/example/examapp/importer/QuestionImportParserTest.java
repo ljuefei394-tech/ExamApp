@@ -23,6 +23,7 @@ import static org.junit.Assert.assertTrue;
 
 public class QuestionImportParserTest {
 
+    /** 验证单选优先匹配完整选项文字，大小写歧义的回退会被拒绝。 */
     @Test
     public void singleChoicePrefersExactCaseAndRejectsAmbiguousFallback() {
         String json = "{\"questionText\":\"case\",\"questionType\":0,\"options\":[\"String\",\"string\"],\"answer\":\"string\"}";
@@ -30,6 +31,7 @@ public class QuestionImportParserTest {
         assertEquals(1, QuestionImportParser.parseText(json.replace("\"answer\":\"string\"", "\"answer\":\"STRING\"")).getErrors().size());
     }
 
+    /** 验证含逗号且可产生多种解释的选项会在导入前被拒绝。 */
     @Test
     public void ambiguousCommaOptionsAreRejectedBeforeImport() {
         String json = "{\"questionText\":\"多选\",\"questionType\":1,\"options\":[\"甲\",\"乙\",\"甲,乙\"],\"answer\":\"AB\"}";
@@ -38,6 +40,7 @@ public class QuestionImportParserTest {
         assertTrue(result.getErrors().get(0).contains("歧义"));
     }
 
+    /** 逐一验证内置模板能干净解析出五种题型。 */
     @Test
     public void builtInTemplatesParseCleanlyAcrossAllFiveQuestionTypes() {
         for (String template : Arrays.asList(
@@ -54,6 +57,7 @@ public class QuestionImportParserTest {
         }
     }
 
+    /** 验证 JSON 支持标签分组、裸数组、字段别名和字母答案。 */
     @Test
     public void jsonSupportsTagBanksBareArrayAliasesAndLetterAnswers() {
         String tagBanksJson = "{\n"
@@ -95,6 +99,7 @@ public class QuestionImportParserTest {
         assertEquals(1, arrayResult.getErrors().size());
     }
 
+    /** 验证 CSV 支持 UTF-8 BOM、GBK、引号逗号、换行字段及五个选项。 */
     @Test
     public void csvSupportsUtf8BomGbkQuotedCommasMultilineAndFiveOptions() throws Exception {
         String csv = "题型,题干,选项A,选项B,选项C,选项D,选项E,答案,解析,知识点,标签\n"
@@ -121,6 +126,7 @@ public class QuestionImportParserTest {
         assertEquals("A, 1,E", bomResult.getQuestions().get(0).getAnswer());
     }
 
+    /** 验证普通文本可读取同行答案、多行问答及推断题型。 */
     @Test
     public void plainTextParsesInlineAnswersMultilineEssayAndInferredTypes() {
         String txt = "1. 下面哪个关键字用于定义 Java 类？（ B ）\n"
@@ -163,6 +169,7 @@ public class QuestionImportParserTest {
         assertEquals("封装,继承,多态", result.getQuestions().get(4).getAnswer());
     }
 
+    /** 验证从 DOCX 提取段落后能沿普通文本规则解析题目。 */
     @Test
     public void docxExtractorReadsParagraphsAndParsesQuestions() throws Exception {
         String documentXml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
@@ -193,6 +200,7 @@ public class QuestionImportParserTest {
         assertEquals("甲", result.getQuestions().get(1).getAnswer());
     }
 
+    /** 验证单标签和全部题库的导出 JSON 均可重新导入。 */
     @Test
     public void exporterRoundTripsBothSingleTagAndAllTags() {
         Question q1 = new Question();
@@ -231,6 +239,7 @@ public class QuestionImportParserTest {
         assertNull(allParsed.getQuestions().get(1).getSourceTagName());
     }
 
+    /** 验证多选匹配兼容选项内逗号和超过四个选项的题目。 */
     @Test
     public void answerOptionMatcherHandlesCommasAndMoreThanFourOptions() {
         List<String> options = Arrays.asList("Alpha, 1", "Beta", "Gamma, 3", "Delta", "Epsilon");

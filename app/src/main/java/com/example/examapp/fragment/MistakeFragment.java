@@ -50,6 +50,7 @@ public class MistakeFragment extends Fragment {
     
     private BroadcastReceiver dataChangedReceiver;
 
+    /** 创建错题集页面，初始化筛选和错题列表。 */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_mistake, container, false);
@@ -64,8 +65,10 @@ public class MistakeFragment extends Fragment {
         return view;
     }
     
+    /** 注册标签信息变化监听，保持可选筛选标签与题库一致。 */
     private void registerDataChangedReceiver() {
         dataChangedReceiver = new BroadcastReceiver() {
+            /** 收到标签变化通知后刷新标签和当前错题结果。 */
             @Override
             public void onReceive(Context context, Intent intent) {
                 if ("TAG_DATA_CHANGED".equals(intent.getAction())) {
@@ -79,6 +82,7 @@ public class MistakeFragment extends Fragment {
         requireContext().registerReceiver(dataChangedReceiver, filter);
     }
 
+    /** 销毁错题集视图时注销该页面的广播监听。 */
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -87,6 +91,7 @@ public class MistakeFragment extends Fragment {
         }
     }
 
+    /** 绑定标签筛选、错题列表及复练和删除入口。 */
     private void initViews(View view) {
         tagRecyclerView = view.findViewById(R.id.tag_recycler_view);
         mistakeRecyclerView = view.findViewById(R.id.mistake_recycler_view);
@@ -96,6 +101,7 @@ public class MistakeFragment extends Fragment {
         mistakeSummaryBadge = view.findViewById(R.id.mistake_summary_badge);
     }
 
+    /** 创建数据库与列表适配器，配置点击错题的详情跳转。 */
     private void initData() {
         dbHelper = new DatabaseHelper(requireContext());
         mistakeList = new ArrayList<>();
@@ -128,6 +134,7 @@ public class MistakeFragment extends Fragment {
         tagRecyclerView.setAdapter(tagAdapter);
     }
 
+    /** 绑定复练、批量删除和筛选交互。 */
     private void setupListeners() {
         practiceMistakeButton.setOnClickListener(v -> {
             if (mistakeList.isEmpty()) {
@@ -178,6 +185,7 @@ public class MistakeFragment extends Fragment {
         loadMistakes();
     }
 
+    /** 读取错题模块可用的标签，更新筛选入口。 */
     private void loadTags() {
         Log.d("MistakeFragment", "=== 开始加载标签 ===");
         SQLiteDatabase db = dbHelper.getReadableDatabase();
@@ -225,6 +233,7 @@ public class MistakeFragment extends Fragment {
         Log.d("MistakeFragment", "=== 标签加载完成 ===");
     }
 
+    /** 按当前标签查询错题和关联题目，并刷新空状态。 */
     private void loadMistakes() {
         if (getContext() == null) return;
 
@@ -300,6 +309,7 @@ public class MistakeFragment extends Fragment {
         }
     }
 
+    /** 回到错题集时重新载入数据，以呈现其他页面的处理结果。 */
     @Override
     public void onResume() {
         super.onResume();
