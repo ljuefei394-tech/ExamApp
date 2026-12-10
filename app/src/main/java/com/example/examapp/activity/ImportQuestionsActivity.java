@@ -261,11 +261,13 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         fileStatusText.setText(displayName == null || displayName.isEmpty() ? "已选择文件" : displayName);
         setBusy(true, "正在读取并解析文件...");
 
+        // 后台读文件、解析和标记疑似重复，避免阻塞导入页面。
         ioExecutor.execute(() -> {
             try {
                 byte[] bytes = readUriBytes(uri);
                 ImportParseResult parsed = QuestionImportParser.parseFile(displayName, bytes);
                 flagDuplicates(parsed);
+                // 回到主线程后检查页面状态，再填充预览。确认导入时才写库。
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) {
                         return;
@@ -493,6 +495,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         if (isBusy) {
             return;
         }
+        // 确认导入只收集当前勾选的预览题。
         List<ImportedQuestion> selected = new ArrayList<>();
         for (ImportedQuestion item : previewItems) {
             if (item.isSelected()) {
@@ -504,6 +507,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
             return;
         }
 
+        // 固定本次提交的标签和重复策略，再把它们传给后台。
         int spinnerPos = targetTagSpinner.getSelectedItemPosition();
         final Long overrideTagId = (spinnerPos > 0 && spinnerPos - 1 < tagList.size())
                 ? tagList.get(spinnerPos - 1).getId()
@@ -515,6 +519,7 @@ public class ImportQuestionsActivity extends AppCompatActivity {
         ioExecutor.execute(() -> {
             DatabaseHelper.ImportCommitSummary summary =
                     dbHelper.importQuestionsBatch(selected, overrideTagId, fallbackTagName, strategy);
+            // 按事务返回的结果更新页面，并通知题库刷新标签。
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;

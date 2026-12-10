@@ -162,6 +162,7 @@ public final class QuestionImportParser {
             return result;
         }
 
+        // 先解析整体 JSON，并识别根节点是题目数组还是对象。
         JsonElement root;
         try {
             root = JsonParser.parseString(trimmed);
@@ -186,9 +187,9 @@ public final class QuestionImportParser {
             result.setDefaultTagName(topTag);
         }
 
+        // 整库导出文件按标签分组，各组题目分别继承自己的标签。
         boolean handledAnyArray = false;
         if (rootObj.has("tagBanks") && rootObj.get("tagBanks").isJsonArray()) {
-            // Full-bank exports store untagged questions in the top-level array.
             result.setDefaultTagName(topTag);
             handledAnyArray = true;
             JsonArray banks = rootObj.getAsJsonArray("tagBanks");
@@ -212,6 +213,7 @@ public final class QuestionImportParser {
             }
         }
 
+        // 顶层数组可以与分组并存；两种数组都没有时，再尝试按单题对象读取。
         JsonArray questionsArray = optArray(rootObj, "questions", "items", "list", "题目");
         if (questionsArray != null) {
             handledAnyArray = true;
@@ -283,6 +285,7 @@ public final class QuestionImportParser {
             return result;
         }
 
+        // 先识别分隔符和表头，把不同列名映射到题干、答案等字段。
         char delimiter = detectCsvDelimiter(text);
         List<List<String>> rows = parseDelimitedRows(text, delimiter);
         int headerRowIdx = -1;
@@ -304,6 +307,7 @@ public final class QuestionImportParser {
             return result;
         }
 
+        // 逐行提取题干和题型。某行无法识别时记录行号，其余行继续解析。
         Set<String> observedTags = new LinkedHashSet<>();
         for (int r = headerRowIdx + 1; r < rows.size(); r++) {
             List<String> row = rows.get(r);
@@ -323,6 +327,7 @@ public final class QuestionImportParser {
                 }
             }
 
+            // 兼容单列选项列表和 A 到 H 分列，收集后交给统一校验。
             List<String> options = new ArrayList<>();
             String listCell = cellAt(row, colMap.get("OPTIONS_LIST"));
             if (!listCell.isEmpty()) {
@@ -721,6 +726,7 @@ public final class QuestionImportParser {
             return;
         }
 
+        // 清理选项，缺少显式题型时再从题干、选项和答案推断。
         List<String> options = cleanOptions(rawOptions);
         int resolvedType = rawType;
         if (resolvedType == -1) {
@@ -743,6 +749,7 @@ public final class QuestionImportParser {
         item.setKnowledgePoint(rawKnowledgePoint == null ? "" : rawKnowledgePoint.trim());
         item.setSourceTagName(rawTagName);
 
+        // 按题型校验和转换答案，例如把选项字母还原成实际选项文字。
         switch (resolvedType) {
             case 0: {
                 if (options.size() < 2) {
@@ -795,6 +802,7 @@ public final class QuestionImportParser {
                 break;
         }
 
+        // 校验通过才进入预览列表，前面的失败分支已记录对应原因。
         result.addQuestion(item);
     }
 

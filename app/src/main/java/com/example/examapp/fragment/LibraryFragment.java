@@ -466,6 +466,7 @@ public class LibraryFragment extends Fragment {
                 .setTitle("确认删除")
                 .setMessage(message.toString())
                 .setPositiveButton("确定", (dialog, which) -> {
+                    // 确认后在一个事务中处理所选标签和关联记录。
                     SQLiteDatabase db = dbHelper.getWritableDatabase();
                     db.beginTransaction();
                     
@@ -477,7 +478,7 @@ public class LibraryFragment extends Fragment {
                             
                             long tagId = tag.getId();
                             
-                            // 1. 先查询该标签关联的所有题目ID
+                            // 先找出该标签关联的所有题目。
                             Cursor cursor = db.query(DatabaseHelper.TABLE_QUESTION_TAG,
                                     new String[]{"question_id"},
                                     "tag_id=?",
@@ -492,23 +493,20 @@ public class LibraryFragment extends Fragment {
                             
                             // 显式删除错题和题目的全部标签关系，再删除题目。多标签题目也会一并删除。
                             for (Long questionId : questionIdsToDelete) {
-                                // 删除错题记录
                                 db.delete(DatabaseHelper.TABLE_MISTAKES,
                                         "question_id=?",
                                         new String[]{String.valueOf(questionId)});
                                 
-                                // 删除题目的所有标签关联
                                 db.delete(DatabaseHelper.TABLE_QUESTION_TAG,
                                         "question_id=?",
                                         new String[]{String.valueOf(questionId)});
                                 
-                                // 删除题目本身
                                 db.delete(DatabaseHelper.TABLE_QUESTIONS,
                                         "_id=?",
                                         new String[]{String.valueOf(questionId)});
                             }
                             
-                            // 3. 删除标签本身
+                            // 清理该标签关联的数据后，再删除标签本身。
                             db.delete(DatabaseHelper.TABLE_TAGS,
                                     "_id=?",
                                     new String[]{String.valueOf(tagId)});
@@ -527,17 +525,15 @@ public class LibraryFragment extends Fragment {
                         // 不要关闭数据库，让SQLiteOpenHelper管理
                     }
                     
-                    // 事务结束后再发送广播和刷新
+                    // 事务结束后刷新题库标签，并通知其他相关页面。
                     Context context = getContext();
                     if (context != null) {
                         Toast.makeText(context, "删除成功", Toast.LENGTH_SHORT).show();
                         
-                        // 发送广播通知所有Fragment标签数据已改变
                         Intent intent = new Intent("TAG_DATA_CHANGED");
                         context.sendBroadcast(intent);
                     }
                     
-                    // 刷新当前页面
                     loadTags();
                     exitSelectionMode();
                 })

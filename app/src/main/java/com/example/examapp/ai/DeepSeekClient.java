@@ -182,6 +182,7 @@ public class DeepSeekClient {
         connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
         connection.setRequestProperty("Authorization", "Bearer " + apiKey.trim());
 
+        // 组装消息和模型参数，结构化任务才要求以 JSON 对象回复。
         JSONObject body = new JSONObject();
         body.put("model", DEFAULT_MODEL);
         body.put("messages", messages);
@@ -203,6 +204,7 @@ public class DeepSeekClient {
             outputStream.write(payload);
         }
 
+        // 按 HTTP 状态读取正常回复或错误正文。
         int code = connection.getResponseCode();
         InputStream stream = code >= 200 && code < 300
                 ? connection.getInputStream()
@@ -214,6 +216,7 @@ public class DeepSeekClient {
             throw new Exception(parseErrorMessage(code, response));
         }
 
+        // 从接口返回的首个回答中提取消息正文，缺少有效结构时报告错误。
         JSONObject responseJson = new JSONObject(response);
         JSONArray choices = responseJson.optJSONArray("choices");
         if (choices == null || choices.length() == 0) {

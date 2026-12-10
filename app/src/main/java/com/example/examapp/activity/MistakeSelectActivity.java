@@ -102,12 +102,14 @@ public class MistakeSelectActivity extends AppCompatActivity {
     private void loadMistakes(List<String> tagNames) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         StringBuilder query = new StringBuilder();
+        // 关联错题与原题，使用 DISTINCT 避免同一题命中多个标签时重复显示。
         query.append("SELECT DISTINCT m._id, m.question_id, m.mistake_count, m.last_mistake_time, ")
                 .append("q.question_text, q.question_type ")
                 .append("FROM ").append(DatabaseHelper.TABLE_MISTAKES).append(" m ")
                 .append("INNER JOIN ").append(DatabaseHelper.TABLE_QUESTIONS).append(" q ")
                 .append("ON m.question_id = q._id ");
 
+        // 传入标签时仅加载这些标签的错题，空标签范围表示浏览全部错题。
         if (tagNames != null && !tagNames.isEmpty()) {
             query.append("INNER JOIN ").append(DatabaseHelper.TABLE_QUESTION_TAG).append(" qt ")
                     .append("ON q._id = qt.question_id ")
@@ -124,6 +126,7 @@ public class MistakeSelectActivity extends AppCompatActivity {
         }
         query.append(" ORDER BY m.last_mistake_time DESC");
 
+        // 把查询行还原成带原题信息的错题记录，供勾选和复练使用。
         String[] args = tagNames == null ? null : tagNames.toArray(new String[0]);
         try (Cursor cursor = db.rawQuery(query.toString(), args)) {
             while (cursor.moveToNext()) {

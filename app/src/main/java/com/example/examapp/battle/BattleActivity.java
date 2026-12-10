@@ -379,11 +379,13 @@ public class BattleActivity extends AppCompatActivity {
      */
     private void handleRoomMessage(String json) {
         try {
+            // 先核对房间和发送方，忽略自己发出的消息。
             MessageProtocol.GameMessage message = MessageProtocol.GameMessage.fromJson(json);
             if (message == null || session == null) return;
 
             String sender = message.getSender();
             if (sender == null || session.equals(sender) || !currentRoomId.equals(message.getRoomId())) return;
+            // 房主先处理进房申请，此时申请者还不一定是当前对手。
             if (message.getType() == MessageProtocol.MessageType.JOIN_ROOM && isHost) {
                 if (!roomEntered) onRoomSubscribed(session, currentRoomId);
                 String joiningName = (String) message.getData();
@@ -406,6 +408,7 @@ public class BattleActivity extends AppCompatActivity {
                 }
                 return;
             }
+            // 定向回复必须发给本机会话，加入方收到同意后回复就绪。
             if (!session.equals(message.getTarget())) return;
             if (message.getType() == MessageProtocol.MessageType.JOIN_ACK && !isHost && peer == null) {
                 peer = sender;
@@ -422,6 +425,7 @@ public class BattleActivity extends AppCompatActivity {
                 backToLobby("房间已满");
                 return;
             }
+            // 握手之后只处理对手发来的消息，局内消息还须匹配当前局。
             if (!sender.equals(peer)) return;
             MessageProtocol.MessageType type = message.getType();
             if (type == null || (type.usesRound() && type != MessageProtocol.MessageType.START_GAME
@@ -663,6 +667,7 @@ public class BattleActivity extends AppCompatActivity {
             return;
         }
 
+        // 按当前标签统计可用题量，再决定按总量抽题还是按题型配额抽题。
         int[] typeCounts;
         String tags = selectedTagFilter();
         countFields.setAvailable(dbHelper.getQuestionCountsByType(tags));
@@ -697,6 +702,7 @@ public class BattleActivity extends AppCompatActivity {
             selectedQuestionIds.add((int) q.getId());
         }
 
+        // 先建立本机对战记录，后续答题明细用此 ID 关联。
         battleRecordId = dbHelper.insertBattleRecord(
                 currentRoomId,
                 currentUser.getId(),
@@ -713,6 +719,7 @@ public class BattleActivity extends AppCompatActivity {
         roundNumber++;
         btnStartGame.setEnabled(false);
 
+        // 开局消息附上首题和题目 ID 顺序，后续题面由房主逐题发送。
         MessageProtocol.StartGameData startGameData = new MessageProtocol.StartGameData();
         startGameData.firstQuestion = questionData(0);
 
@@ -1284,18 +1291,28 @@ public class BattleActivity extends AppCompatActivity {
         applyReceipt((MessageProtocol.AnswerData) message.getData());
     }
 
-    /** 回执按题号和座位去重；较早的累计分数仍可补记明细，比分保留更新的累计值。 */
+    /**
+     * 加入方应用房主的判分回执，更新比分并保存逐题明细。
+     * 结算消息也可能附带同一份回执，需避免重复保存。
+     */
     private void applyReceipt(MessageProtocol.AnswerData data) {
+        // 核对题目位置及对应的题目 ID，忽略空回执和不匹配的记录。
         if (data == null || data.questionIndex < 0 || data.questionIndex >= selectedQuestionIds.size()
                 || data.getQuestionId() != selectedQuestionIds.get(data.questionIndex)) return;
+
+        // 协议座位 2 是加入方自己。每题按双方座位分别去重，防止明细重复入库。
         boolean local = data.getPlayerId() == 2;
         if (!receipts.add(2 * data.questionIndex + (local ? 1 : 0))) return;
+
+        // 按累计已答数更新比分，避免较早的回执覆盖较新的结果。
         ScoringEngine.PlayerScore score = local ? myScore : opponentScore;
         if (data.getTotalAnswered() >= score.totalAnswered) {
             score.totalAnswered = data.getTotalAnswered();
             score.totalScore = data.getTotalScore();
             score.correctCount = data.getCorrectCount();
         }
+
+        // 首次收到的回执即使迟到，也要补存该题明细，再刷新比分显示。
         saveDetail(data, local);
         updateScoreDisplay();
     }
@@ -1389,13 +1406,16 @@ public class BattleActivity extends AppCompatActivity {
         String winner = result.getWinner();
         if (!"player1".equals(winner) && !"player2".equals(winner) && !"draw".equals(winner)) return;
 
+        // 先补录可能漏收的回执，已保存的作答会被回执去重规则跳过。
         applyReceipt(result.hostReceipt);
         applyReceipt(result.guestReceipt);
         MessageProtocol.ScoreData hostScore = result.getPlayer1Score();
         MessageProtocol.ScoreData guestScore = result.getPlayer2Score();
+        // 把房主发来的胜方座位转换成本机历史记录里的胜方 ID。
         int winnerId = winner.equals("draw") ? 0 : winner.equals("player1") ? REMOTE_SEAT : currentUser.getId();
         dbHelper.updateBattleResult(battleRecordId, winnerId, hostScore.getCurrentScore(), guestScore.getCurrentScore(),
                 hostScore.getAccuracy(), guestScore.getAccuracy(), hostScore.getPlayerName(), guestScore.getPlayerName());
+        // 结果落库后停止本局计时，并向房主确认已结算。
         gameInProgress = false;
         roomHandler.removeCallbacksAndMessages(null);
         timerHandler.removeCallbacksAndMessages(null);

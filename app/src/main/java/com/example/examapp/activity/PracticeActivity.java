@@ -282,6 +282,7 @@ public class PracticeActivity extends AppCompatActivity {
 
         boolean hasWhereClause = false;
 
+        // 复练优先按传入题目 ID 取题，普通练习才使用选中的标签。
         if (customQuestionIds != null && !customQuestionIds.isEmpty()) {
             query.append("WHERE q._id IN (").append(customQuestionIds).append(")");
             hasWhereClause = true;
@@ -292,7 +293,7 @@ public class PracticeActivity extends AppCompatActivity {
             hasWhereClause = true;
         }
 
-        // 处理多选题型筛选
+        // 题型筛选可叠加在题目或标签范围上，-1 表示不限题型。
         if (!questionTypes.isEmpty() && !questionTypes.contains(-1)) {
             StringBuilder typeCondition = new StringBuilder();
             for (int i = 0; i < questionTypes.size(); i++) {
@@ -326,6 +327,7 @@ public class PracticeActivity extends AppCompatActivity {
         cursor.close();
         db.close();
 
+        // 确定本轮题单。复练保留已选题目，普通练习按配额、随机或顺序取题。
         int[] typeCounts = getIntent().getIntArrayExtra("type_counts");
         if (customQuestionIds != null && !customQuestionIds.isEmpty()) {
             questionList.addAll(allQuestions);
@@ -354,6 +356,7 @@ public class PracticeActivity extends AppCompatActivity {
             }
         }
 
+        // 为本轮每道题初始化作答和 AI 反馈，列表下标与题单对应。
         for (int i = 0; i < questionList.size(); i++) {
             userAnswers.add("");
             isCorrectList.add(false);
@@ -671,6 +674,7 @@ public class PracticeActivity extends AppCompatActivity {
     private void requestAiScore(int questionIndex) {
         Question question = questionList.get(questionIndex);
         String userAnswer = userAnswers.get(questionIndex);
+        // 先计算本地得分判定，未配置密钥时可直接给出反馈。
         boolean fallbackCorrect = checkAnswer(userAnswer, question.getAnswer(), question.getQuestionType(), question.getOptions());
 
         FeedbackState state = feedback.get(questionIndex);
@@ -683,6 +687,7 @@ public class PracticeActivity extends AppCompatActivity {
             return;
         }
 
+        // 记录本次作答到当前题的会话，再把页面切换到等待评分状态。
         long sessionId = ensurePracticeAiSession(questionIndex);
         dbHelper.insertAiMessage(sessionId, AiMessage.ROLE_USER,
                 "我的答案：" + safeText(userAnswer) + "\n请根据标准答案评分并解析。", null, null);
@@ -694,6 +699,7 @@ public class PracticeActivity extends AppCompatActivity {
         answerResultText.setText("AI 评分中...");
         answerResultText.setTextColor(ContextCompat.getColor(this, R.color.paper_ai));
 
+        // 回包按发起时的题号写回，成功采用 AI 判定，失败保留本地判定。
         deepSeekClient.scoreQuestion(this, question, userAnswer, new DeepSeekClient.Callback<AiScoreResult>() {
             /** 把模型判定写回指定题目及会话，并刷新仍在屏幕上的反馈。 */
             @Override
@@ -854,12 +860,11 @@ public class PracticeActivity extends AppCompatActivity {
             if (correct) correctCount++;
         }
 
-        // 记录错题
+        // 对本轮答错的题写入错题集，已有记录累加次数。
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         for (int i = 0; i < questionList.size(); i++) {
             if (!isCorrectList.get(i)) {
                 Question q = questionList.get(i);
-                // 检查是否已在错题表中
                 Cursor cursor = db.query(DatabaseHelper.TABLE_MISTAKES, new String[]{"_id", "mistake_count"},
                         "question_id=?", new String[]{String.valueOf(q.getId())}, null, null, null);
                 if (cursor.moveToFirst()) {
@@ -880,6 +885,7 @@ public class PracticeActivity extends AppCompatActivity {
         }
         db.close();
 
+        // 将总题数和答对数交给结果页展示。
         android.content.Intent intent = new android.content.Intent(this, ResultActivity.class);
         intent.putExtra("correct_count", correctCount);
         intent.putExtra("total_count", questionList.size());

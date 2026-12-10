@@ -53,7 +53,7 @@ ExamApp/
 | [gradle.properties](../gradle.properties) | 配置 Gradle 内存、AndroidX、资源类及联网代理。仓库的代理端口为 `65532`，开发机可根据本地代理配置调整。 |
 | [gradlew](../gradlew) | 在 macOS 和 Linux 上启动工程指定版本的 Gradle。 |
 | [gradlew.bat](../gradlew.bat) | Windows 对应的启动脚本。在工程根目录运行 `.\gradlew.bat :app:assembleDebug` 可构建调试 APK。 |
-| [.env.example](../.env.example) | GoEasy 对战配置样例。需要联调时复制为根目录 `.env`，填写 `GOEASY_HOST`、`GOEASY_APPKEY`，构建时读取。DeepSeek 密钥另在应用内设置。 |
+| [.env.example](../.env) | GoEasy 对战配置样例。需要联调时复制为根目录 `.env`，填写 `GOEASY_HOST`、`GOEASY_APPKEY`，构建时读取。DeepSeek 密钥另在应用内设置。 |
 | [.gitignore](../.gitignore) | 排除本机 SDK 路径、`.env`、构建输出和部分 IDE 文件。 |
 | [libs.versions.toml](../gradle/libs.versions.toml) | 集中声明插件和依赖的版本及别名，Android Gradle Plugin 为 `9.0.0`。模块也直接声明了部分依赖。 |
 | [gradle-daemon-jvm.properties](../gradle/gradle-daemon-jvm.properties) | 指定 Gradle 后台进程使用 Java 21，并提供各平台的工具链下载地址。 |

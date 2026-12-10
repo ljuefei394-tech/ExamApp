@@ -239,6 +239,7 @@ public class AiChatActivity extends AppCompatActivity {
 
     /** 把引用题目转成消息快照并先保存，再清空草稿。历史列表在保存本次消息前截取。 */
     private void sendQuestion() {
+        // 先确认当前可发送。正在等待回复、草稿为空或缺少密钥时均不发请求。
         if (request.status.getValue() == null) {
             return;
         }
@@ -252,6 +253,7 @@ public class AiChatActivity extends AppCompatActivity {
             return;
         }
 
+        // 保存发送时的题目文字快照，历史引用随本条消息保存。
         List<String> references = new ArrayList<>();
         for (Question question : draftQuestions) {
             references.add(AiPromptBuilder.buildQuestionContext(question, null));
@@ -261,6 +263,7 @@ public class AiChatActivity extends AppCompatActivity {
         message.setContent(text.isEmpty() ? "请讲解引用的题目。" : text);
         message.setQuestionReferences(references);
 
+        // 先取旧消息，再保存本次提问，避免同一条提问重复进入请求。
         List<AiMessage> history = new ArrayList<>(chatMessages);
         if (currentSessionId == NO_SESSION) {
             String title = text.isEmpty() ? draftQuestions.get(0).getQuestionText() : text;
@@ -273,6 +276,7 @@ public class AiChatActivity extends AppCompatActivity {
             showSaveFailure();
             return;
         }
+        // 本地保存成功后才清空草稿并发起异步问答。
         clearDraft();
         refreshSession();
         request.send(getApplicationContext(), dbHelper, currentSessionId, history, message);

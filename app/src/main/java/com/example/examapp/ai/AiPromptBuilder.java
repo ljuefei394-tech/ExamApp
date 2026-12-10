@@ -38,12 +38,14 @@ public class AiPromptBuilder {
     /** 历史上限按单条消息计算。本次提问、系统提示和单独绑定的题目在历史上限之外。 */
     public static JSONArray buildAskMessages(Question question, List<AiMessage> history,
                                             String userQuestion, int historyLimit) throws Exception {
+        // 先写系统提示，若本次问答绑定了一题，再附上题目上下文。
         JSONArray messages = new JSONArray();
         messages.put(message("system", question == null ? conversationPrompt() : systemPrompt()));
         if (question != null) {
             messages.put(message("user", "下面是本次问答绑定的题目信息，请后续回答都围绕它：\n" + buildQuestionContext(question, null)));
         }
 
+        // 历史只取配置允许的最近消息，并保留会话顺序。
         if (history != null) {
             int start = Math.max(0, history.size() - historyLimit);
             for (int i = start; i < history.size(); i++) {
@@ -56,6 +58,7 @@ public class AiPromptBuilder {
             }
         }
 
+        // 本次提问最后加入，独立于历史条数限制。
         messages.put(message("user", userQuestion));
         return messages;
     }

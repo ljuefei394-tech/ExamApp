@@ -1355,6 +1355,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
+            // 预扫待导入题目，同一题干、题型与选项可能对应多个答案。
             Map<String, Long> tagIdCache = new HashMap<>();
             Set<Long> insertedInBatch = new HashSet<>();
             Map<String, Set<String>> batchAnswers = new HashMap<>();
@@ -1386,6 +1387,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     continue;
                 }
 
+                // 目标标签按手动指定、题目来源、批次默认值的顺序选择。
                 long tagId = -1;
                 String resolvedTagName = null;
                 if (overrideTagId != null && overrideTagId > 0) {
@@ -1429,6 +1431,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 boolean allowAnswerChange = effectiveStrategy != DuplicateStrategy.SKIP
                         && batchAnswers.get(importShape(item)).size() == 1;
                 long existingQuestionId = findImportMatch(db, item, allowAnswerChange);
+                // 本批已新增的同题只补标签关联；库中已有的旧题按用户策略处理。
                 if (insertedInBatch.contains(existingQuestionId)) {
                     if (tagId != -1) insertQuestionTagIfAbsent(db, existingQuestionId, tagId);
                     continue;
@@ -1467,6 +1470,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 }
             }
 
+            // 能确定唯一的结果标签时，将它交给导入结果页。
             if (overrideTagId != null && overrideTagId > 0) {
                 summary.primaryTagId = overrideTagId;
                 summary.primaryTagName = overrideTagName;
@@ -1663,12 +1667,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             insertAssetQuestionBank(db);
         }
+        // 旧库补齐 AI 表。历史上同版本可能已有引用字段，先查列再决定是否新增。
         if (oldVersion < 3) {
             createAiTables(db);
         } else if (oldVersion < 5 && !hasQuestionReferences(db)) {
             db.execSQL("ALTER TABLE " + TABLE_AI_MESSAGES +
                     " ADD COLUMN question_references TEXT NOT NULL DEFAULT '[]'");
         }
+        // 只有题库相关表已存在时，才补导按标签分组的默认题目。
         if (oldVersion < 6
                 && hasTable(db, TABLE_TAGS)
                 && hasTable(db, TABLE_QUESTIONS)

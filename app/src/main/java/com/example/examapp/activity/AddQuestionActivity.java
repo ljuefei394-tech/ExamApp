@@ -636,6 +636,7 @@ public class AddQuestionActivity extends AppCompatActivity {
             questionType = 0;
         }
 
+        // 根据题型读取选项和答案。仅单选、多选在这里生成选项数组。
         String optionsJson = "[]";
         if (questionType == 0 || questionType == 1) {
             List<String> options = new ArrayList<>();
@@ -696,6 +697,7 @@ public class AddQuestionActivity extends AppCompatActivity {
         Log.d(TAG, "题型: " + questionType);
         Log.d(TAG, "标签ID: " + tagId);
 
+        // 题目内容和标签关系在同一事务处理，编辑沿用原题 ID。
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
 
@@ -724,6 +726,7 @@ public class AddQuestionActivity extends AppCompatActivity {
                     Log.d(TAG, "题目更新成功，ID: " + questionId + ", 影响行数: " + updated);
                 } else {
                     Log.e(TAG, "题目更新失败，未找到ID为 " + editQuestionId + " 的题目");
+                    // 原题可能在编辑期间被删除，返回后由 finally 统一结束事务。
                     Toast.makeText(this, "题目不存在，更新失败", Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -734,6 +737,7 @@ public class AddQuestionActivity extends AppCompatActivity {
                 Log.d(TAG, "题目添加成功，新ID: " + questionId);
             }
 
+            // 题目记录存在且表单选了标签时，再写入新关联。
             if (questionId != -1 && tagId != null) {
                 ContentValues qtValues = new ContentValues();
                 qtValues.put("question_id", questionId);
